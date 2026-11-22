@@ -30,3 +30,23 @@ packages = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+show_error_codes = true
+
+[tool.coverage.run]
+branch = true
+source = ["app", "tools"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true

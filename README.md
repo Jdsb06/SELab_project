@@ -28,3 +28,8 @@ Use `.env.example` as a configuration reference. Keep local credentials in your 
 
 Stage 2 will document the seed-wallet CLI. The skills directory will hold the documented
 team workflows and their evaluation criteria as each stage delivers them.
+
+## Local Git checks
+
+Install Gitleaks 8.x on PATH, then run `.venv/bin/pre-commit install`.
+The hooks check formatting, lint, types, staged secrets, help files, and commit subjects.

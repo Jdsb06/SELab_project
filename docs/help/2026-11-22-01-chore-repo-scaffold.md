@@ -28,7 +28,7 @@ Before sharing the branch, discard the branch if the scaffold is rejected. Once 
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| NFR-6, SE-6 | [#11](https://github.com/Jdsb06/SELab_project/issues/11), [#30](https://github.com/Jdsb06/SELab_project/issues/30) | [Day 1 PR](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Achore%2Frepo-scaffold) | tests/integration/test_health.py | local-check (Stage 2) | PENDING-HUMAN: Document the Day 1 runtime and health verification. |
+| NFR-6, SE-6 | Planned | Planned | tests/integration/test_health.py | local-check (Stage 2) | PENDING-HUMAN: Document the Day 1 runtime and health verification. |
 
 ## 8. Suggested owner and Conventional Commit message
 
