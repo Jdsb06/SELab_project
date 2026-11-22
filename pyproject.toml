@@ -22,6 +22,8 @@ dev = [
     "pre-commit>=4,<5",
     "pytest>=8.3,<10",
     "pytest-cov>=6,<8",
+    "PyYAML>=6,<7",
+    "types-PyYAML>=6,<7",
     "ruff>=0.11,<1",
 ]
 
