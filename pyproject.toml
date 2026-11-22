@@ -18,6 +18,7 @@ dev = [
     "httpx>=0.28,<1",
     "hypothesis>=6,<7",
     "mypy>=1.15,<3",
+    "packaging>=24.2,<28",
     "pip-audit>=2.9,<3",
     "pre-commit>=4,<5",
     "pytest>=8.3,<10",

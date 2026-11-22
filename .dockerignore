@@ -2,6 +2,7 @@
 !app/
 !app/**
 !pyproject.toml
+!requirements-bootstrap.txt
 !README.md
 !LICENSE
 **/__pycache__/
