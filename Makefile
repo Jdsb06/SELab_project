@@ -1,0 +1,35 @@
+PYTHON ?= python3.12
+VENV ?= .venv
+PY := $(VENV)/bin/python
+HELP_ARGS ?=
+
+.PHONY: setup lint type test cov run build check help-new
+
+setup:
+	$(PYTHON) -m venv $(VENV)
+	$(PY) -m pip install -e '.[dev]'
+
+lint:
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+
+type:
+	$(PY) -m mypy app tests
+
+test:
+	$(PY) -m pytest
+
+cov:
+	$(PY) -m pytest --cov=app --cov-report=term-missing --cov-report=xml
+
+run:
+	$(PY) -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+build:
+	$(PY) -m build --wheel
+
+check: lint type cov
+
+help-new:
+	@echo 'The help generator is scheduled for the Day 1 tooling branch.'
+	@exit 1
