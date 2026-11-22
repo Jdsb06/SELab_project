@@ -36,8 +36,8 @@ Revert the workflow on the protected branch if publisher configuration fails. If
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| NFR-6, SE-5 | [#11](https://github.com/Jdsb06/SELab_project/issues/11), [#29](https://github.com/Jdsb06/SELab_project/issues/29) | [Day 1 PR](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Aci%2Frelease-pipeline) | tests/unit/test_changelog.py, release dry run and image smoke | local-check (Stage 2) | PENDING-HUMAN: Capture release tag, artifact provenance and GHCR evidence. |
+| NFR-6, SE-5 | Planned | Planned | tests/unit/test_changelog.py, release dry run and image smoke | local-check (Stage 2) | PENDING-HUMAN: Capture release tag, artifact provenance and GHCR evidence. |
 
 ## 8. Suggested owner and Conventional Commit message
 
-Suggested owner A can show the tag-to-image flow and the output boundaries. Commit message `cd: publish verified release artifacts`.
+Suggested owner C can show the tag-to-image flow and the output boundaries. Commit message `cd: publish verified release artifacts`.

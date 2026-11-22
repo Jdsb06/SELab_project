@@ -7,4 +7,5 @@
 - [2026-11-22-05-ci-pull-request-pipeline.md](2026-11-22-05-ci-pull-request-pipeline.md)
 - [2026-11-22-06-ci-security-automation.md](2026-11-22-06-ci-security-automation.md)
 - [2026-11-22-07-cd-release-pipeline.md](2026-11-22-07-cd-release-pipeline.md)
+- [2026-11-22-08-docs-stage1-governance.md](2026-11-22-08-docs-stage1-governance.md)
 - [2026-11-22-09-chore-initialize-repository.md](2026-11-22-09-chore-initialize-repository.md)
