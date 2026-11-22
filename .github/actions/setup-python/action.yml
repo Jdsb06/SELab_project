@@ -1,0 +1,16 @@
+name: Install project
+description: Set up Python, restore the pip download cache and install developer dependencies.
+inputs:
+  python-version:
+    description: Python version to install
+    default: '3.12'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      with:
+        python-version: ${{ inputs.python-version }}
+        cache: pip
+        cache-dependency-path: pyproject.toml
+    - run: make setup PYTHON=python
+      shell: bash
