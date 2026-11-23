@@ -1,0 +1,41 @@
+minimum_pre_commit_version: '4.0.0'
+default_stages: [pre-commit]
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint
+        entry: .venv/bin/python -m ruff check .
+        language: system
+        pass_filenames: false
+      - id: ruff-format
+        name: Ruff format check
+        entry: .venv/bin/python -m ruff format --check .
+        language: system
+        pass_filenames: false
+      - id: mypy
+        name: Strict mypy
+        entry: make type
+        language: system
+        pass_filenames: false
+      - id: gitleaks
+        name: Gitleaks staged secret scan
+        entry: gitleaks git --pre-commit --staged --redact
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: check-help-file
+        name: One staged help file
+        entry: >-
+          bash -c 'git diff --cached --name-only --diff-filter=A --
+          "docs/help/*.md" | awk '"'"'$0 !~ /\/README\.md$/ {count++}
+          END {if (count != 1) {print "Stage exactly one commit help file."; exit 1}}'"'"''
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: commitlint
+        name: Conventional Commit subject
+        entry: .venv/bin/python -m tools.commitlint --message-file
+        language: system
+        stages: [commit-msg]
