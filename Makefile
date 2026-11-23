@@ -31,5 +31,4 @@ build:
 check: lint type cov
 
 help-new:
-	@echo 'The help generator is scheduled for the Day 1 tooling branch.'
-	@exit 1
+	$(PY) -m tools.new_help $(HELP_ARGS)
