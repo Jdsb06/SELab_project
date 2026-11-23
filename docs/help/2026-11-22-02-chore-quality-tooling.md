@@ -28,8 +28,8 @@ Restore the previous hook configuration and coverage settings through a reviewed
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| TQ-8, NFR-3, NFR-6 | [#24](https://github.com/Jdsb06/SELab_project/issues/24), [#8](https://github.com/Jdsb06/SELab_project/issues/8), [#11](https://github.com/Jdsb06/SELab_project/issues/11) | [Day 1 PR](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Achore%2Fquality-tooling) | tests/unit/test_commitlint.py, make check | local-check (Stage 2) | PENDING-HUMAN: Record local quality commands and the rationale for the coverage gate. |
+| TQ-8, NFR-3, NFR-6 | Planned | Planned | tests/unit/test_commitlint.py, make check | local-check (Stage 2) | PENDING-HUMAN: Record local quality commands and the rationale for the coverage gate. |
 
 ## 8. Suggested owner and Conventional Commit message
 
-Suggested owner A can walk through the staged and message hooks. Commit message `chore: configure local quality gates`.
+Suggested owner B can walk through the staged and message hooks. Commit message `chore: configure local quality gates`.
