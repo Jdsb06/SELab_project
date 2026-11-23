@@ -40,8 +40,8 @@ Revert the workflow and templates in a reviewed PR. Update repository settings i
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| NFR-3, SE-5, TQ-8, SB-5 | [#8](https://github.com/Jdsb06/SELab_project/issues/8), [#29](https://github.com/Jdsb06/SELab_project/issues/29), [#24](https://github.com/Jdsb06/SELab_project/issues/24), [#36](https://github.com/Jdsb06/SELab_project/issues/36) | [Day 1 PR](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Aci%2Fsecurity-automation) | actionlint, GitHub policy checks | local-check (Stage 2) | PENDING-HUMAN: Record ownership, human review and dependency triage decisions. |
+| NFR-3, SE-5, TQ-8, SB-5 | Planned | Planned | actionlint, GitHub policy checks | local-check (Stage 2) | PENDING-HUMAN: Record ownership, human review and dependency triage decisions. |
 
 ## 8. Suggested owner and Conventional Commit message
 
-Suggested owner A can demonstrate owner matching and trace a defect report into a retained regression. Commit message `ci: add security automation and review templates`.
+Suggested owner B can demonstrate owner matching and trace a defect report into a retained regression. Commit message `ci: add security automation and review templates`.
