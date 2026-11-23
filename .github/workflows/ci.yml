@@ -1,0 +1,51 @@
+name: quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: python -m venv .venv
+      - run: .venv/bin/python -m pip install -e '.[dev]'
+      - run: make check
+      - run: make build
+      - run: .venv/bin/python -m tools.validate_skills
+      - run: .venv/bin/python -m tools.validate_brain
+      - name: Contract validation and schema equality
+        run: .venv/bin/python -m pytest tests/integration/test_contract.py --junitxml=dist/contract.xml
+      - run: npm ci
+      - run: npm run check:diagrams
+      - run: .venv/bin/python -m tools.check_docs
+      - name: Local smoke workflow
+        run: |
+          set -o pipefail
+          .venv/bin/python scripts/local_check.py | tee dist/local-check.txt
+      - name: Help evidence per commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: .venv/bin/python -m tools.check_help --revision "$BASE_SHA..HEAD"
+      - name: Secret scan (Gitleaks OSS)
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git --redact --no-banner
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-evidence
+          path: |
+            coverage.xml
+            dist/

@@ -1,0 +1,24 @@
+---
+name: brain-query
+description: Search the Second Brain to answer engineering questions with traceable note citations.
+metadata:
+  version: "1.0"
+---
+
+# brain-query
+
+Trigger: Search the Second Brain to answer engineering questions with traceable note citations.
+
+1. Run scripts/run.py --query TERM; no matching evidence or invalid vault fails.
+2. Follow returned note links and check primary sources before forming an answer or ADR draft.
+3. Cite vault-relative wikilinks and headings; identify contradictory or missing evidence.
+4. The human records question, cited notes, uncertainty and outcome in brain/log.md.
+
+Expected output: Validated preflight and a human-reviewed workflow outcome with citations and a run log.
+
+Pass/fail: Fail on missing prerequisites, unresolved evidence or incomplete human review. A preflight PASS alone does not complete this skill.
+
+Brain citation: PENDING-HUMAN: Distill and cite evidence for brain-query.
+
+Use [the launcher](scripts/run.py) from the repository environment. Evaluate with
+[the expected cases](evals/cases.yaml). Scripts never author brain notes or run logs.

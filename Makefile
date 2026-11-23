@@ -14,13 +14,13 @@ lint:
 	$(PY) -m ruff format --check .
 
 type:
-	$(PY) -m mypy app tests tools
+	$(PY) -m mypy app tests tools scripts
 
 test:
 	$(PY) -m pytest
 
 cov:
-	$(PY) -m pytest --cov --cov-report=term-missing --cov-report=xml
+	$(PY) -m pytest --cov --cov-report=term-missing --cov-report=xml --junitxml=dist/tests.xml
 
 run:
 	$(PY) -m uvicorn app.main:app --host 127.0.0.1 --port 8000

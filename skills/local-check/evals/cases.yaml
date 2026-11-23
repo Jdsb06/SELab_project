@@ -1,0 +1,16 @@
+cases:
+- name: empty-state
+  fixture: clean checkout with dev dependencies
+  expected: pass
+- name: build-failure
+  fixture: build command fails
+  expected: fail
+- name: test-failure
+  fixture: pytest exits nonzero
+  expected: fail
+- name: server-exit
+  fixture: server exits before readiness
+  expected: fail
+- name: bad-fetch
+  fixture: reconciliation HTTP 401 or status mismatch
+  expected: fail

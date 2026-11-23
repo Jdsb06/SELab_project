@@ -21,3 +21,6 @@ dist/
 *.sqlite3-*
 *.sqlite-*
 *.db-*
+
+node_modules/
+ledger.sqlite*

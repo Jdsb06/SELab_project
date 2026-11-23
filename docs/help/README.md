@@ -5,3 +5,4 @@
 - [2026-11-22-03-feat-help-file-system.md](2026-11-22-03-feat-help-file-system.md)
 - [2026-11-22-04-feat-skill-brain-validators.md](2026-11-22-04-feat-skill-brain-validators.md)
 - [2026-11-22-09-chore-initialize-repository.md](2026-11-22-09-chore-initialize-repository.md)
+- [2026-11-23-01-feat-stage-two-design.md](2026-11-23-01-feat-stage-two-design.md)

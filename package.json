@@ -1,0 +1,6 @@
+{
+  "name": "ledger-design-checks",
+  "private": true,
+  "scripts": {"check:diagrams": "node tools/check_mermaid.mjs"},
+  "devDependencies": {"@mermaid-js/mermaid-cli": "12.2.0"}
+}
