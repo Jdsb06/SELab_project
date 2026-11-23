@@ -40,8 +40,8 @@ Revert the tools and schema together if needed. Preserve any notes already autho
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| SK-3, TQ-7, SB-1, SB-3 | [#14](https://github.com/Jdsb06/SELab_project/issues/14), [#23](https://github.com/Jdsb06/SELab_project/issues/23), [#32](https://github.com/Jdsb06/SELab_project/issues/32), [#34](https://github.com/Jdsb06/SELab_project/issues/34) | [Day 1 PR](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fskill-brain-validators) | tests/unit/test_validators.py | brain-ingest | PENDING-HUMAN: Document PARA navigation, schema fields and citation conventions. |
+| SK-3, TQ-7, SB-1, SB-3 | Planned | Planned | tests/unit/test_validators.py | brain-ingest | PENDING-HUMAN: Document PARA navigation, schema fields and citation conventions. |
 
 ## 8. Suggested owner and Conventional Commit message
 
-Suggested owner A can demonstrate a resolvable citation and a strict-mode failure. Commit message `feat(tools): validate skills and the human vault`.
+Suggested owner D can demonstrate a resolvable citation and a strict-mode failure. Commit message `feat(tools): validate skills and the human vault`.
