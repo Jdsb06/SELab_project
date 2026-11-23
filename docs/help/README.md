@@ -3,4 +3,5 @@
 - [2026-11-22-01-chore-repo-scaffold.md](2026-11-22-01-chore-repo-scaffold.md)
 - [2026-11-22-02-chore-quality-tooling.md](2026-11-22-02-chore-quality-tooling.md)
 - [2026-11-22-03-feat-help-file-system.md](2026-11-22-03-feat-help-file-system.md)
+- [2026-11-22-04-feat-skill-brain-validators.md](2026-11-22-04-feat-skill-brain-validators.md)
 - [2026-11-22-09-chore-initialize-repository.md](2026-11-22-09-chore-initialize-repository.md)

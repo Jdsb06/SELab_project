@@ -38,8 +38,8 @@ Revert the generator, shared format, index changes, and hook as one change. Pres
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| SE-5, TQ-8 | [#29](https://github.com/Jdsb06/SELab_project/issues/29), [#24](https://github.com/Jdsb06/SELab_project/issues/24) | [Day 1 PR](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fhelp-file-system) | tests/unit/test_help_files.py | local-check (Stage 2) | PENDING-HUMAN: Capture the help-file and traceability workflow. |
+| SE-5, TQ-8 | Planned | Planned | tests/unit/test_help_files.py | local-check (Stage 2) | PENDING-HUMAN: Capture the help-file and traceability workflow. |
 
 ## 8. Suggested owner and Conventional Commit message
 
-Suggested owner A can demonstrate the difference between checked-in content and unstaged edits. Commit message `feat(tools): generate and validate commit help`.
+Suggested owner C can demonstrate the difference between checked-in content and unstaged edits. Commit message `feat(tools): generate and validate commit help`.

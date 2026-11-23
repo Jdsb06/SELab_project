@@ -1,0 +1,5 @@
+directories: [inbox, projects, areas, resources, archive]
+navigation: [index.md, log.md]
+required: [title, type, created, requirements, sources]
+note_types: [research, decision, experiment, stage-review, ai-session, reference]
+requirement_pattern: '^(FR|NFR|SK|TQ|SE|SB|EXT)-[1-9][0-9]*$'
