@@ -27,10 +27,7 @@ repos:
         always_run: true
       - id: check-help-file
         name: One staged help file
-        entry: >-
-          bash -c 'git diff --cached --name-only --diff-filter=A --
-          "docs/help/*.md" | awk '"'"'$0 !~ /\/README\.md$/ {count++}
-          END {if (count != 1) {print "Stage exactly one commit help file."; exit 1}}'"'"''
+        entry: .venv/bin/python -m tools.check_help --staged
         language: system
         pass_filenames: false
         always_run: true
