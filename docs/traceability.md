@@ -1,0 +1,86 @@
+# Requirements traceability
+
+This matrix follows [SRS v1.1 Appendix B](srs/Financial_Ledger_SRS_2.pdf) and the
+[additive amendment](srs/SRS-1.2-amendment.md). The issue column links each requirement. A Day 1 PR link identifies scaffold,
+policy or other evidence. Planned marks work still to be proposed. A planned test or skill is target verification.
+Day 1 only implements HTTP liveness and the supporting project tooling.
+
+## Core ledger
+
+| Requirement | Issue | PR | Test | Skill | Brain note |
+| --- | --- | --- | --- | --- | --- |
+| FR-1 Users, wallets and recorded opening balance | [#1](https://github.com/Jdsb06/SELab_project/issues/1) | Planned | Planned TQ-1/2/3/6 | simulate-transfer | PENDING-HUMAN: Wallet ownership, minor units and test funding. |
+| FR-2 Idempotent keyed transfer and replay | [#2](https://github.com/Jdsb06/SELab_project/issues/2) | Planned | Planned TQ-1/2/3/4 | simulate-transfer | PENDING-HUMAN: Persistent idempotency and same-key replay. |
+| FR-3 Concurrent wallet writes | [#3](https://github.com/Jdsb06/SELab_project/issues/3) | Planned | Planned TQ-2/3/4 | simulate-transfer | PENDING-HUMAN: SQLite transaction boundaries and concurrency experiments. |
+| FR-4 Immutable history and once-only reversal | [#4](https://github.com/Jdsb06/SELab_project/issues/4) | Planned | Planned TQ-2/3/4 | simulate-transfer | PENDING-HUMAN: Append-only history and safe reversal. |
+| FR-5 Administrative reconciliation | [#5](https://github.com/Jdsb06/SELab_project/issues/5) | Planned | Planned TQ-1/3/4 | simulate-transfer | PENDING-HUMAN: Snapshot reconciliation and discrepancy reporting. |
+
+## Nonfunctional
+
+| Requirement | Issue | PR | Test | Skill | Brain note |
+| --- | --- | --- | --- | --- | --- |
+| NFR-1 Correctness, bounded tests and measured workloads | [#6](https://github.com/Jdsb06/SELab_project/issues/6) | Planned | Planned TQ-2/4 reports | local-check | PENDING-HUMAN: Concurrency workload and timing evidence. |
+| NFR-2 Rollback, checked arithmetic and nonnegative wallets | [#7](https://github.com/Jdsb06/SELab_project/issues/7) | Planned | Planned TQ-2/4/6 | local-check | PENDING-HUMAN: Rollback fault injection and 64-bit boundary research. |
+| NFR-3 Input validation, admin gating and secret handling | [#8](https://github.com/Jdsb06/SELab_project/issues/8) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Aci%2Fsecurity-automation) | Day 1 Gitleaks and pip-audit; API security tests planned | local-check | PENDING-HUMAN: Credential handling and security review. |
+| NFR-4 Restart durability | [#9](https://github.com/Jdsb06/SELab_project/issues/9) | Planned | Planned restart test with persistent database | local-check | PENDING-HUMAN: Restart durability and successful-key lifetime. |
+| NFR-5 Provider boundaries and isolated testing | [#10](https://github.com/Jdsb06/SELab_project/issues/10) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Aci%2Fpull-request-pipeline) | Day 1 package layout and CI setting; provider tests planned | local-check | PENDING-HUMAN: Provider isolation and disposable database lifecycle. |
+| NFR-6 Reproducible local verification | [#11](https://github.com/Jdsb06/SELab_project/issues/11) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Achore%2Frepo-scaffold) | Day 1 make check/build, health and image smoke | local-check | PENDING-HUMAN: Local build and read-only health verification. |
+
+## Skills
+
+| Requirement | Issue | PR | Test | Skill | Brain note |
+| --- | --- | --- | --- | --- | --- |
+| SK-1 Simulated transfer run | [#12](https://github.com/Jdsb06/SELab_project/issues/12) | Planned | Planned TQ-7 in Stage 3 | simulate-transfer | PENDING-HUMAN: Transfer simulation inputs and expected checks. |
+| SK-2 Local build and smoke run | [#13](https://github.com/Jdsb06/SELab_project/issues/13) | Planned | Stage 2 skill evaluation planned | local-check | PENDING-HUMAN: Build and smoke-test workflow. |
+| SK-3 Human research ingestion | [#14](https://github.com/Jdsb06/SELab_project/issues/14) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fskill-brain-validators) | [Stage 1 structure and fixture results](testing/stage-1-skill-evaluation.md); human run pending | brain-ingest | PENDING-HUMAN: Evidence quality, source selection and brain-ingest run. |
+| SK-4 Human vault organization | [#15](https://github.com/Jdsb06/SELab_project/issues/15) | Planned | Stage 2 skill evaluation planned | brain-refine | PENDING-HUMAN: PARA refinement and link repair. |
+| SK-5 Evidence-backed vault query | [#16](https://github.com/Jdsb06/SELab_project/issues/16) | Planned | Stage 2 skill evaluation planned | brain-query | PENDING-HUMAN: Citation and uncertainty conventions. |
+
+## Testing and quality
+
+| Requirement | Issue | PR | Test | Skill | Brain note |
+| --- | --- | --- | --- | --- | --- |
+| TQ-1 Accounting and idempotency unit tests | [#17](https://github.com/Jdsb06/SELab_project/issues/17) | Planned | Planned unit suite | local-check | PENDING-HUMAN: Accounting invariants and idempotency hashing. |
+| TQ-2 Atomicity and rollback integration tests | [#18](https://github.com/Jdsb06/SELab_project/issues/18) | Planned | Planned provider and API suite | local-check | PENDING-HUMAN: Rollback test design and failure injection. |
+| TQ-3 FR-1 through FR-5 system tests | [#19](https://github.com/Jdsb06/SELab_project/issues/19) | Planned | Planned end-to-end suite | simulate-transfer | PENDING-HUMAN: End-to-end acceptance examples. |
+| TQ-4 Negative and concurrency tests | [#20](https://github.com/Jdsb06/SELab_project/issues/20) | Planned | Planned API, security and concurrency suites | simulate-transfer | PENDING-HUMAN: Concurrent and invalid-input test cases. |
+| TQ-5 Push CI with isolated test storage | [#21](https://github.com/Jdsb06/SELab_project/issues/21) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Aci%2Fpull-request-pipeline) | Day 1 Python 3.12 matrix and in-memory setting; provider suite planned | local-check | PENDING-HUMAN: CI isolation and status checks. |
+| TQ-6 Exact integer money verification | [#22](https://github.com/Jdsb06/SELab_project/issues/22) | Planned | Planned bounds and precision tests | local-check | PENDING-HUMAN: Exact paise and cent arithmetic. |
+| TQ-7 Pre-submission skill evaluations | [#23](https://github.com/Jdsb06/SELab_project/issues/23) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fskill-brain-validators) | [Stage 1 evaluation](testing/stage-1-skill-evaluation.md); human run pending | All 5 skills | PENDING-HUMAN: Skill prerequisite checks and run outcomes. |
+| TQ-8 Retained tests and defect regressions | [#24](https://github.com/Jdsb06/SELab_project/issues/24) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Achore%2Fquality-tooling) | Day 1 CI test suite, defect template and coverage gate | local-check | PENDING-HUMAN: Red-green evidence and defect triage. |
+
+## Engineering
+
+| Requirement | Issue | PR | Test | Skill | Brain note |
+| --- | --- | --- | --- | --- | --- |
+| SE-1 Maintain requirements | [#25](https://github.com/Jdsb06/SELab_project/issues/25) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Day 1 frozen SRS and amendment review | brain-query | PENDING-HUMAN: Requirements provenance and amendment scope. |
+| SE-2 Architecture and design models | [#26](https://github.com/Jdsb06/SELab_project/issues/26) | Planned | Stage 2 UML and ER review planned | brain-query | PENDING-HUMAN: Architecture roles and ledger relationships. |
+| SE-3 ADRs with distilled citations | [#27](https://github.com/Jdsb06/SELab_project/issues/27) | Planned | Stage 2 ADR review planned | brain-query | PENDING-HUMAN: Decision alternatives and acceptance evidence. |
+| SE-4 Development plan and task breakdown | [#28](https://github.com/Jdsb06/SELab_project/issues/28) | Planned | Stage 2 plan review and issue tracking planned | brain-query | PENDING-HUMAN: Team sequencing and ownership. |
+| SE-5 End-to-end traceability | [#29](https://github.com/Jdsb06/SELab_project/issues/29) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fhelp-file-system) | Day 1 matrix, help checker and PR review | brain-query | PENDING-HUMAN: Issue, PR, test and note traceability practice. |
+| SE-6 Persistence and external effect isolation | [#30](https://github.com/Jdsb06/SELab_project/issues/30) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Achore%2Frepo-scaffold) | Day 1 package layout; provider contract tests planned | local-check | PENDING-HUMAN: Provider API and transaction ownership. |
+| SE-7 User and API documentation | [#31](https://github.com/Jdsb06/SELab_project/issues/31) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Achore%2Frepo-scaffold) | Day 1 health instructions; Stage 2 OpenAPI planned | local-check | PENDING-HUMAN: HTTP contracts and replay usage. |
+
+## Second Brain
+
+| Requirement | Issue | PR | Test | Skill | Brain note |
+| --- | --- | --- | --- | --- | --- |
+| SB-1 Links to notes and engineering evidence | [#32](https://github.com/Jdsb06/SELab_project/issues/32) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fskill-brain-validators) | Day 1 vault validator and fixture tests | brain-ingest | PENDING-HUMAN: PARA metadata and source-link conventions. |
+| SB-2 Human stage review notes | [#33](https://github.com/Jdsb06/SELab_project/issues/33) | Planned | Stage 1 human review note pending | brain-ingest | PENDING-HUMAN: What worked, failed and should change in Stage 1. |
+| SB-3 Distilled note per ADR and skill | [#34](https://github.com/Jdsb06/SELab_project/issues/34) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fskill-brain-validators) | Day 1 skill citation validator; ADR checks planned | brain-query | PENDING-HUMAN: Distilled references for skills and ADRs. |
+| SB-4 Root agent instructions | [#35](https://github.com/Jdsb06/SELab_project/issues/35) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Day 1 AGENTS.md review | brain-query | PENDING-HUMAN: Agent boundaries and team workflow. |
+| SB-5 PR review for vault changes | [#36](https://github.com/Jdsb06/SELab_project/issues/36) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Aci%2Fsecurity-automation) | Day 1 PR template and CODEOWNERS; hosted enforcement pending | brain-refine | PENDING-HUMAN: Human review and vault ownership. |
+| SB-6 Visible note authorship by all members | [#37](https://github.com/Jdsb06/SELab_project/issues/37) | Planned | Stage 1 human vault PR history pending | brain-ingest | PENDING-HUMAN: Sourced notes authored across A, B, C and D. |
+
+## Simulated extensions
+
+| Requirement | Issue | PR | Test | Skill | Brain note |
+| --- | --- | --- | --- | --- | --- |
+| EXT-1 Merchant and hashed scoped keys | [#38](https://github.com/Jdsb06/SELab_project/issues/38) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned authentication and isolation tests | Planned extension checks | PENDING-HUMAN: Merchant isolation and key lifecycle. |
+| EXT-2 Payment intents, authorization and capture | [#39](https://github.com/Jdsb06/SELab_project/issues/39) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned state, concurrency and rollback tests | Planned extension checks | PENDING-HUMAN: Authorization holds and capture invariants. |
+| EXT-3 Platform fees | [#40](https://github.com/Jdsb06/SELab_project/issues/40) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned exact fee and reconciliation tests | Planned extension checks | PENDING-HUMAN: Integer fees and rounding policy. |
+| EXT-4 Refunds | [#41](https://github.com/Jdsb06/SELab_project/issues/41) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned replay, partial and cumulative refund tests | Planned extension checks | PENDING-HUMAN: Refund limits and immutable correction history. |
+| EXT-5 Simulated payouts | [#42](https://github.com/Jdsb06/SELab_project/issues/42) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned replay and settlement tests | Planned extension checks | PENDING-HUMAN: Simulated payout lifecycle and failure handling. |
+| EXT-6 Events and signed webhooks | [#43](https://github.com/Jdsb06/SELab_project/issues/43) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned signing, retries and delivery tests | Planned extension checks | PENDING-HUMAN: Webhook signing, replay and delivery boundaries. |
+| EXT-7 Pagination and statements | [#44](https://github.com/Jdsb06/SELab_project/issues/44) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned cursor and statement reconciliation tests | Planned extension checks | PENDING-HUMAN: Stable pagination and statement evidence. |
+| EXT-8 Observability and rate limits | [#45](https://github.com/Jdsb06/SELab_project/issues/45) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned redaction and limit tests | Planned extension checks | PENDING-HUMAN: Observability redaction and rate-limit policy. |

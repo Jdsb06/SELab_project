@@ -7,6 +7,7 @@ HELP_ARGS ?=
 
 setup:
 	$(PYTHON) -m venv $(VENV)
+	$(PY) -m pip install --upgrade -r requirements-bootstrap.txt
 	$(PY) -m pip install -e '.[dev]'
 
 lint:
