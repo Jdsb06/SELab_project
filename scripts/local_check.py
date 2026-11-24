@@ -26,6 +26,37 @@ def command_step(name: str, command: list[str]) -> bool:
     return True
 
 
+def free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def wait_for_health(process: subprocess.Popen[bytes], port: int) -> None:
+    deadline = time.monotonic() + 10
+    while True:
+        if process.poll() is not None:
+            raise RuntimeError("server exited before readiness")
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=1) as response:
+                if json.load(response) != {"status": "ok"}:
+                    raise RuntimeError("unexpected health response")
+            return
+        except (urllib.error.URLError, TimeoutError):
+            if time.monotonic() >= deadline:
+                raise RuntimeError("readiness timeout") from None
+        time.sleep(0.1)
+
+
+def stop_server(process: subprocess.Popen[bytes]) -> None:
+    process.terminate()
+    try:
+        process.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=3)
+
+
 def run() -> int:
     if not command_step("build", [sys.executable, "-m", "build", "--wheel"]):
         for step in ("tests", "server", "fetch"):
@@ -35,9 +66,7 @@ def run() -> int:
         for step in ("server", "fetch"):
             print(f"FAIL {step}: tests prerequisite failed")
         return 1
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        port = sock.getsockname()[1]
+    port = free_port()
     # This key is generated here, never printed or passed on the command line.
     key = secrets.token_urlsafe(32)
     with tempfile.TemporaryDirectory(prefix="ledger-check-") as directory:
@@ -65,19 +94,7 @@ def run() -> int:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
-            deadline = time.monotonic() + 10
-            while True:
-                if process.poll() is not None:
-                    raise RuntimeError("server exited before readiness")
-                try:
-                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=1) as r:
-                        if json.load(r) != {"status": "ok"}:
-                            raise RuntimeError("unexpected health response")
-                    break
-                except (urllib.error.URLError, TimeoutError):
-                    if time.monotonic() >= deadline:
-                        raise RuntimeError("readiness timeout") from None
-                    time.sleep(0.1)
+            wait_for_health(process, port)
             server_ready = True
             print("PASS server", flush=True)
             request = urllib.request.Request(
@@ -89,7 +106,7 @@ def run() -> int:
                     raise RuntimeError("reconciliation failed")
                 if body.get("account_count") != 0 or body.get("transaction_count") != 0:
                     raise RuntimeError("expected disposable empty state")
-            print("PASS fetch (empty design stub)", flush=True)
+            print("PASS fetch (empty ledger reconciliation)", flush=True)
             return 0
         except (OSError, RuntimeError, ValueError) as exc:
             if not server_ready:
@@ -98,12 +115,7 @@ def run() -> int:
             return 1
         finally:
             if process is not None:
-                process.terminate()
-                try:
-                    process.wait(timeout=3)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                    process.wait(timeout=3)
+                stop_server(process)
 
 
 def main() -> int:

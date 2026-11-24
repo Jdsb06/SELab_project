@@ -121,3 +121,18 @@ On Python 3.12.13, Codex ran `python -m pytest -p no:cacheprovider -q tests/prov
 ## 2026-11-24 — Evidence commit preparation
 
 Codex linked the three brain skills to the run evidence above and local-check to the Stage 2 verification summary. Both strict validators passed on the selected files. The transfer-idempotency and release-evidence drafts are still local research work. The stage review and AI-session note await teammate review.
+
+## 2026-11-24 — Jdsb06 — Day 3 human verification
+
+I ran these commands in the `feat/jdsb06-day3-completion` worktree and shared the terminal output:
+
+```sh
+.venv/bin/python skills/simulate-transfer/scripts/run.py
+.venv/bin/python skills/local-check/scripts/run.py
+```
+
+- **simulate-transfer:** Passed wallet creation, seed funding, transfer, exact replay, concurrent transfers, and reconciliation. Final balances were 550 and 450 paise. Reconciliation counted four transactions and found 1,450 paise on each side.
+- **local-check:** Built the wheel and passed 184 tests in 6.77 seconds with one Starlette TestClient deprecation warning. Server startup and the authenticated empty-ledger reconciliation fetch passed.
+- **Teach-back:** I explained the SQLite write lock, saved-response replay and rollback, the Docker database path fix, and what Kanav should show in the reversal and reconciliation demo. Codex organized my explanation into [[projects/day-3-ai-session]] and [[projects/stage-3-review]]. Both notes are linked from [[index]].
+- **Hosted evidence:** The container startup and wallet write/read smoke are recorded in the [Day 3 closeout CI run](https://github.com/Jdsb06/SELab_project/actions/runs/45455439742).
+- **Note validation:** Codex ran both strict validators after adding the notes and links. Both exited 0.

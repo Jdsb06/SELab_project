@@ -4,6 +4,7 @@ import os
 import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from typing import Annotated
 from uuid import uuid4
 
@@ -12,8 +13,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app.api.contracts import ERRORS, Reconciliation, admin_key, router
+from app.api.contracts import ERRORS, Ledger, Reconciliation, admin_key, router
 from app.application.ledger import LedgerError, LedgerService
+from app.application.reconciliation import ReconciliationFailed, reconcile
 from app.providers.interfaces import DatabaseBusy, StorageError
 from app.providers.sqlite import SQLiteProvider
 
@@ -29,7 +31,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Financial Ledger and Digital Wallet API",
     version="0.2.0",
-    description="Day 3 core wallets and transfers. Reversal and extension routes are staged.",
+    description="Release 1.0 core wallets, transfers, reversals, and reconciliation.",
     lifespan=lifespan,
     docs_url=None,
     redoc_url=None,
@@ -105,6 +107,7 @@ async def ledger_problem(request: Request, exc: LedgerError) -> JSONResponse:
         "idempotency_conflict": 409,
         "in_flight": 409,
         "insufficient_funds": 409,
+        "already_reversed": 409,
         "currency_mismatch": 422,
         "validation_error": 422,
     }[exc.code]
@@ -113,6 +116,8 @@ async def ledger_problem(request: Request, exc: LedgerError) -> JSONResponse:
 
 @app.exception_handler(StorageError)
 async def storage_problem(request: Request, exc: StorageError) -> JSONResponse:
+    if isinstance(exc, ReconciliationFailed):
+        return problem(request, 500, "reconciliation_failed", "Could not scan the committed ledger")
     if isinstance(exc, DatabaseBusy):
         return problem(request, 503, "database_busy", "Database temporarily busy", retry=True)
     return problem(request, 500, "internal_error", "Request could not be completed")
@@ -125,7 +130,7 @@ def health() -> dict[str, str]:
 
 def require_admin(key: Annotated[str, Security(admin_key)]) -> None:
     expected = os.environ.get("LEDGER_ADMIN_KEY", "")
-    if not expected or not secrets.compare_digest(key, expected):
+    if not expected or not secrets.compare_digest(key.encode(), expected.encode()):
         raise HTTPException(401, "Invalid admin key")
 
 
@@ -141,14 +146,5 @@ def require_admin(key: Annotated[str, Security(admin_key)]) -> None:
     responses=ERRORS,
     dependencies=[Security(require_admin)],
 )
-def reconciliation() -> Reconciliation:
-    """Empty-state fixture only; does not inspect or reconcile a database."""
-    return Reconciliation(
-        status="ok",
-        account_count=0,
-        transaction_count=0,
-        mismatches=[],
-        debit_totals={},
-        credit_totals={},
-        wallet_comparisons=[],
-    )
+def reconciliation(ledger: Ledger) -> Reconciliation:
+    return Reconciliation.model_validate(asdict(reconcile(ledger.provider)))

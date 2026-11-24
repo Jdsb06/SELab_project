@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal, Protocol
 
-from app.domain.ledger import Currency, Transaction
+from app.domain.ledger import Currency, Direction, Transaction
 
 
 class LedgerRepository(ABC):
@@ -104,6 +104,21 @@ class KeyRecord:
     response: StoredResponse | None
 
 
+@dataclass(frozen=True, slots=True)
+class TransactionRecord:
+    transaction: Transaction
+    reversed_by: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Posting:
+    txn_id: str
+    account_id: str
+    currency: Currency
+    direction: Direction
+    amount_minor: int
+
+
 class LedgerSession(Protocol):
     """Core operations sharing the same persistence connection."""
 
@@ -119,6 +134,10 @@ class LedgerSession(Protocol):
     ) -> None: ...
     def account(self, account_id: str) -> Account | None: ...
     def has_entries(self, account_id: str) -> bool: ...
+    def transaction(self, txn_id: str) -> TransactionRecord | None: ...
+    def accounts(self) -> list[Account]: ...
+    def transaction_currencies(self) -> dict[str, Currency]: ...
+    def postings(self) -> Iterator[Posting]: ...
     def claim(self, scope: str, key: str, request_hash: str) -> KeyRecord | None: ...
     def complete(self, scope: str, key: str, response: StoredResponse, txn_id: str) -> None: ...
     def append(self, transaction: Transaction, balances: dict[str, int]) -> None: ...

@@ -4,7 +4,7 @@
 runtime schema independently and `tests/integration/test_contract.py` compares
 full parsed structures; CI must fail on drift. Edit the contract and DTO/routes
 in the same reviewed change. Never override app.openapi to read the YAML or
-regenerate the file inside the test. Day 3 implements wallet creation, wallet retrieval, and transfers. The remaining financial routes retain their Stage 2 responses.
+regenerate the file inside the test. The release 1.0 core routes are implemented. The proposed extension routes retain their Stage 2 responses.
 
 ## SRS §3.3 mapping
 
@@ -47,8 +47,8 @@ review confirms scope. All paths below are relative to /v1.
 AdminKey is header X-Admin-Key; MerchantKey is X-API-Key. The Day 3 merchant
 adapter verifies hashed keys, revocation and ownership, never trusts an owner in
 the request. Stub auth header presence is not credential verification for these
-unimplemented routes. The empty reconciliation stub verifies the configured
-admin key now. Idempotency-Key is required for extension mutations; do not use
+unimplemented routes. The core reconciliation routes require the configured
+admin key. Idempotency-Key is required for extension mutations; do not use
 API keys as idempotency keys. Public wallet creation is not required to be keyed.
 
 A successful keyed retry returns the original status and JSON body, including
@@ -68,10 +68,17 @@ curl -X POST http://127.0.0.1:8000/v1/transfers -H 'Content-Type: application/js
 curl http://127.0.0.1:8000/admin/reconciliation -H "X-Admin-Key: $LEDGER_ADMIN_KEY"
 ```
 
-Reconciliation still returns the Stage 2 fixture. The real scan will report debit and credit totals, wallet comparisons and discrepancies. Scan failures must return 500. Errors use application/problem+json,
-with stable codes detailed in ADR-0008 and schema examples. Retry only transient
-failures with the original key. Clients must not infer transaction failure from
-an interrupted response after commit.
+Lookup returns immutable postings and a derived `reversed_by` link when present.
+A keyed reversal appends one compensating transaction for a transfer or seed.
+The optional reason participates in the request fingerprint. A second key for
+an already reversed original returns `409 already_reversed`.
+
+Reconciliation reads one committed snapshot. It reports debit and credit totals
+by currency and compares every wallet balance with its postings. The account
+count includes funding accounts. Discrepancies produce `status: mismatch`.
+A failed scan returns `500 reconciliation_failed`. Error responses use
+`application/problem+json` and request IDs. Retry transient failures and uncertain
+commits with the original key and payload.
 
 ## Demo seed CLI
 

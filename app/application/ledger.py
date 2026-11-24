@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections import defaultdict
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -69,6 +70,40 @@ def _wallet(session: LedgerSession, wallet_id: str) -> Account:
     return account
 
 
+def _replay(
+    session: LedgerSession, scope: str, key: str, request_hash: str
+) -> StoredResponse | None:
+    existing = session.claim(scope, key, request_hash)
+    if existing is None:
+        return None
+    if existing.request_hash != request_hash:
+        raise LedgerError("idempotency_conflict", "Key already used for another request")
+    if existing.response is None:
+        raise LedgerError("in_flight", "The request is still in flight")
+    return existing.response
+
+
+def _transaction_payload(
+    transaction: Transaction, reversed_by: str | None = None
+) -> dict[str, object]:
+    return {
+        "id": transaction.id,
+        "type": transaction.kind,
+        "currency": transaction.currency,
+        "reversal_of": transaction.reversal_of,
+        "reversed_by": reversed_by,
+        "entries": [
+            {
+                "account_id": entry.account_id,
+                "direction": entry.direction,
+                "amount_minor": entry.money.amount_minor,
+            }
+            for entry in transaction.entries
+        ],
+        "created_at": transaction.created_at,
+    }
+
+
 class LedgerService:
     def __init__(
         self,
@@ -106,15 +141,9 @@ class LedgerService:
         money = _amount(data.amount_minor, data.currency)
         request_hash = data.fingerprint()
         with self.provider.write() as session:
-            existing = session.claim(TRANSFER_SCOPE, key, request_hash)
-            if existing is not None:
-                if existing.request_hash != request_hash:
-                    raise LedgerError(
-                        "idempotency_conflict", "Key already used for another request"
-                    )
-                if existing.response is None:
-                    raise LedgerError("in_flight", "The request is still in flight")
-                return existing.response
+            replay = _replay(session, TRANSFER_SCOPE, key, request_hash)
+            if replay is not None:
+                return replay
             if data.source_account_id == data.destination_account_id:
                 raise LedgerError("validation_error", "Transfer requires two different wallets")
             source = _wallet(session, data.source_account_id)
@@ -140,6 +169,57 @@ class LedgerService:
             _, response = self._post(session, funding, wallet, money, "SEED")
             return response
 
+    def transaction(self, txn_id: str) -> dict[str, object]:
+        with self.provider.read() as session:
+            record = session.transaction(txn_id)
+            if record is None:
+                raise LedgerError("not_found", "Transaction not found")
+            return _transaction_payload(record.transaction, record.reversed_by)
+
+    def reverse(self, txn_id: str, key: str, reason: str | None = None) -> StoredResponse:
+        scope = f"v1:reversals:public:{txn_id}"
+        request_hash = hashlib.sha256(
+            _json({"operation": scope, "reason": reason}).encode("utf-8")
+        ).hexdigest()
+        with self.provider.write() as session:
+            replay = _replay(session, scope, key, request_hash)
+            if replay is not None:
+                return replay
+            record = session.transaction(txn_id)
+            if record is None:
+                raise LedgerError("not_found", "Transaction not found")
+            original = record.transaction
+            if original.kind not in ("TRANSFER", "SEED"):
+                raise LedgerError("validation_error", "Only transfers and seeds can be reversed")
+            if record.reversed_by is not None:
+                raise LedgerError("already_reversed", "Transaction already reversed")
+            entries = tuple(
+                Entry(
+                    self._id("ent"),
+                    entry.account_id,
+                    "CREDIT" if entry.direction == "DEBIT" else "DEBIT",
+                    entry.money,
+                )
+                for entry in original.entries
+            )
+            accounts = {}
+            for entry in entries:
+                account = session.account(entry.account_id)
+                if account is None:
+                    raise StorageError("Missing committed posting account")
+                accounts[account.id] = account
+            reversal = Transaction(
+                self._id("txn"),
+                "REVERSAL",
+                original.currency,
+                entries,
+                self._time(),
+                reversal_of=original.id,
+            )
+            response = self._record(session, reversal, accounts)
+            session.complete(scope, key, response, reversal.id)
+            return response
+
     def _post(
         self,
         session: LedgerSession,
@@ -148,17 +228,6 @@ class LedgerService:
         money: Money,
         kind: TransactionKind,
     ) -> tuple[str, StoredResponse]:
-        if source.currency != money.currency or destination.currency != money.currency:
-            raise LedgerError("currency_mismatch", "All accounts must use the transfer currency")
-        if source.kind != "SYSTEM_FUNDING" and source.balance < money.amount_minor:
-            raise LedgerError("insufficient_funds", "Wallet has insufficient funds")
-        try:
-            debit_balance = Money(source.balance, source.currency) - money
-            credit_balance = Money(destination.balance, destination.currency) + money
-        except OverflowError as error:
-            raise LedgerError(
-                "validation_error", "Resulting balance exceeds the allowed range"
-            ) from error
         entries = (
             Entry(self._id("ent"), source.id, "DEBIT", money),
             Entry(self._id("ent"), destination.id, "CREDIT", money),
@@ -169,29 +238,34 @@ class LedgerService:
             money.currency,
             entries,
             self._time(),
-            destination.id if kind == "SEED" else None,
+            seed_account_id=destination.id if kind == "SEED" else None,
         )
-        session.append(
-            transaction,
-            {source.id: debit_balance.amount_minor, destination.id: credit_balance.amount_minor},
+        return transaction.id, self._record(
+            session, transaction, {source.id: source, destination.id: destination}
         )
-        body = _json(
-            {
-                "id": transaction.id,
-                "type": transaction.kind,
-                "currency": transaction.currency,
-                "reversal_of": None,
-                "reversed_by": None,
-                "entries": [
-                    {
-                        "account_id": entry.account_id,
-                        "direction": entry.direction,
-                        "amount_minor": entry.money.amount_minor,
-                    }
-                    for entry in transaction.entries
-                ],
-                "created_at": transaction.created_at,
-            }
-        )
+
+    def _record(
+        self, session: LedgerSession, transaction: Transaction, accounts: dict[str, Account]
+    ) -> StoredResponse:
+        if any(account.currency != transaction.currency for account in accounts.values()):
+            raise LedgerError("currency_mismatch", "All accounts must use the transaction currency")
+        deltas: dict[str, int] = defaultdict(int)
+        for entry in transaction.entries:
+            amount = entry.money.amount_minor
+            deltas[entry.account_id] += amount if entry.direction == "CREDIT" else -amount
+        balances = {}
+        for id, delta in deltas.items():
+            account = accounts[id]
+            if account.kind != "SYSTEM_FUNDING" and account.balance + delta < 0:
+                raise LedgerError("insufficient_funds", "Wallet has insufficient funds")
+            try:
+                balance = Money(account.balance, account.currency) + Money(delta, account.currency)
+            except OverflowError as error:
+                raise LedgerError(
+                    "validation_error", "Resulting balance exceeds the allowed range"
+                ) from error
+            balances[id] = balance.amount_minor
+        session.append(transaction, balances)
+        body = _json(_transaction_payload(transaction))
         session.record_event(self._id("evt"), transaction, body)
-        return transaction.id, StoredResponse(body, 201)
+        return StoredResponse(body, 201)

@@ -67,3 +67,27 @@ reported one existing Starlette test-client deprecation warning.
 - [ ] Prepare the Stage 3 review with observed results, tradeoffs, and
   pending work. Ask each member to explain the lock, key claim, payload hash,
   rollback and lost-response replay from request to commit.
+
+## Release 1.0 core closeout
+
+The remaining FR-4 lookup and reversal routes and FR-5 real reconciliation are
+implemented. No schema rewrite was needed. The app records one compensating
+transaction and retains the original. Reconciliation reads all committed
+postings from one read-only snapshot and reports drift without repairing it.
+
+| Commit | Outcome |
+| --- | --- |
+| `70a9b8b` | Non-root Docker SQLite directory and a wallet write/read smoke regression |
+| `e1d9f58` | Immutable transaction lookup, once-only reversal, atomic key/replay behavior |
+| `77bb08d` | Admin reconciliation over real committed data and end-to-end FR-1 through FR-5 evidence |
+| `95001ac` | Live simulate-transfer, skill evaluations, seed rollback and same-key reversal race checks |
+
+The closeout suite passed 184 tests with 95.65% overall and 97.21% changed-code
+coverage. The real curl walkthrough, local-check, skill simulation, OpenAPI and
+strict validators passed. Eight measured concurrency workloads passed again.
+The initial Docker failure is recorded with its regression. [Stage 3 results
+and human procedure](../testing/stage-3-results.md) · [Defect log](../testing/defect-log.md)
+
+The remaining human tasks are independent approval and merge, personal vault
+evidence and the Stage 3 review, issue closeout after verification, and the
+handoff to Kanav. Optional merchant work stays on the v1.2 backlog.

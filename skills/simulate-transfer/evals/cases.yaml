@@ -1,0 +1,9 @@
+cases:
+- name: conserved-balances
+  fixture: disposable live ledger with its own temporary database
+  expected: pass
+  tests: tests/integration/test_simulate_transfer.py::test_skill_reports_conserved_balances
+- name: reconciliation-disagrees
+  fixture: mutate the live reconciliation status to mismatch at the evaluator boundary
+  expected: fail
+  tests: tests/integration/test_simulate_transfer.py::test_skill_fails_on_reconciliation_disagreement

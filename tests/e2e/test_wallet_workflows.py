@@ -6,12 +6,16 @@ from contextlib import closing
 from pathlib import Path
 from sqlite3 import connect
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
 
 
-def test_create_seed_transfer_replay_and_restart(ledger_http: tuple[TestClient, Path]) -> None:
+def test_core_fr1_to_fr5_workflow(
+    ledger_http: tuple[TestClient, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LEDGER_ADMIN_KEY", "disposable-e2e")
     client, database = ledger_http
     alice = client.post("/v1/wallets", json={"currency": "INR"})
     assert alice.status_code == 201
@@ -54,8 +58,30 @@ def test_create_seed_transfer_replay_and_restart(ledger_http: tuple[TestClient, 
         assert conflict.status_code == 409 and conflict.json()["code"] == "idempotency_conflict"
         assert restarted.get(f"/v1/wallets/{source['id']}").json()["balance"] == 750
         assert restarted.get(f"/v1/wallets/{bob['id']}").json()["balance"] == 250
+        txn_id = original.json()["id"]
+        assert restarted.get(f"/v1/transactions/{txn_id}").json() == original.json()
+        correction = restarted.post(
+            f"/v1/transactions/{txn_id}/reversal",
+            headers={"Idempotency-Key": "workflow-reversal"},
+        )
+        assert correction.status_code == 201
+        reversal = correction.json()
+        assert reversal["reversal_of"] == txn_id
+        assert restarted.get(f"/v1/transactions/{txn_id}").json()["reversed_by"] == reversal["id"]
+        assert (
+            restarted.post("/v1/transfers", json=payload, headers=headers).content
+            == original.content
+        )
+        assert restarted.get(f"/v1/wallets/{source['id']}").json()["balance"] == 1_000
+        assert restarted.get(f"/v1/wallets/{bob['id']}").json()["balance"] == 0
+        report = restarted.get(
+            "/v1/admin/reconciliation", headers={"X-Admin-Key": "disposable-e2e"}
+        ).json()
+        assert report["status"] == "ok" and report["transaction_count"] == 3
+        assert report["debit_totals"] == report["credit_totals"] == {"INR": 1_500}
+        assert report["mismatches"] == []
     with closing(connect(database)) as connection:
-        assert connection.execute("SELECT count(*) FROM transactions").fetchone() == (2,)
-        assert connection.execute("SELECT count(*) FROM entries").fetchone() == (4,)
-        assert connection.execute("SELECT count(*) FROM events").fetchone() == (2,)
-        assert connection.execute("SELECT count(*) FROM idempotency_keys").fetchone() == (1,)
+        assert connection.execute("SELECT count(*) FROM transactions").fetchone() == (3,)
+        assert connection.execute("SELECT count(*) FROM entries").fetchone() == (6,)
+        assert connection.execute("SELECT count(*) FROM events").fetchone() == (3,)
+        assert connection.execute("SELECT count(*) FROM idempotency_keys").fetchone() == (2,)

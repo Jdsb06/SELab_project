@@ -1,8 +1,8 @@
 # Financial Ledger and Digital Wallet API
 
-The Day 3 core supports wallets, demo seed funding, and idempotent transfers.
-The API reads and writes a local SQLite WAL database. The authenticated
-reconciliation endpoint still serves the Stage 2 empty-state fixture.
+The release 1.0 core supports wallets, demo seed funding, idempotent transfers,
+transaction lookup, once-only reversals, and admin reconciliation. The API uses
+a local SQLite WAL database.
 
 ## Setup
 
@@ -16,13 +16,15 @@ curl --fail --silent http://127.0.0.1:8000/health
 
 The response is `{"status":"ok"}`. Use Ctrl+C to stop the server.
 
-## Create wallets, seed, and transfer
+## Run the full core workflow
 
 Use a fresh temporary directory and start the API in the same shell:
 
 ```sh
 demo_dir=$(mktemp -d)
 export LEDGER_DATABASE="$demo_dir/ledger.sqlite" LEDGER_ENV=demo ALLOW_SEEDING=true
+LEDGER_ADMIN_KEY=$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(32))')
+export LEDGER_ADMIN_KEY
 .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 >"$demo_dir/server.log" 2>&1 &
 server_pid=$!
 curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/health
@@ -44,17 +46,23 @@ transfer() {
   curl -fsS -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-transfer-1' \
     -d "$payload" http://127.0.0.1:8000/v1/transfers
 }
-transfer
-transfer
+first=$(transfer)
+test "$(transfer)" = "$first"
+txn_id=$(printf '%s' "$first" | .venv/bin/python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+curl -fsS "http://127.0.0.1:8000/v1/transactions/$txn_id"
+curl -fsS -X POST -H 'Idempotency-Key: demo-reversal-1' \
+  "http://127.0.0.1:8000/v1/transactions/$txn_id/reversal"
 curl -fsS "http://127.0.0.1:8000/v1/wallets/$sender"
 curl -fsS "http://127.0.0.1:8000/v1/wallets/$recipient"
+curl -fsS -H "X-Admin-Key: $LEDGER_ADMIN_KEY" http://127.0.0.1:8000/v1/admin/reconciliation
 kill "$server_pid"
 ```
 
-The two transfer responses have the same transaction ID and body. The final
-balances are 750 and 250 minor units. Keep the same key only when retrying the same
-request. The seed command requires a new, unused wallet and an initialized
-database under the system temporary directory.
+The two transfer responses are identical. The reversal restores the balances to
+1000 and 0 minor units. Reconciliation reports three committed transactions
+with 1500 minor units on each side. Keep the same key only for a retry of the
+same operation. Seed requires a new, unused wallet and an initialized database
+under the system temporary directory.
 
 ## Verification
 
@@ -70,11 +78,15 @@ Use `.env.example` as a configuration reference. Keep local credentials in your 
 
 Use `.venv/bin/python scripts/local_check.py` for the bounded build/test/server/
 admin-fetch workflow; it uses a temporary database and generated ephemeral key,
-then cleans up its server. It only verifies the empty design stub today.
+then cleans up its server. It verifies the real reconciliation endpoint on a fresh ledger.
+Use `.venv/bin/python skills/simulate-transfer/scripts/run.py` to run the live
+transfer skill against a disposable database.
 
 For manual smoke checks set `LEDGER_ADMIN_KEY` locally (no checked-in default),
 start with `make run`, then fetch `/admin/reconciliation` using `X-Admin-Key`.
-`LEDGER_DATABASE` selects a local SQLite file (`ledger.sqlite` by design).
+A local run defaults to `ledger.sqlite`. The Docker image uses
+`/var/lib/ledger/ledger.sqlite`, writable by the non-root container user. Mount
+a writable directory there when the database should outlive its container.
 Migration infrastructure (disposable file):
 
 ```sh
@@ -89,7 +101,7 @@ Root `openapi.yaml` covers all versioned routes and the reconciliation alias. Se
 
 `npm ci && npm run check:diagrams` renders all Mermaid diagrams to `dist/diagrams`.
 Run `.venv/bin/python -m tools.validate_skills` and `-m tools.validate_brain` for
-bootstrap checks; add `--strict` for human submission. The four skills are under
+bootstrap checks; add `--strict` for human submission. The five skills are under
 `skills/`, each with scripts and expected eval cases. Brain tools are read-only;
 humans author notes/citations/logs and review changes through PRs.
 

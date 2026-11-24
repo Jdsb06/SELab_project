@@ -1,5 +1,7 @@
 import json
+from contextlib import closing
 from pathlib import Path
+from sqlite3 import connect
 
 import pytest
 
@@ -62,3 +64,25 @@ def test_seed_rejects_outside_demo_path_and_invalid_arguments(
     monkeypatch.setattr("app.cli.gettempdir", lambda: str(tmp_path / "only-demo"))
     assert main(["seed", "--wallet", wallet, "--amount", "1"]) == 1
     assert ledger.wallet(wallet).balance == 0
+
+
+def test_seed_failure_rolls_back_wallet_funding_account_entries_and_event(
+    demo: tuple[LedgerService, str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    ledger, wallet, database = demo
+    args = ["seed", "--wallet", wallet, "--amount", "100"]
+    with closing(connect(database, isolation_level=None)) as db:
+        db.execute(
+            "CREATE TRIGGER seed_probe BEFORE INSERT ON events "
+            "BEGIN SELECT RAISE(ABORT,'seed probe'); END"
+        )
+        assert main(args) == 1
+        assert "seed probe" not in capsys.readouterr().err
+        assert ledger.wallet(wallet).balance == 0
+        assert db.execute("SELECT COUNT(*) FROM accounts").fetchone() == (1,)
+        assert db.execute("SELECT COUNT(*) FROM transactions").fetchone() == (0,)
+        assert db.execute("SELECT COUNT(*) FROM entries").fetchone() == (0,)
+        assert db.execute("SELECT COUNT(*) FROM events").fetchone() == (0,)
+        db.execute("DROP TRIGGER seed_probe")
+    assert main(args) == 0
+    assert ledger.wallet(wallet).balance == 100
