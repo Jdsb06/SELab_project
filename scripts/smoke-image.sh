@@ -11,7 +11,12 @@ address=$(docker port "$container" 8000/tcp)
 for ((attempt=1; attempt<=20; attempt++)); do
   if body=$(curl --fail --max-time 2 --silent "http://$address/health") &&
     [[ $body == '{"status":"ok"}' ]]; then
-    printf 'Image health check passed.\n'
+    wallet=$(curl --fail --max-time 3 --silent --show-error \
+      -H 'Content-Type: application/json' -d '{"currency":"INR"}' "http://$address/v1/wallets")
+    wallet_id=$(python3 -c 'import json,sys; wallet=json.load(sys.stdin); assert wallet["balance"] == 0; print(wallet["id"])' <<<"$wallet")
+    actual=$(curl --fail --max-time 3 --silent --show-error "http://$address/v1/wallets/$wallet_id")
+    [[ "$wallet" == "$actual" ]]
+    printf 'Image health and SQLite wallet smoke passed.\n'
     exit 0
   fi
   sleep 1
