@@ -23,3 +23,4 @@
 - [2026-11-24-09-feat-real-reconciliation.md](2026-11-24-09-feat-real-reconciliation.md)
 - [2026-11-24-10-feat-simulate-transfer-skill.md](2026-11-24-10-feat-simulate-transfer-skill.md)
 - [2026-11-24-11-docs-stage-three-closeout.md](2026-11-24-11-docs-stage-three-closeout.md)
+- [2026-11-24-12-docs-day-three-human-evidence.md](2026-11-24-12-docs-day-three-human-evidence.md)

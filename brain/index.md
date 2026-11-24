@@ -39,6 +39,8 @@ Assignments are the original plan; document any changes to authorship honestly i
 
 - [[projects/stage-2-review]] — Dayal’s design walkthrough, local evidence, and Day 3 handoff. Human sign-off is pending.
 - [[projects/day-2-ai-session]] — What Codex contributed and which checks I ran myself.
+- [[projects/stage-3-review]] — Core ledger verification, Docker fix, and Day 4 handoff.
+- [[projects/day-3-ai-session]] — My local runs and what I learned about retries and Docker.
 
 ## Engineering documents (outside this vault)
 
