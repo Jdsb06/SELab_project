@@ -155,7 +155,7 @@ failure; 503 bounded lock contention. Do not leak SQL, secrets or validation inp
 
 Python 3.12, FastAPI/Pydantic, uvicorn, stdlib sqlite3; dependency ranges are in
 pyproject.toml. `LEDGER_DATABASE` defaults to `ledger.sqlite`, `LEDGER_ADMIN_KEY`
-has no default and fails closed, `LEDGER_ENV=demo` plus `LEDGER_ALLOW_SEED=1` gates
+has no default and fails closed, `LEDGER_ENV=demo` plus `ALLOW_SEEDING=true` gates
 fixture funding. `LEDGER_EXTENSIONS` is an explicit comma-separated allowlist;
 unknown names fail startup. WAL, foreign_keys ON, busy_timeout 5000 ms on every
 connection; durability target is synchronous FULL. Validate config once at startup

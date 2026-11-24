@@ -4,14 +4,13 @@
 runtime schema independently and `tests/integration/test_contract.py` compares
 full parsed structures; CI must fail on drift. Edit the contract and DTO/routes
 in the same reviewed change. Never override app.openapi to read the YAML or
-regenerate the file inside the test. Stage 2 routes return 501 problem responses;
-this is a design contract, not implemented financial functionality.
+regenerate the file inside the test. Day 3 implements wallet creation, wallet retrieval, and transfers. The remaining financial routes retain their Stage 2 responses.
 
 ## SRS §3.3 mapping
 
 | SRS interface | Versioned contract | Access |
 | --- | --- | --- |
-| POST /wallets | POST /v1/wallets | Public local demo; currency and optional existing user_id; absent owner created atomically on Day 3 |
+| POST /wallets | POST /v1/wallets | Public local demo; currency and optional existing user_id; absent owner created atomically |
 | GET /wallets/{id} | GET /v1/wallets/{wallet_id} | Public local demo |
 | POST /transfers | POST /v1/transfers | Public; required Idempotency-Key |
 | GET /transactions/{id} | GET /v1/transactions/{txn_id} | Public local demo |
@@ -69,21 +68,21 @@ curl -X POST http://127.0.0.1:8000/v1/transfers -H 'Content-Type: application/js
 curl http://127.0.0.1:8000/admin/reconciliation -H "X-Admin-Key: $LEDGER_ADMIN_KEY"
 ```
 
-Business calls return 501 today. Day 3 reconciliation reports debit_totals and
-credit_totals by currency, wallet_comparisons and affected mismatches; a scan
-failure must return 500, not the empty stub. Errors use application/problem+json,
+Reconciliation still returns the Stage 2 fixture. The real scan will report debit and credit totals, wallet comparisons and discrepancies. Scan failures must return 500. Errors use application/problem+json,
 with stable codes detailed in ADR-0008 and schema examples. Retry only transient
 failures with the original key. Clients must not infer transaction failure from
 an interrupted response after commit.
 
-## Seed CLI design (Day 3 launcher, not implemented today)
+## Demo seed CLI
 
-`LEDGER_ENV=demo LEDGER_ALLOW_SEED=1 LEDGER_DATABASE=/tmp/demo.sqlite python -m
-app.cli.seed_wallet --wallet-id wal_ID --amount-minor 10000`.
-The launcher uses the same provider/config and LedgerService as HTTP. It checks
-explicit disposable-demo flags, wallet existence/kind, zero balance and no prior
-entries, creates/reuses same-currency system funding, then commits a balanced
-SEED once. Database unique seed index arbitrates repeat/concurrent calls. Exit 0
-returns seed transaction ID; invalid mode, amount, used wallet or database failure
-exits nonzero. CLI must never issue direct account balance SQL outside LedgerService.
-It will not run without both demo flags; no production funding mode exists.
+```sh
+LEDGER_ENV=demo ALLOW_SEEDING=true LEDGER_DATABASE="$demo_dir/ledger.sqlite" \
+  .venv/bin/python -m app.cli seed --wallet wal_ID --amount 10000
+```
+
+The launcher uses the same ledger service and provider as HTTP. It requires an
+existing database under the system temporary directory, both demo settings, and an
+unused wallet with no entries and a zero balance. It debits the currency's system
+funding account and credits the wallet in the same protected transaction. The
+unique seed index protects against repeated and concurrent calls. Successful output
+is the committed transaction as JSON. Rejections return a nonzero exit code.

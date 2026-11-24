@@ -11,3 +11,4 @@
 - [2026-11-24-03-docs-correct-day-lead-rotation.md](2026-11-24-03-docs-correct-day-lead-rotation.md)
 - [2026-11-24-04-feat-domain-ledger-primitives.md](2026-11-24-04-feat-domain-ledger-primitives.md)
 - [2026-11-24-05-feat-day-three-ledger-core.md](2026-11-24-05-feat-day-three-ledger-core.md)
+- [2026-11-24-06-docs-day-three-verification.md](2026-11-24-06-docs-day-three-verification.md)
