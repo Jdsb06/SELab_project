@@ -6,6 +6,7 @@ from sqlite3 import connect
 from threading import Barrier
 from typing import cast
 
+import pytest
 from fastapi.testclient import TestClient
 from httpx import Response
 
@@ -81,8 +82,11 @@ def test_spent_seed_can_be_reversed_only_after_replenishment(
         ).fetchone() == (0,)
 
 
+@pytest.mark.parametrize(
+    "keys,expected", [(("race-one", "race-two"), [201, 409]), (("same", "same"), [201, 201])]
+)
 def test_parallel_reversal_and_missing_or_invalid_inputs(
-    ledger_http: tuple[TestClient, Path],
+    ledger_http: tuple[TestClient, Path], keys: tuple[str, str], expected: list[int]
 ) -> None:
     client, database = ledger_http
     ledger, _, _, seed = _fund(database)
@@ -93,13 +97,16 @@ def test_parallel_reversal_and_missing_or_invalid_inputs(
     assert client.post(f"/v1/transactions/{seed}/reversal", json={}).status_code == 422
     start = Barrier(2)
 
-    def run(key: str) -> int:
+    def run(key: str) -> Response:
         start.wait(timeout=5)
-        return _reverse(client, seed, key).status_code
+        return _reverse(client, seed, key)
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        futures = [pool.submit(run, key) for key in ("race-one", "race-two")]
-        assert sorted(f.result(timeout=10) for f in futures) == [201, 409]
+        futures = [pool.submit(run, key) for key in keys]
+        responses = [future.result(timeout=10) for future in futures]
+    assert sorted(response.status_code for response in responses) == expected
+    if keys[0] == keys[1]:
+        assert responses[0].content == responses[1].content
     original = ledger.transaction(seed)
     assert original["reversed_by"]
     with closing(connect(database)) as db:
@@ -109,15 +116,17 @@ def test_parallel_reversal_and_missing_or_invalid_inputs(
         assert db.execute("SELECT COUNT(*) FROM events WHERE type='REVERSAL'").fetchone() == (1,)
 
 
+@pytest.mark.parametrize("fail_on", ["INSERT ON events", "UPDATE ON idempotency_keys"])
 def test_injected_reversal_failure_rolls_back_everything(
     ledger_http: tuple[TestClient, Path],
+    fail_on: str,
 ) -> None:
     client, database = ledger_http
     ledger, source, _, seed = _fund(database)
     with closing(connect(database, isolation_level=None)) as db:
         db.execute(
-            "CREATE TRIGGER reversal_probe BEFORE INSERT ON events "
-            "WHEN NEW.type='REVERSAL' BEGIN SELECT RAISE(ABORT,'reversal probe'); END"
+            f"CREATE TRIGGER reversal_probe BEFORE {fail_on} "
+            "BEGIN SELECT RAISE(ABORT,'reversal probe'); END"
         )
         response = _reverse(client, seed, "recoverable")
         assert response.status_code == 500

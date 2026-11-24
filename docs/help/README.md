@@ -21,3 +21,4 @@
 - [2026-11-24-07-fix-docker-sqlite-path.md](2026-11-24-07-fix-docker-sqlite-path.md)
 - [2026-11-24-08-feat-immutable-reversal.md](2026-11-24-08-feat-immutable-reversal.md)
 - [2026-11-24-09-feat-real-reconciliation.md](2026-11-24-09-feat-real-reconciliation.md)
+- [2026-11-24-10-feat-simulate-transfer-skill.md](2026-11-24-10-feat-simulate-transfer-skill.md)
