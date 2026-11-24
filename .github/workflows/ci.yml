@@ -168,3 +168,37 @@ jobs:
           persist-credentials: false
       - run: docker build --pull --tag financial-ledger:ci .
       - run: bash scripts/smoke-image.sh financial-ledger:ci
+
+  stage2-design:
+    name: Stage 2 contract, diagrams and smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Validate OpenAPI and generated FastAPI schema equality
+        run: .venv/bin/python -m pytest tests/integration/test_contract.py --junitxml=dist/contract.xml
+      - name: Render design diagrams
+        run: |
+          npm ci
+          npm run check:diagrams
+      - name: Render documentation and check links
+        run: .venv/bin/python -m tools.check_docs
+      - name: Run bounded local smoke workflow
+        shell: bash
+        run: |
+          set -o pipefail
+          .venv/bin/python scripts/local_check.py | tee dist/local-check.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() }}
+        with:
+          name: stage2-design-evidence
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

@@ -28,12 +28,26 @@ def validate(root: Path, brain: Path) -> tuple[list[str], list[str]]:
     notes = sorted(brain.rglob("*.md"))
     for path in sorted(root.glob("*/SKILL.md")):
         try:
-            data = metadata(path.read_text(encoding="utf-8"))
+            body = path.read_text(encoding="utf-8")
+            data = metadata(body)
         except (ValueError, yaml.YAMLError):
             errors.append(f"{path}: invalid or missing YAML frontmatter")
             continue
         if data.get("name") != path.parent.name or not NAME.fullmatch(path.parent.name):
             errors.append(f"{path}: name must match the lowercase skill directory")
+        # Agent Skills standard fields stay in frontmatter; project workflow
+        # criteria may live in the Markdown body. Keep legacy metadata readable.
+        if "metadata" in data:
+            headings = {
+                "trigger": "Trigger:",
+                "expected_output": "Expected output:",
+                "pass_fail": "Pass/fail:",
+            }
+            for field, heading in headings.items():
+                match = re.search(rf"(?m)^{re.escape(heading)} (.+)$", body)
+                data[field] = match[1] if match else None
+            data["steps"] = re.findall(r"(?m)^\d+\. (.+)$", body)
+            data["brain_refs"] = re.findall(r"(?m)^Brain citation: (.+)$", body)
         for field in TEXT_FIELDS:
             if not nonblank(data.get(field)):
                 errors.append(f"{path}: {field} must be non-empty text")

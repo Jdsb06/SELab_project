@@ -1,28 +1,27 @@
 ---
 name: brain-ingest
-description: Guide a human through adding sourced research and evidence to the Second Brain.
-trigger: A team member needs to record a source, decision input, experiment, or review finding.
-steps:
-  - Read the primary source and identify the relevant requirement or engineering question.
-  - The human author checks for existing notes and chooses the appropriate PARA folder.
-  - The human author writes a dated summary with sources and links to related evidence.
-  - The human author updates vault navigation and records the run in the activity log.
-  - Run the strict validators and ask a teammate to review the note through a pull request.
-expected_output: Human-authored notes with source citations, context, requirement IDs, and resolvable links.
-pass_fail: Pass when strict validation and source review succeed. Fail on missing prerequisites or evidence.
-brain_refs:
-  - 'PENDING-HUMAN: Write a distilled note on evidence quality and the brain-ingest workflow.'
+description: Prepare human-authored sourced research ingestion into the project Second Brain.
+metadata:
+  version: "1.0"
 ---
 
-# Ingest research
+# brain-ingest
 
-The human author owns every vault edit. Use `tools/brain_schema.yaml` for note
-metadata and cite the primary source by title and section or URL. Capture what
-the source shows, how it affects the project, and any uncertainty. Connect
-related notes with Obsidian wikilinks and include known issue and PR links.
+Trigger: Prepare human-authored sourced research ingestion into the project Second Brain.
 
-For the Stage 1 exercise, collect at least ten distinct sourced notes across the
-team. Run `python -m tools.validate_brain --strict` and
-`python -m tools.validate_skills --strict` in the project environment. The
-human author records the run in the vault log. Record the evaluation outcome
-in the stage's testing documentation.
+1. Inspect the primary source and search existing notes before adding evidence.
+2. Run scripts/run.py --source TITLE-OR-URL; it validates prerequisites without writing notes.
+3. The human writes metadata, summary, sources and requirement links in the appropriate PARA folder.
+4. The human updates navigation and brain/log.md, validates strictly and requests peer review.
+
+Expected output: Validated preflight and a human-reviewed workflow outcome with citations and a run log.
+
+Pass/fail: Fail on missing prerequisites, unresolved evidence or incomplete human review. A preflight PASS alone does not complete this skill.
+
+Brain citation: [[log#brain-ingest — connect the SQLite source to FR-3]]
+
+Use [the launcher](scripts/run.py) from the repository environment. Evaluate with
+[the expected cases](evals/cases.yaml). Scripts never author brain notes or run logs.
+
+Stage 1 requires at least ten distinct sourced notes across the team. Use
+`tools/brain_schema.yaml` for required note metadata and retain human authorship.

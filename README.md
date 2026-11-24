@@ -1,6 +1,8 @@
 # Financial Ledger and Digital Wallet API
 
-Team Bhole Chature's Stage 1 repository exposes `GET /health` for local and CI smoke tests.
+Team Bhole Chature's Stage 2 baseline includes design, OpenAPI contracts, SQL
+migrations and provider interfaces. Business routes return 501 until Day 3.
+`GET /health` and authenticated empty reconciliation are design smoke fixtures.
 
 ## Setup
 
@@ -26,8 +28,31 @@ Use `.env.example` as a configuration reference. Keep local credentials in your 
 
 ## Skills and test funding
 
-Stage 2 will document the seed-wallet CLI. The skills directory will hold the documented
-team workflows and their evaluation criteria as each stage delivers them.
+Use `.venv/bin/python scripts/local_check.py` for the bounded build/test/server/
+admin-fetch workflow; it uses a temporary database and generated ephemeral key,
+then cleans up its server. It only verifies the empty design stub today.
+
+For manual smoke checks set `LEDGER_ADMIN_KEY` locally (no checked-in default),
+start with `make run`, then fetch `/admin/reconciliation` using `X-Admin-Key`.
+`LEDGER_DATABASE` selects a local SQLite file (`ledger.sqlite` by design).
+Migration infrastructure (disposable file):
+
+```sh
+.venv/bin/python -c 'from app.providers.sqlite import SQLiteProvider; SQLiteProvider("/tmp/design.sqlite").initialize()'
+```
+SQLite must support STRICT tables (>=3.37); Python 3.12 CI provides it.
+
+See [API/seed CLI design](docs/api/contract.md), [architecture](docs/design/architecture.md),
+[data model](docs/design/data-model.md), [ADRs](docs/adr/0001-stack.md),
+[development plan](docs/design/dev-plan.md) and [test plan](docs/testing/test-plan.md).
+The Day 3 seed launcher is specified there; it is not implemented in Stage 2.
+Root `openapi.yaml` covers all versioned routes and the reconciliation alias.
+
+`npm ci && npm run check:diagrams` renders all Mermaid diagrams to `dist/diagrams`.
+Run `.venv/bin/python -m tools.validate_skills` and `-m tools.validate_brain` for
+bootstrap checks; add `--strict` for human submission. The four skills are under
+`skills/`, each with scripts and expected eval cases. Brain tools are read-only;
+humans author notes/citations/logs and review changes through PRs.
 
 ## Local Git checks
 

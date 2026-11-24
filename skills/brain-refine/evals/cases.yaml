@@ -1,0 +1,13 @@
+cases:
+- name: valid-evidence
+  fixture: valid PARA, index/log, sourced note
+  expected: pass
+- name: missing-navigation
+  fixture: PARA without index/log
+  expected: fail
+- name: broken-link
+  fixture: note links to absent target
+  expected: fail
+- name: missing-input
+  fixture: missing required note metadata
+  expected: fail
