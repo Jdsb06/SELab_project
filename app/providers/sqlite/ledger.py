@@ -1,6 +1,7 @@
 """Parameterized SQLite persistence within a single caller-owned unit of work."""
 
 import sqlite3
+from collections.abc import Iterator
 from typing import cast
 
 from app.domain.ledger import Currency, Direction, Entry, Money, Transaction, TransactionKind
@@ -8,6 +9,7 @@ from app.providers.interfaces import (
     Account,
     AccountKind,
     KeyRecord,
+    Posting,
     StorageError,
     StoredResponse,
     TransactionRecord,
@@ -89,6 +91,25 @@ class SQLiteLedgerSession:
         except (ValueError, OverflowError) as error:
             raise StorageError("Invalid committed transaction") from error
         return TransactionRecord(transaction, reversed_by)
+
+    def accounts(self) -> list[Account]:
+        return [
+            Account(*cast(tuple[str, str | None, Currency, str, int, str], row))
+            for row in self.connection.execute(
+                "SELECT id,user_id,currency,kind,balance,created_at FROM accounts ORDER BY id"
+            )
+        ]
+
+    def transaction_currencies(self) -> dict[str, Currency]:
+        rows = self.connection.execute("SELECT id,currency FROM transactions ORDER BY id")
+        return dict(cast(Iterator[tuple[str, Currency]], rows))
+
+    def postings(self) -> Iterator[Posting]:
+        rows = self.connection.execute(
+            "SELECT txn_id,account_id,currency,direction,amount_minor FROM entries"
+        )
+        for row in cast(Iterator[tuple[str, str, Currency, Direction, int]], rows):
+            yield Posting(*row)
 
     def claim(self, scope: str, key: str, request_hash: str) -> KeyRecord | None:
         row = self.connection.execute(

@@ -119,7 +119,6 @@ class Reconciliation(DTO):
     account_count: int = Field(ge=0)
     transaction_count: int = Field(ge=0)
     mismatches: list[Discrepancy]
-    stage: Literal["design-stub"] = "design-stub"
 
 
 class PaymentIntentCreate(DTO):

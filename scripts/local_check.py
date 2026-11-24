@@ -89,7 +89,7 @@ def run() -> int:
                     raise RuntimeError("reconciliation failed")
                 if body.get("account_count") != 0 or body.get("transaction_count") != 0:
                     raise RuntimeError("expected disposable empty state")
-            print("PASS fetch (empty design stub)", flush=True)
+            print("PASS fetch (empty ledger reconciliation)", flush=True)
             return 0
         except (OSError, RuntimeError, ValueError) as exc:
             if not server_ready:

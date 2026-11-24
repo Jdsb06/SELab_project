@@ -1,8 +1,7 @@
 openapi: 3.1.0
 info:
   title: Financial Ledger and Digital Wallet API
-  description: Day 3 core wallets and transfers. Reversal and extension routes are
-    staged.
+  description: Release 1.0 core wallets, transfers, reversals, and reconciliation.
   version: 0.2.0
 paths:
   /v1/wallets:
@@ -8205,7 +8204,6 @@ paths:
   /admin/reconciliation:
     get:
       summary: Reconciliation
-      description: Empty-state fixture only; does not inspect or reconcile a database.
       operationId: reconciliation_admin_reconciliation_get
       responses:
         '200':
@@ -8645,7 +8643,6 @@ paths:
   /v1/admin/reconciliation:
     get:
       summary: Reconciliation
-      description: Empty-state fixture only; does not inspect or reconcile a database.
       operationId: reconciliation_v1_admin_reconciliation_get
       responses:
         '200':
@@ -9431,11 +9428,6 @@ components:
             $ref: '#/components/schemas/Discrepancy'
           type: array
           title: Mismatches
-        stage:
-          type: string
-          const: design-stub
-          title: Stage
-          default: design-stub
       additionalProperties: false
       type: object
       required:

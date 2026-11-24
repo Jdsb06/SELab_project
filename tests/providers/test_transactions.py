@@ -45,3 +45,20 @@ def test_ledger_session_creates_wallet_on_shared_connection(tmp_path: Path) -> N
     with provider.read() as session:
         account = session.account("wal_test")
         assert account is not None and account.balance == 0 and account.currency == "INR"
+
+
+def test_read_snapshot_stays_read_only_across_a_concurrent_commit(tmp_path: Path) -> None:
+    from app.application.ledger import LedgerService
+    from app.providers.interfaces import StorageError
+
+    provider = SQLiteProvider(str(tmp_path / "snapshot.sqlite"))
+    provider.initialize()
+    with provider.read() as snapshot:
+        assert snapshot.accounts() == []
+        wallet = LedgerService(provider).create_wallet("INR")
+        assert snapshot.account(wallet.id) is None
+        assert snapshot.accounts() == []
+    with provider.read() as later:
+        assert later.account(wallet.id) == wallet
+    with pytest.raises(StorageError), provider.read() as read_only:
+        read_only.create_user("blocked", "now")

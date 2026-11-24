@@ -47,7 +47,7 @@ def test_invalid_amount(ledger_http: tuple[TestClient, Path], amount: object) ->
     assert response.status_code == 422
 
 
-def test_reconciliation_auth_and_empty_stub(
+def test_reconciliation_auth_and_empty_ledger(
     ledger_http: tuple[TestClient, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("LEDGER_ADMIN_KEY", "test-only")
@@ -56,7 +56,8 @@ def test_reconciliation_auth_and_empty_stub(
     assert client.get("/admin/reconciliation", headers={"X-Admin-Key": "wrong"}).status_code == 401
     response = client.get("/admin/reconciliation", headers={"X-Admin-Key": "test-only"})
     assert response.status_code == 200
-    assert response.json()["stage"] == "design-stub"
+    assert response.json()["status"] == "ok"
+    assert response.json()["account_count"] == 0
     assert response.json()["debit_totals"] == {}
     assert (
         client.get("/v1/admin/reconciliation", headers={"X-Admin-Key": "test-only"}).json()

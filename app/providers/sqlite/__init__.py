@@ -140,7 +140,12 @@ class SQLiteProvider:
     @contextmanager
     def read(self) -> Iterator[LedgerSession]:
         with self._connection() as connection:
-            yield SQLiteLedgerSession(connection)
+            connection.execute("PRAGMA query_only=ON")
+            connection.execute("BEGIN")
+            try:
+                yield SQLiteLedgerSession(connection)
+            finally:
+                connection.rollback()
 
     @contextmanager
     def write(self) -> Iterator[LedgerSession]:

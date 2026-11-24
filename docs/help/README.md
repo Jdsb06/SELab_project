@@ -20,3 +20,4 @@
 - [2026-11-24-06-docs-day-three-verification.md](2026-11-24-06-docs-day-three-verification.md)
 - [2026-11-24-07-fix-docker-sqlite-path.md](2026-11-24-07-fix-docker-sqlite-path.md)
 - [2026-11-24-08-feat-immutable-reversal.md](2026-11-24-08-feat-immutable-reversal.md)
+- [2026-11-24-09-feat-real-reconciliation.md](2026-11-24-09-feat-real-reconciliation.md)
