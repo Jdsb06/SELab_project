@@ -1,7 +1,8 @@
 openapi: 3.1.0
 info:
   title: Financial Ledger and Digital Wallet API
-  description: Stage 2 contract. Business endpoints return 501 until Day 3.
+  description: Day 3 core wallets and transfers. Reversal and extension routes are
+    staged.
   version: 0.2.0
 paths:
   /v1/wallets:
@@ -1817,6 +1818,7 @@ paths:
           type: string
           minLength: 1
           maxLength: 255
+          pattern: ^[!-~]+$
           title: Idempotency-Key
       requestBody:
         required: true

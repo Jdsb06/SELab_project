@@ -1,8 +1,8 @@
 # Financial Ledger and Digital Wallet API
 
-Team Bhole Chature's Stage 2 baseline includes design, OpenAPI contracts, SQL
-migrations and provider interfaces. Business routes return 501 until Day 3.
-`GET /health` and authenticated empty reconciliation are design smoke fixtures.
+The Day 3 core supports wallets, demo seed funding, and idempotent transfers.
+The API reads and writes a local SQLite WAL database. The authenticated
+reconciliation endpoint still serves the Stage 2 empty-state fixture.
 
 ## Setup
 
@@ -15,6 +15,46 @@ curl --fail --silent http://127.0.0.1:8000/health
 ```
 
 The response is `{"status":"ok"}`. Use Ctrl+C to stop the server.
+
+## Create wallets, seed, and transfer
+
+Use a fresh temporary directory and start the API in the same shell:
+
+```sh
+demo_dir=$(mktemp -d)
+export LEDGER_DATABASE="$demo_dir/ledger.sqlite" LEDGER_ENV=demo ALLOW_SEEDING=true
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 >"$demo_dir/server.log" 2>&1 &
+server_pid=$!
+curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/health
+```
+
+Create two wallets, seed 1000 paise to the sender, and transfer 250 paise:
+
+```sh
+new_wallet() {
+  curl -fsS -H 'Content-Type: application/json' -d '{"currency":"INR"}' \
+    http://127.0.0.1:8000/v1/wallets
+}
+sender=$(new_wallet | .venv/bin/python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+recipient=$(new_wallet | .venv/bin/python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+.venv/bin/python -m app.cli seed --wallet "$sender" --amount 1000
+
+payload=$(printf '{"source_account_id":"%s","destination_account_id":"%s","currency":"INR","amount_minor":250}' "$sender" "$recipient")
+transfer() {
+  curl -fsS -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-transfer-1' \
+    -d "$payload" http://127.0.0.1:8000/v1/transfers
+}
+transfer
+transfer
+curl -fsS "http://127.0.0.1:8000/v1/wallets/$sender"
+curl -fsS "http://127.0.0.1:8000/v1/wallets/$recipient"
+kill "$server_pid"
+```
+
+The two transfer responses have the same transaction ID and body. The final
+balances are 750 and 250 minor units. Keep the same key only when retrying the same
+request. The seed command requires a new, unused wallet and an initialized
+database under the system temporary directory.
 
 ## Verification
 
@@ -45,8 +85,7 @@ SQLite must support STRICT tables (>=3.37); Python 3.12 CI provides it.
 See [API/seed CLI design](docs/api/contract.md), [architecture](docs/design/architecture.md),
 [data model](docs/design/data-model.md), [ADRs](docs/adr/0001-stack.md),
 [development plan](docs/design/dev-plan.md) and [test plan](docs/testing/test-plan.md).
-The Day 3 seed launcher is specified there; it is not implemented in Stage 2.
-Root `openapi.yaml` covers all versioned routes and the reconciliation alias.
+Root `openapi.yaml` covers all versioned routes and the reconciliation alias. See the [Day 3 traceability matrix](docs/testing/day-3-traceability.md).
 
 `npm ci && npm run check:diagrams` renders all Mermaid diagrams to `dist/diagrams`.
 Run `.venv/bin/python -m tools.validate_skills` and `-m tools.validate_brain` for

@@ -1,18 +1,24 @@
-"""Contract-first DTOs and route skeletons. No ledger business behavior."""
+"""Contract DTOs, core HTTP adapters, and future route declarations."""
 
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 
-from fastapi import APIRouter, Header, HTTPException, Security
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, Security
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.application.ledger import LedgerService, Transfer
+from app.domain.ledger import INT64_MAX
 
 router = APIRouter(prefix="/v1")
 admin_key = APIKeyHeader(name="X-Admin-Key", scheme_name="AdminKey")
 merchant_key = APIKeyHeader(name="X-API-Key", scheme_name="MerchantKey")
-Minor = Annotated[int, Field(strict=True, gt=0, le=9223372036854775807)]
+Minor = Annotated[int, Field(strict=True, gt=0, le=INT64_MAX)]
 Identifier = Annotated[str, Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")]
 Currency = Literal["INR", "USD"]
 Key = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)]
+TransferKey = Annotated[
+    str, Header(alias="Idempotency-Key", min_length=1, max_length=255, pattern=r"^[!-~]+$")
+]
 
 
 class DTO(BaseModel):
@@ -240,14 +246,22 @@ class Wallet(DTO):
     created_at: str
 
 
+def get_ledger(request: Request) -> LedgerService:
+    return cast(LedgerService, request.app.state.ledger)
+
+
+Ledger = Annotated[LedgerService, Depends(get_ledger)]
+
+
 @router.post("/wallets", response_model=Wallet, status_code=201, responses=ERRORS)
-def create_wallet(body: WalletCreate) -> None:
-    skeleton()
+def create_wallet(body: WalletCreate, ledger: Ledger) -> Wallet:
+    account = ledger.create_wallet(body.currency, body.user_id)
+    return Wallet.model_validate(account, from_attributes=True)
 
 
 @router.get("/wallets/{wallet_id}", response_model=Wallet, responses=ERRORS)
-def get_wallet(wallet_id: Identifier) -> None:
-    skeleton()
+def get_wallet(wallet_id: Identifier, ledger: Ledger) -> Wallet:
+    return Wallet.model_validate(ledger.wallet(wallet_id), from_attributes=True)
 
 
 @router.get("/wallets/{wallet_id}/transactions", response_model=TransactionPage, responses=ERRORS)
@@ -265,8 +279,14 @@ def get_transaction(txn_id: Identifier) -> None:
 
 
 @router.post("/transfers", response_model=Transaction, status_code=201, responses=ERRORS)
-def transfer(body: TransferCreate, idempotency_key: Key) -> None:
-    skeleton()
+def transfer(body: TransferCreate, idempotency_key: TransferKey, ledger: Ledger) -> Response:
+    result = ledger.transfer(
+        Transfer(
+            body.source_account_id, body.destination_account_id, body.currency, body.amount_minor
+        ),
+        idempotency_key,
+    )
+    return Response(result.body, status_code=result.status_code, media_type="application/json")
 
 
 @router.post(

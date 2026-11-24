@@ -11,6 +11,7 @@ setup:
 	$(PY) -m pip install -e '.[dev]'
 
 lint:
+	$(PY) -m tools.check_domain_money
 	$(PY) -m ruff check .
 	$(PY) -m ruff format --check .
 
