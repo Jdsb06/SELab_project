@@ -17,7 +17,7 @@ Expected output: PASS/FAIL per step with server process cleaned up.
 
 Pass/fail: Every command and fetch must pass; any failure exits nonzero.
 
-Brain citation: PENDING-HUMAN: Distill and cite evidence for local-check.
+Brain citation: [[projects/stage-2-review#Results of local verification]]
 
 Use [the launcher](scripts/run.py) from the repository environment. Evaluate with
 [the expected cases](evals/cases.yaml). Scripts never author brain notes or run logs.

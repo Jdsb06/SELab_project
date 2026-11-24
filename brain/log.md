@@ -1,0 +1,123 @@
+# Financial Ledger — Human Brain Run Log
+
+> **Purpose:** Record the work a human actually performed, the evidence they inspected, and the observed result of each brain skill or validation. This is an audit trail, **not** a checklist that automatically proves success.
+>
+> **Logging rule:** Separate *research/document editing* from *skill execution*. Do not record `PASS`, CI success, human approval, or a completed citation unless you observed it. Do not copy another person's work under your own name.
+
+## 2026-11-24 — Jdsb06 — SQLite concurrency research (documentation)
+
+**Activity type:** Human research and note editing — **not yet a recorded script execution**.
+
+**Research note:** [[resources/sqlite-concurrency]]
+
+**Requirement:** FR-3 (concurrent wallet writes), with NFR-2 (rollback and nonnegative balances).
+
+**Primary sources listed in the research note:**
+
+- https://www.sqlite.org/lang_transaction.html
+- https://www.sqlite.org/wal.html
+- https://www.sqlite.org/isolation.html
+
+**Work visible in the current note:**
+
+- Explained SQLite's one-writer limit, WAL, and `BEGIN IMMEDIATE`.
+- Wrote a competing-withdrawals example: two requests for ₹500 from a wallet containing ₹800; only one should succeed.
+- Listed limitations and *planned* Day 3 concurrency, rollback and idempotency tests.
+- Added links to [FR-3](https://github.com/Jdsb06/SELab_project/issues/3), [TQ-2](https://github.com/Jdsb06/SELab_project/issues/18), and [TQ-4](https://github.com/Jdsb06/SELab_project/issues/20), plus related design documentation.
+
+**What has not been established in this entry:**
+
+- No `brain-ingest`, `brain-refine`, or `brain-query` command output is recorded yet.
+- No strict-validator PASS, Day 3 concurrency test PASS, hosted CI PASS, or peer approval is claimed.
+- The initial draft needed a source trail for transfer idempotency.
+- Confirm ADR 0002 cites this note after a human review of the relevant sources and design.
+
+**Next action:** Run the brain skills below, complete their human steps, then add separate dated run entries with the *actual* outcomes.
+
+---
+
+## 2026-11-24 — Jdsb06 — SQLite brain skill runs
+
+I ran these from the project checkout on `docs/jdsb06-stage2-evidence` using Python 3.12.13. The run results below come from my terminal transcript. The follow-up review and sample explanation were drafted with Codex and are ready for my review.
+
+### brain-ingest — connect the SQLite source to FR-3
+
+```bash
+~/miniconda3/envs/shap/bin/python3.12 skills/brain-ingest/scripts/run.py --source "https://www.sqlite.org/lang_transaction.html"
+```
+
+The script printed `PASS preflight`. The follow-up review checked sections 2.1 and 2.2 of SQLite’s transaction documentation against my existing note, [[resources/sqlite-concurrency]]. The note already records the source and explains how taking the write transaction before checking funds supports FR-3 (concurrent wallet writes) and NFR-2 (rollback and nonnegative balances). ADR 0002 already links back to that note. I’ll keep the evidence in the existing note so there’s one place to find the example and the reasoning. [SQLite transaction documentation](https://www.sqlite.org/lang_transaction.html#deferred_immediate_and_exclusive_transactions) · [ADR 0002](../docs/adr/0002-sqlite-wal.md)
+
+### brain-refine — check where the evidence lives
+
+```bash
+~/miniconda3/envs/shap/bin/python3.12 skills/brain-refine/scripts/run.py
+```
+
+The script printed `PASS preflight` and listed no duplicate candidates. The follow-up review checked the PARA folders, note titles and topics, source fields, and links from [[index]] and ADR 0002. SQLite concurrency belongs in `resources/` because the same reasoning applies to more than one ledger operation. The working copy included a draft for transfer idempotency. The committed SQLite note links to ADR 0004 and the FR-2 issue until that draft has been researched. This check found no notes to move or merge and no links to repair. The run log is the only file updated here.
+
+### brain-query — why use `BEGIN IMMEDIATE` for a transfer?
+
+```bash
+~/miniconda3/envs/shap/bin/python3.12 skills/brain-query/scripts/run.py --query "BEGIN IMMEDIATE"
+```
+
+My search returned the index, the log, and the SQLite concurrency note. I’d use the note’s competing-withdrawals example to explain the decision.
+
+> If two ₹500 transfers arrive when a wallet has ₹800, I want each transfer to get SQLite’s write slot before it checks the balance. With `BEGIN IMMEDIATE`, the first transfer can check the ₹800 and commit its debit and credit together. If the second transfer gets the write slot after that commit, it sees ₹300 and the app rejects it for insufficient funds. SQLite still allows only one writer per database in WAL mode, so a busy writer can make `BEGIN IMMEDIATE` return `SQLITE_BUSY`. The app still has to handle that case, roll back incomplete work, and use an idempotency key to keep a retried request from moving money twice. [[resources/sqlite-concurrency]]
+
+The open question is how the ledger behaves when it actually hits the busy timeout or a request gets retried. The two-withdrawal, rollback, and idempotency tests are the next evidence to check. [SQLite WAL concurrency](https://www.sqlite.org/wal.html#concurrency) · [SQLite isolation](https://www.sqlite.org/isolation.html)
+
+**Strict validation** — The original terminal transcript shows `~/miniconda3/envs/shap/bin/python3.12 -m tools.validate_brain --strict` returning to the prompt with no diagnostics. The post-edit run returned exit code `0` with no diagnostics.
+
+---
+
+## How to write the next run entry (reusable template)
+
+Copy this section under a new dated heading **after** you perform the work. Replace every bracketed field with actual information; remove irrelevant lines.
+
+### YYYY-MM-DD — GitHub username — Skill or activity name
+
+- **Goal/question:** [The research question or reason for this run]
+- **Requirement/issue:** [Exact requirement IDs and real GitHub issue URLs]
+- **Command executed:** `[Exact terminal command]` (or `Not applicable — manual research`)
+- **Environment:** [Operating system, Python version, Git branch / commit]
+- **Notes inspected or changed:** [Actual vault-relative paths; add real wikilinks for existing notes]
+- **Primary sources checked:** [Exact URLs or document locations you opened]
+- **Human work:** [What you read, concluded, reorganized, corrected or wrote yourself]
+- **Query answer, if applicable:** [Your brief answer, supported by the real notes and sources]
+- **Uncertainty/conflicts:** [Remaining gaps, contradictory evidence or `None identified`]
+- **Validation:** [Exact command and observed PASS/FAIL, or `Not run`]
+- **Evidence:** [PR URL, issue URL, commit SHA, or saved result, if available]
+- **Review:** [Actual reviewer and review URL, or `Not requested yet`]
+- **Next action:** [What is still required]
+
+### Example of the difference between script output and human completion
+
+- **Preflight executed:** The script returned `PASS`. This only proves the checked prerequisites passed.
+- **Human work completed:** Record the actual documents you read, changes you made, questions you answered and sources you verified.
+- **Validation executed:** Record the exact strict-validator result, separately from the human conclusion.
+- **PR reviewed:** Record the real teammate approval only after it occurs.
+
+---
+
+## Stage 2 evidence still to be logged
+
+The following are **tracking reminders**, not completed runs:
+
+- [ ] Review the brain-ingest, brain-refine, and brain-query entries above and add my own notes where needed.
+- [ ] Review [[projects/stage-2-review]] and [[projects/day-2-ai-session]], then record human sign-off and PR review.
+- [ ] Have a teammate review the four skill citations and their supporting evidence.
+- [ ] Link real PR/review/CI evidence in Stage 2 results and the R10 report.
+
+**Maintenance rule:** Append new dated entries instead of overwriting earlier results. If something previously recorded was wrong, add a clearly dated correction explaining the change.
+
+## 2026-11-24 — Stage 2 review and AI-session drafts
+
+Codex drafted [[projects/stage-2-review]] from Dayal’s design and the Stage 2 test report, then documented this conversation in [[projects/day-2-ai-session]]. Both are linked from [[index]]. The drafts record the commands I ran and still need my review.
+
+On Python 3.12.13, Codex ran `python -m pytest -p no:cacheprovider -q tests/providers/test_sqlite.py` and all 68 tests passed. Strict brain validation exited 0 after the new notes were linked. Strict skill validation exited 1 because four skill citations are still pending.
+
+## 2026-11-24 — Evidence commit preparation
+
+Codex linked the three brain skills to the run evidence above and local-check to the Stage 2 verification summary. Both strict validators passed on the selected files. The transfer-idempotency and release-evidence drafts are still local research work. The stage review and AI-session note await teammate review.
