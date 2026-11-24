@@ -2,15 +2,15 @@
 
 The 23 November 2026 Stage 2 baseline delivers design, API contracts and SQLite infrastructure. Estimates are person-hours. The existing issue links were checked against the [live GitHub inventory](https://github.com/Jdsb06/SELab_project/issues) and the [requirements traceability matrix](https://github.com/Jdsb06/SELab_project/blob/65cae45bdf4a8598ede9d04e3a905085dd70f990/docs/traceability.md). The first issue in each row is the tracking point for that package. Related issues give its requirement and test coverage.
 
-On 24 November 2026, the named owners were verified on the primary GitHub issues. Every implementation issue listed in the optional work table is assigned to its package owner. The reviewer column records the planned review rotation.
+On 24 November 2026, the named owners were verified on the primary GitHub issues. Every implementation issue listed in the optional work table is assigned to its package owner. The reviewer column records the planned review rotation. Milestone leads coordinate the day's delivery and handoff. Work-package owners deliver the GitHub issues listed in their rows.
 
 | Milestone | Exit evidence | Estimate | Lead / reviewer |
 | --- | --- | --- | --- |
-| Stage 1 / Day 1 | SRS baseline, health, tooling, human vault evidence | assumed merged | @KINGKK-007 / @Jdsb06 |
-| Stage 2 / Day 2 | Docs, ADRs, OpenAPI, SQL runner and constraints, skills, local checks, human review | 24h | @Jdsb06 / @Ayush-patel9 |
-| Stage 3 / Day 3 core | Ledger rules, idempotency, seed CLI, reversal and reconciliation passing FR suites | 28h | @Ayush-patel9 / @DayalGupta03 |
-| Stage 3 follow-up | Concurrency and fault evidence, plus separately tracked optional extension work | 24h | @DayalGupta03 / @KINGKK-007 |
-| Stage 4 review | Live FR/skills, note-to-ADR-to-code-to-test walkthrough, release tag | 8h | @KINGKK-007 / @DayalGupta03 |
+| Stage 1 / Day 1 | SRS baseline, health, tooling, human vault evidence | assumed merged | @Ayush-patel9 / @Jdsb06 |
+| Stage 2 / Day 2 | Docs, ADRs, OpenAPI, SQL runner and constraints, skills, local checks, human review | 24h | @DayalGupta03 / @Ayush-patel9 |
+| Stage 3 / Day 3 core | Ledger rules, idempotency, seed CLI, reversal and reconciliation passing FR suites | 28h | @Jdsb06 / @DayalGupta03 |
+| Stage 3 follow-up | Concurrency and fault evidence, plus separately tracked optional extension work | 24h | @Jdsb06 / @KINGKK-007 |
+| Stage 4 / Day 4 review | Live FR/skills, note-to-ADR-to-code-to-test walkthrough, release tag | 8h | @KINGKK-007 / @DayalGupta03 |
 
 ## Release 1.0 and stage workflow
 

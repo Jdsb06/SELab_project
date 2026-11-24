@@ -57,7 +57,7 @@ The Ubuntu rerun also recorded 122 passing tests and 94.21% coverage. My own ter
 
 ## Human reviewers and evidence
 
-Dayal Gupta (`DayalGupta03`) is the author of the Stage 2 design commit. I’m Jashandeep Singh Bedi (`Jdsb06`), and my terminal transcript is the evidence for the vault and skill commands I ran. The development plan gives Stage 2 the lead/reviewer rotation B/C. The available records do not identify a completed independent reviewer, approval URL, or hosted CI run for the design commit. [Design commit](https://github.com/Jdsb06/SELab_project/commit/a6525cda3b10a89eed62feed2993139e9d58919b) · [Day 2 R10 report](../../docs/reports/day-2-r10.md)
+Dayal Gupta (`DayalGupta03`) is the author of the Stage 2 design commit. I’m Jashandeep Singh Bedi (`Jdsb06`), and my terminal transcript is the evidence for the vault and skill commands I ran. Dayal led Day 2. I own the Stage 2 evidence work package, with Ayush Patel (`Ayush-patel9`) requested as its independent reviewer. The available records do not identify a completed independent reviewer, approval URL, or hosted CI run for the design commit. [Design commit](https://github.com/Jdsb06/SELab_project/commit/a6525cda3b10a89eed62feed2993139e9d58919b) · [Day 2 R10 report](../../docs/reports/day-2-r10.md)
 
 ## Final SRS v1.1 and optional extension scope
 
