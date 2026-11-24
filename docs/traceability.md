@@ -3,17 +3,17 @@
 This matrix follows [SRS v1.1 Appendix B](srs/Financial_Ledger_SRS_2.pdf) and the
 [additive amendment](srs/SRS-1.2-amendment.md). The issue column links each requirement. A Day 1 PR link identifies scaffold,
 policy or other evidence. Planned marks work still to be proposed. A planned test or skill is target verification.
-Day 1 only implements HTTP liveness and the supporting project tooling.
+See the [Day 3 traceability record](testing/day-3-traceability.md) for the core implementation and measured results.
 
 ## Core ledger
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| FR-1 Users, wallets and recorded opening balance | [#1](https://github.com/Jdsb06/SELab_project/issues/1) | Planned | Planned TQ-1/2/3/6 | simulate-transfer | PENDING-HUMAN: Wallet ownership, minor units and test funding. |
-| FR-2 Idempotent keyed transfer and replay | [#2](https://github.com/Jdsb06/SELab_project/issues/2) | Planned | Planned TQ-1/2/3/4 | simulate-transfer | PENDING-HUMAN: Persistent idempotency and same-key replay. |
-| FR-3 Concurrent wallet writes | [#3](https://github.com/Jdsb06/SELab_project/issues/3) | Planned | Planned TQ-2/3/4 | simulate-transfer | PENDING-HUMAN: SQLite transaction boundaries and concurrency experiments. |
-| FR-4 Immutable history and once-only reversal | [#4](https://github.com/Jdsb06/SELab_project/issues/4) | Planned | Planned TQ-2/3/4 | simulate-transfer | PENDING-HUMAN: Append-only history and safe reversal. |
-| FR-5 Administrative reconciliation | [#5](https://github.com/Jdsb06/SELab_project/issues/5) | Planned | Planned TQ-1/3/4 | simulate-transfer | PENDING-HUMAN: Snapshot reconciliation and discrepancy reporting. |
+| FR-1 Users, wallets and recorded opening balance | [#1](https://github.com/Jdsb06/SELab_project/issues/1) | [#61](https://github.com/Jdsb06/SELab_project/pull/61) | [Wallet/seed workflow](../tests/e2e/test_wallet_workflows.py) | simulate-transfer | PENDING-HUMAN: Wallet ownership, minor units and test funding. |
+| FR-2 Idempotent keyed transfer and replay | [#2](https://github.com/Jdsb06/SELab_project/issues/2) | [#61](https://github.com/Jdsb06/SELab_project/pull/61) | [Persistent replay](../tests/e2e/test_wallet_workflows.py) | simulate-transfer | PENDING-HUMAN: Persistent idempotency and same-key replay. |
+| FR-3 Concurrent wallet writes | [#3](https://github.com/Jdsb06/SELab_project/issues/3) | [#61](https://github.com/Jdsb06/SELab_project/pull/61) | [WAL workloads](testing/results/concurrency-day3-closeout-2026-11-24.md) | simulate-transfer | PENDING-HUMAN: SQLite transaction boundaries and concurrency experiments. |
+| FR-4 Immutable history and once-only reversal | [#4](https://github.com/Jdsb06/SELab_project/issues/4) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Reversals](../tests/integration/test_reversals.py) | simulate-transfer | PENDING-HUMAN: Append-only history and safe reversal. |
+| FR-5 Administrative reconciliation | [#5](https://github.com/Jdsb06/SELab_project/issues/5) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Real reconciliation](../tests/integration/test_reconciliation.py) | simulate-transfer | PENDING-HUMAN: Snapshot reconciliation and discrepancy reporting. |
 
 ## Nonfunctional
 
@@ -30,7 +30,7 @@ Day 1 only implements HTTP liveness and the supporting project tooling.
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| SK-1 Simulated transfer run | [#12](https://github.com/Jdsb06/SELab_project/issues/12) | Planned | Planned TQ-7 in Stage 3 | simulate-transfer | PENDING-HUMAN: Transfer simulation inputs and expected checks. |
+| SK-1 Simulated transfer run | [#12](https://github.com/Jdsb06/SELab_project/issues/12) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Live skill evaluations](../tests/integration/test_simulate_transfer.py) | simulate-transfer | PENDING-HUMAN: Transfer simulation inputs and expected checks. |
 | SK-2 Local build and smoke run | [#13](https://github.com/Jdsb06/SELab_project/issues/13) | Planned | Stage 2 skill evaluation planned | local-check | PENDING-HUMAN: Build and smoke-test workflow. |
 | SK-3 Human research ingestion | [#14](https://github.com/Jdsb06/SELab_project/issues/14) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fskill-brain-validators) | [Stage 1 structure and fixture results](testing/stage-1-skill-evaluation.md); human run pending | brain-ingest | PENDING-HUMAN: Evidence quality, source selection and brain-ingest run. |
 | SK-4 Human vault organization | [#15](https://github.com/Jdsb06/SELab_project/issues/15) | Planned | Stage 2 skill evaluation planned | brain-refine | PENDING-HUMAN: PARA refinement and link repair. |
@@ -41,13 +41,13 @@ Day 1 only implements HTTP liveness and the supporting project tooling.
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
 | TQ-1 Accounting and idempotency unit tests | [#17](https://github.com/Jdsb06/SELab_project/issues/17) | Planned | Planned unit suite | local-check | PENDING-HUMAN: Accounting invariants and idempotency hashing. |
-| TQ-2 Atomicity and rollback integration tests | [#18](https://github.com/Jdsb06/SELab_project/issues/18) | Planned | Planned provider and API suite | local-check | PENDING-HUMAN: Rollback test design and failure injection. |
-| TQ-3 FR-1 through FR-5 system tests | [#19](https://github.com/Jdsb06/SELab_project/issues/19) | Planned | Planned end-to-end suite | simulate-transfer | PENDING-HUMAN: End-to-end acceptance examples. |
-| TQ-4 Negative and concurrency tests | [#20](https://github.com/Jdsb06/SELab_project/issues/20) | Planned | Planned API, security and concurrency suites | simulate-transfer | PENDING-HUMAN: Concurrent and invalid-input test cases. |
+| TQ-2 Atomicity and rollback integration tests | [#18](https://github.com/Jdsb06/SELab_project/issues/18) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Transfer rollback](../tests/integration/test_atomic_transfer.py), [seed](../tests/integration/test_seed.py), [reversal](../tests/integration/test_reversals.py) | local-check | PENDING-HUMAN: Rollback test design and failure injection. |
+| TQ-3 FR-1 through FR-5 system tests | [#19](https://github.com/Jdsb06/SELab_project/issues/19) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [FR-1 through FR-5](../tests/e2e/test_wallet_workflows.py) | simulate-transfer | PENDING-HUMAN: End-to-end acceptance examples. |
+| TQ-4 Negative and concurrency tests | [#20](https://github.com/Jdsb06/SELab_project/issues/20) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Security](../tests/security/test_core_api.py), [concurrency](../tests/integration/test_concurrency.py), [reversal races](../tests/integration/test_reversals.py) | simulate-transfer | PENDING-HUMAN: Concurrent and invalid-input test cases. |
 | TQ-5 Push CI with isolated test storage | [#21](https://github.com/Jdsb06/SELab_project/issues/21) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Aci%2Fpull-request-pipeline) | Day 1 Python 3.12 matrix and in-memory setting; provider suite planned | local-check | PENDING-HUMAN: CI isolation and status checks. |
 | TQ-6 Exact integer money verification | [#22](https://github.com/Jdsb06/SELab_project/issues/22) | Planned | Planned bounds and precision tests | local-check | PENDING-HUMAN: Exact paise and cent arithmetic. |
-| TQ-7 Pre-submission skill evaluations | [#23](https://github.com/Jdsb06/SELab_project/issues/23) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fskill-brain-validators) | [Stage 1 evaluation](testing/stage-1-skill-evaluation.md); human run pending | All 5 skills | PENDING-HUMAN: Skill prerequisite checks and run outcomes. |
-| TQ-8 Retained tests and defect regressions | [#24](https://github.com/Jdsb06/SELab_project/issues/24) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Achore%2Fquality-tooling) | Day 1 CI test suite, defect template and coverage gate | local-check | PENDING-HUMAN: Red-green evidence and defect triage. |
+| TQ-7 Pre-submission skill evaluations | [#23](https://github.com/Jdsb06/SELab_project/issues/23) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Stage 3 skill results](testing/stage-3-results.md#skill-evaluation) | All 5 skills | PENDING-HUMAN: Skill prerequisite checks and run outcomes. |
+| TQ-8 Retained tests and defect regressions | [#24](https://github.com/Jdsb06/SELab_project/issues/24) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Defect log](testing/defect-log.md) | local-check | PENDING-HUMAN: Red-green evidence and defect triage. |
 
 ## Engineering
 

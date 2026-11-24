@@ -17,6 +17,14 @@ notes as warnings; strict mode must pass before human stage submission.
 | TQ-8 maintained regression suite | all existing Day 1 tests retained; SQL/contract/local-check regressions | each significant defect gets issue, minimal failing regression, fix and reference in defect log |
 | Security / NFR-3 | tests/integration/test_contract.py: admin denial, invalid money; SQL FK/CHECK tests | tests/security/test_api.py: every field, malformed IDs, header limits, injection, ownership/revocation, no secrets in errors/logs; test_webhooks.py: HMAC/replay/SSRF |
 
+## Stage 3 execution
+
+The closeout adds a complete [FR-1 through FR-5 workflow](../../tests/e2e/test_wallet_workflows.py),
+[reversal failure and race checks](../../tests/integration/test_reversals.py), and
+[read-snapshot reconciliation checks](../../tests/integration/test_reconciliation.py).
+Review the [observed Stage 3 results](stage-3-results.md) and maintain the
+[defect log](defect-log.md) alongside the regression tests.
+
 ## Fixtures and oracles
 
 Use in-memory SQLite for SQL invariants, fresh `tmp_path` file DB with WAL for
