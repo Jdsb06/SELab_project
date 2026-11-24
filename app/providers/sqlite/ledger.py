@@ -3,8 +3,15 @@
 import sqlite3
 from typing import cast
 
-from app.domain.ledger import Currency, Transaction
-from app.providers.interfaces import Account, AccountKind, KeyRecord, StoredResponse
+from app.domain.ledger import Currency, Direction, Entry, Money, Transaction, TransactionKind
+from app.providers.interfaces import (
+    Account,
+    AccountKind,
+    KeyRecord,
+    StorageError,
+    StoredResponse,
+    TransactionRecord,
+)
 
 
 class SQLiteLedgerSession:
@@ -53,6 +60,36 @@ class SQLiteLedgerSession:
             is not None
         )
 
+    def transaction(self, txn_id: str) -> TransactionRecord | None:
+        header = self.connection.execute(
+            "SELECT t.type,t.currency,t.created_at,t.seed_account_id,t.reversal_of,r.id "
+            "FROM transactions t LEFT JOIN transactions r ON r.reversal_of=t.id WHERE t.id=?",
+            (txn_id,),
+        ).fetchone()
+        if header is None:
+            return None
+        kind, currency, created, seed_id, reversal_of, reversed_by = cast(
+            tuple[TransactionKind, Currency, str, str | None, str | None, str | None], header
+        )
+        rows = self.connection.execute(
+            "SELECT id,account_id,direction,currency,amount_minor "
+            "FROM entries WHERE txn_id=? ORDER BY rowid",
+            (txn_id,),
+        )
+        try:
+            entries = tuple(
+                Entry(id, account, direction, Money(amount, entry_currency))
+                for id, account, direction, entry_currency, amount in cast(
+                    list[tuple[str, str, Direction, Currency, int]], rows.fetchall()
+                )
+            )
+            transaction = Transaction(
+                txn_id, kind, currency, entries, created, seed_id, reversal_of
+            )
+        except (ValueError, OverflowError) as error:
+            raise StorageError("Invalid committed transaction") from error
+        return TransactionRecord(transaction, reversed_by)
+
     def claim(self, scope: str, key: str, request_hash: str) -> KeyRecord | None:
         row = self.connection.execute(
             "SELECT request_hash,response_json,status_code FROM idempotency_keys "
@@ -80,12 +117,13 @@ class SQLiteLedgerSession:
 
     def append(self, transaction: Transaction, balances: dict[str, int]) -> None:
         self.connection.execute(
-            "INSERT INTO transactions (id,type,currency,seed_account_id,created_at) VALUES (?,?,?,?,?)",
+            "INSERT INTO transactions (id,type,currency,seed_account_id,reversal_of,created_at) VALUES (?,?,?,?,?,?)",
             (
                 transaction.id,
                 transaction.kind,
                 transaction.currency,
                 transaction.seed_account_id,
+                transaction.reversal_of,
                 transaction.created_at,
             ),
         )

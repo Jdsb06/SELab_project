@@ -7,7 +7,7 @@ INT64_MIN = -(2**63)
 INT64_MAX = 2**63 - 1
 Currency = Literal["INR", "USD"]
 Direction = Literal["DEBIT", "CREDIT"]
-TransactionKind = Literal["TRANSFER", "SEED"]
+TransactionKind = Literal["TRANSFER", "SEED", "REVERSAL", "CAPTURE", "REFUND", "PAYOUT", "FEE"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +54,7 @@ class Transaction:
     entries: tuple[Entry, ...]
     created_at: str
     seed_account_id: str | None = None
+    reversal_of: str | None = None
 
     def __post_init__(self) -> None:
         if not self.entries or any(entry.money.currency != self.currency for entry in self.entries):

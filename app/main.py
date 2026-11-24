@@ -105,6 +105,7 @@ async def ledger_problem(request: Request, exc: LedgerError) -> JSONResponse:
         "idempotency_conflict": 409,
         "in_flight": 409,
         "insufficient_funds": 409,
+        "already_reversed": 409,
         "currency_mismatch": 422,
         "validation_error": 422,
     }[exc.code]

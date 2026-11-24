@@ -16,7 +16,7 @@ Minor = Annotated[int, Field(strict=True, gt=0, le=INT64_MAX)]
 Identifier = Annotated[str, Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")]
 Currency = Literal["INR", "USD"]
 Key = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=255)]
-TransferKey = Annotated[
+CoreKey = Annotated[
     str, Header(alias="Idempotency-Key", min_length=1, max_length=255, pattern=r"^[!-~]+$")
 ]
 
@@ -274,12 +274,12 @@ def list_transactions(
 
 
 @router.get("/transactions/{txn_id}", response_model=Transaction, responses=ERRORS)
-def get_transaction(txn_id: Identifier) -> None:
-    skeleton()
+def get_transaction(txn_id: Identifier, ledger: Ledger) -> Transaction:
+    return Transaction.model_validate(ledger.transaction(txn_id))
 
 
 @router.post("/transfers", response_model=Transaction, status_code=201, responses=ERRORS)
-def transfer(body: TransferCreate, idempotency_key: TransferKey, ledger: Ledger) -> Response:
+def transfer(body: TransferCreate, idempotency_key: CoreKey, ledger: Ledger) -> Response:
     result = ledger.transfer(
         Transfer(
             body.source_account_id, body.destination_account_id, body.currency, body.amount_minor
@@ -292,8 +292,11 @@ def transfer(body: TransferCreate, idempotency_key: TransferKey, ledger: Ledger)
 @router.post(
     "/transactions/{txn_id}/reversal", response_model=Transaction, status_code=201, responses=ERRORS
 )
-def reverse(txn_id: Identifier, idempotency_key: Key, body: ReversalCreate | None = None) -> None:
-    skeleton()
+def reverse(
+    txn_id: Identifier, idempotency_key: CoreKey, ledger: Ledger, body: ReversalCreate | None = None
+) -> Response:
+    result = ledger.reverse(txn_id, idempotency_key, body.reason if body else None)
+    return Response(result.body, status_code=result.status_code, media_type="application/json")
 
 
 @router.post(
