@@ -53,6 +53,10 @@ def test_broken_link_and_duplicate_candidates(tmp_path: Path) -> None:
 
 
 def test_repository_standard_skills() -> None:
-    errors, pending = validate(Path("skills"), Path("brain"))
+    skills = Path("skills")
+    expected = {"brain-ingest", "brain-query", "brain-refine", "local-check"}
+    assert expected <= {path.parent.name for path in skills.glob("*/SKILL.md")}
+
+    errors, pending = validate(skills, Path("brain"))
     assert not errors
-    assert len(pending) == 4
+    assert not pending

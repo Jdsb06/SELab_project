@@ -99,3 +99,7 @@ a fresh `.venv` using Python 3.12.13. This run used SQLite 3.51.2, FastAPI
 
 Both pytest runs emitted one Starlette warning about the use of `httpx` with
 `TestClient`. The four skills were then linked to the recorded research and verification evidence. Both strict validators passed on the evidence commit snapshot. Independent review of those citations is pending.
+
+## Hosted evidence PR check — 24 November 2026
+
+The [first PR #60 Actions run](https://github.com/Jdsb06/SELab_project/actions/runs/45410594886) failed in `make check`. The repository skill test expected four unresolved citations, but all four resolved after the evidence change. The test now checks that the four Stage 2 skills exist and that their citations resolve. The separate tests for pending and broken citations still cover both cases.
