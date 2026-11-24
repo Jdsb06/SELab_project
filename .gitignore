@@ -24,3 +24,5 @@ dist/
 
 node_modules/
 ledger.sqlite*
+
+brain/.obsidian/

@@ -33,5 +33,12 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+Vault citation [[resources/sqlite-concurrency]] ([open the research note](../../brain/resources/sqlite-concurrency.md)).
+
+The research supports using SQLite WAL and BEGIN IMMEDIATE
+to protect read-check-write operations during wallet transfers.
+
+It also identifies important limitations: SQLite allows only
+one writer, database busy errors require bounded handling,
+and application-level balance and idempotency checks are
+still necessary.

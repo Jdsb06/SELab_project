@@ -18,7 +18,7 @@ Expected output: Validated preflight and a human-reviewed workflow outcome with 
 
 Pass/fail: Fail on missing prerequisites, unresolved evidence or incomplete human review. A preflight PASS alone does not complete this skill.
 
-Brain citation: PENDING-HUMAN: Distill and cite evidence for brain-refine.
+Brain citation: [[log#brain-refine — check where the evidence lives]]
 
 Use [the launcher](scripts/run.py) from the repository environment. Evaluate with
 [the expected cases](evals/cases.yaml). Scripts never author brain notes or run logs.
