@@ -1,0 +1,116 @@
+"""Parameterized SQLite persistence within a single caller-owned unit of work."""
+
+import sqlite3
+from typing import cast
+
+from app.domain.ledger import Currency, Transaction
+from app.providers.interfaces import Account, AccountKind, KeyRecord, StoredResponse
+
+
+class SQLiteLedgerSession:
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self.connection = connection
+
+    def user_exists(self, user_id: str) -> bool:
+        return (
+            self.connection.execute("SELECT 1 FROM users WHERE id=?", (user_id,)).fetchone()
+            is not None
+        )
+
+    def create_user(self, user_id: str, created_at: str) -> None:
+        self.connection.execute(
+            "INSERT INTO users (id,name,created_at) VALUES (?,'Wallet user',?)",
+            (user_id, created_at),
+        )
+
+    def create_account(
+        self,
+        account_id: str,
+        user_id: str | None,
+        currency: Currency,
+        kind: AccountKind,
+        created_at: str,
+    ) -> None:
+        self.connection.execute(
+            "INSERT INTO accounts (id,user_id,currency,kind,created_at) VALUES (?,?,?,?,?)",
+            (account_id, user_id, currency, kind, created_at),
+        )
+
+    def account(self, account_id: str) -> Account | None:
+        row = self.connection.execute(
+            "SELECT id,user_id,currency,kind,balance,created_at FROM accounts WHERE id=?",
+            (account_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        return Account(*cast(tuple[str, str | None, Currency, str, int, str], row))
+
+    def has_entries(self, account_id: str) -> bool:
+        return (
+            self.connection.execute(
+                "SELECT 1 FROM entries WHERE account_id=? LIMIT 1", (account_id,)
+            ).fetchone()
+            is not None
+        )
+
+    def claim(self, scope: str, key: str, request_hash: str) -> KeyRecord | None:
+        row = self.connection.execute(
+            "SELECT request_hash,response_json,status_code FROM idempotency_keys "
+            "WHERE scope=? AND key=?",
+            (scope, key),
+        ).fetchone()
+        if row is not None:
+            fingerprint, body, status = cast(tuple[str, str | None, int | None], row)
+            response = (
+                StoredResponse(body, status) if body is not None and status is not None else None
+            )
+            return KeyRecord(fingerprint, response)
+        self.connection.execute(
+            "INSERT INTO idempotency_keys (scope,key,request_hash,status) VALUES (?,?,?,'IN_FLIGHT')",
+            (scope, key, request_hash),
+        )
+        return None
+
+    def complete(self, scope: str, key: str, response: StoredResponse, txn_id: str) -> None:
+        self.connection.execute(
+            "UPDATE idempotency_keys SET status='COMPLETED',response_json=?,status_code=?,txn_id=? "
+            "WHERE scope=? AND key=?",
+            (response.body, response.status_code, txn_id, scope, key),
+        )
+
+    def append(self, transaction: Transaction, balances: dict[str, int]) -> None:
+        self.connection.execute(
+            "INSERT INTO transactions (id,type,currency,seed_account_id,created_at) VALUES (?,?,?,?,?)",
+            (
+                transaction.id,
+                transaction.kind,
+                transaction.currency,
+                transaction.seed_account_id,
+                transaction.created_at,
+            ),
+        )
+        self.connection.executemany(
+            "INSERT INTO entries (id,txn_id,account_id,currency,direction,amount_minor) "
+            "VALUES (?,?,?,?,?,?)",
+            (
+                (
+                    entry.id,
+                    transaction.id,
+                    entry.account_id,
+                    entry.money.currency,
+                    entry.direction,
+                    entry.money.amount_minor,
+                )
+                for entry in transaction.entries
+            ),
+        )
+        self.connection.executemany(
+            "UPDATE accounts SET balance=? WHERE id=?",
+            ((balance, id) for id, balance in balances.items()),
+        )
+
+    def record_event(self, id: str, transaction: Transaction, body: str) -> None:
+        self.connection.execute(
+            "INSERT INTO events (id,txn_id,type,payload_json,created_at) VALUES (?,?,?,?,?)",
+            (id, transaction.id, transaction.kind, body, transaction.created_at),
+        )

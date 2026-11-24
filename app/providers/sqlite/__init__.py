@@ -1,9 +1,15 @@
-"""SQLite connection and migration infrastructure; ledger methods are Day 3."""
+"""SQLite connection, migration, and unit-of-work infrastructure."""
 
 import hashlib
 import re
 import sqlite3
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from pathlib import Path
+from time import monotonic_ns
+
+from app.providers.interfaces import DatabaseBusy, LedgerSession, StorageError
+from app.providers.sqlite.ledger import SQLiteLedgerSession
 
 MIGRATIONS = Path(__file__).with_name("migrations")
 
@@ -68,23 +74,75 @@ def migrate(connection: sqlite3.Connection, directory: Path = MIGRATIONS) -> Non
         raise
 
 
-class SQLiteProvider:
-    """Composition root infrastructure; not a fake implementation of the ledger port."""
+def _is_busy(error: sqlite3.Error) -> bool:
+    return (getattr(error, "sqlite_errorcode", 0) & 255) == sqlite3.SQLITE_BUSY
 
-    def __init__(self, database: str) -> None:
+
+@contextmanager
+def immediate(connection: sqlite3.Connection) -> Iterator[None]:
+    """Retry only lock acquisition within one total busy-timeout budget."""
+    (timeout_ms,) = connection.execute("PRAGMA busy_timeout").fetchone()
+    deadline_ns = monotonic_ns() + timeout_ms * 1_000_000
+    try:
+        for attempts_left in (3, 2, 1):
+            remaining_ms = max(0, (deadline_ns - monotonic_ns()) // 1_000_000)
+            connection.execute(f"PRAGMA busy_timeout={remaining_ms // attempts_left}")
+            try:
+                connection.execute("BEGIN IMMEDIATE")
+                break
+            except sqlite3.OperationalError as error:
+                if not _is_busy(error):
+                    raise
+                if attempts_left == 1 or monotonic_ns() >= deadline_ns:
+                    raise DatabaseBusy("SQLite writer lock remained busy") from error
+    finally:
+        connection.execute(f"PRAGMA busy_timeout={timeout_ms}")
+    try:
+        yield
+        connection.commit()
+    except BaseException:
+        connection.rollback()
+        raise
+
+
+class SQLiteProvider:
+    def __init__(self, database: str, *, busy_timeout_ms: int = 5000) -> None:
         self.database = database
+        self.busy_timeout_ms = busy_timeout_ms
 
     def connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.database, timeout=5, isolation_level=None)
-        connection.execute("PRAGMA foreign_keys=ON")
-        connection.execute("PRAGMA journal_mode=WAL")
-        connection.execute("PRAGMA busy_timeout=5000")
-        connection.execute("PRAGMA synchronous=FULL")
+        connection = sqlite3.connect(
+            self.database, timeout=self.busy_timeout_ms / 1000, isolation_level=None
+        )
+        try:
+            connection.execute("PRAGMA foreign_keys=ON")
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("PRAGMA synchronous=FULL")
+        except BaseException:
+            connection.close()
+            raise
         return connection
 
     def initialize(self) -> None:
-        connection = self.connect()
-        try:
+        with closing(self.connect()) as connection:
             migrate(connection)
-        finally:
-            connection.close()
+
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        try:
+            with closing(self.connect()) as connection:
+                yield connection
+        except sqlite3.Error as error:
+            if _is_busy(error):
+                raise DatabaseBusy("SQLite writer lock remained busy") from error
+            raise StorageError("SQLite operation failed") from error
+
+    @contextmanager
+    def read(self) -> Iterator[LedgerSession]:
+        with self._connection() as connection:
+            yield SQLiteLedgerSession(connection)
+
+    @contextmanager
+    def write(self) -> Iterator[LedgerSession]:
+        with self._connection() as connection, immediate(connection):
+            yield SQLiteLedgerSession(connection)

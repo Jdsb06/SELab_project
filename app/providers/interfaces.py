@@ -3,8 +3,11 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from contextlib import AbstractContextManager
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal, Protocol
+
+from app.domain.ledger import Currency, Transaction
 
 
 class LedgerRepository(ABC):
@@ -66,3 +69,64 @@ class WebhookTransport(ABC):
     def send(self, url: str, body: bytes, headers: dict[str, str], timeout: float) -> int:
         """Return HTTP status; enforce destination and response size policy."""
         ...
+
+
+class StorageError(Exception):
+    """A ledger operation could not be persisted or read."""
+
+
+class DatabaseBusy(StorageError):
+    """The bounded SQLite lock wait expired."""
+
+
+AccountKind = Literal["SYSTEM_FUNDING", "USER_WALLET"]
+
+
+@dataclass(frozen=True, slots=True)
+class Account:
+    id: str
+    user_id: str | None
+    currency: Currency
+    kind: str
+    balance: int
+    created_at: str
+
+
+@dataclass(frozen=True, slots=True)
+class StoredResponse:
+    body: str
+    status_code: int
+
+
+@dataclass(frozen=True, slots=True)
+class KeyRecord:
+    request_hash: str
+    response: StoredResponse | None
+
+
+class LedgerSession(Protocol):
+    """Core operations sharing the same persistence connection."""
+
+    def user_exists(self, user_id: str) -> bool: ...
+    def create_user(self, user_id: str, created_at: str) -> None: ...
+    def create_account(
+        self,
+        account_id: str,
+        user_id: str | None,
+        currency: Currency,
+        kind: AccountKind,
+        created_at: str,
+    ) -> None: ...
+    def account(self, account_id: str) -> Account | None: ...
+    def has_entries(self, account_id: str) -> bool: ...
+    def claim(self, scope: str, key: str, request_hash: str) -> KeyRecord | None: ...
+    def complete(self, scope: str, key: str, response: StoredResponse, txn_id: str) -> None: ...
+    def append(self, transaction: Transaction, balances: dict[str, int]) -> None: ...
+    def record_event(self, id: str, transaction: Transaction, body: str) -> None: ...
+
+
+class LedgerProvider(Protocol):
+    """The service owns the unit of work and its successful commit boundary."""
+
+    def read(self) -> AbstractContextManager[LedgerSession]: ...
+    def write(self) -> AbstractContextManager[LedgerSession]: ...
