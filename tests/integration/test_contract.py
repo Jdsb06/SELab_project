@@ -24,6 +24,37 @@ def test_frozen_contract() -> None:
     assert "/v1/admin/seeds" not in contract["paths"]
 
 
+def test_audit_and_reconciliation_contract() -> None:
+    schema = app.openapi()
+    paths = schema["paths"]
+    lookup = paths["/v1/transactions/{txn_id}"]["get"]
+    reversal = paths["/v1/transactions/{txn_id}/reversal"]["post"]
+    transaction_fields = schema["components"]["schemas"]["Transaction"]["properties"]
+    assert {"entries", "reversal_of", "reversed_by"} <= transaction_fields.keys()
+    for operation, success in ((lookup, "200"), (reversal, "201")):
+        assert operation["responses"][success]["content"]["application/json"]["schema"] == {
+            "$ref": "#/components/schemas/Transaction"
+        }
+    assert any(
+        param["name"] == "Idempotency-Key" and param["in"] == "header" and param["required"]
+        for param in reversal["parameters"]
+    )
+
+    assert schema["components"]["securitySchemes"]["AdminKey"] == {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Admin-Key",
+    }
+    for path in ("/v1/admin/reconciliation", "/admin/reconciliation"):
+        operation = paths[path]["get"]
+        assert operation["security"] == [{"AdminKey": []}]
+        assert operation["responses"]["200"]["content"]["application/json"]["schema"] == {
+            "$ref": "#/components/schemas/Reconciliation"
+        }
+        for error in ("401", "500"):
+            assert "application/problem+json" in operation["responses"][error]["content"]
+
+
 def test_public_wallet_returns_zero_balance(ledger_http: tuple[TestClient, Path]) -> None:
     client, _ = ledger_http
     response = client.post("/v1/wallets", json={"currency": "INR"})
