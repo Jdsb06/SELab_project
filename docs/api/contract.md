@@ -73,9 +73,11 @@ A keyed reversal appends one compensating transaction for a transfer or seed.
 The optional reason participates in the request fingerprint. A second key for
 an already reversed original returns `409 already_reversed`.
 
-Reconciliation reads one committed snapshot. It reports debit and credit totals
-by currency and compares every wallet balance with its postings. The account
-count includes funding accounts. Discrepancies produce `status: mismatch`.
+Reconciliation reads one committed snapshot. It checks debit and credit totals
+per transaction and currency, reports overall totals by currency, and compares
+every account balance with its postings. `wallet_comparisons` lists user
+wallets. An `account_balance_mismatch` identifies a non-wallet account in the
+existing `wallet_id` discrepancy field. Discrepancies produce `status: mismatch`.
 A failed scan returns `500 reconciliation_failed`. Error responses use
 `application/problem+json` and request IDs. Retry transient failures and uncertain
 commits with the original key and payload.

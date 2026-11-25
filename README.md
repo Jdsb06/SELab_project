@@ -64,6 +64,12 @@ with 1500 minor units on each side. Keep the same key only for a retry of the
 same operation. Seed requires a new, unused wallet and an initialized database
 under the system temporary directory.
 
+Use `.venv/bin/python -m scripts.reconcile_cli --database PATH` to scan an
+existing ledger with local file permissions. The default path comes from
+`LEDGER_DATABASE`, falling back to `ledger.sqlite`. The command prints a JSON
+report and exits 0 for a clean ledger or 1 for discrepancies. An incomplete
+scan exits 2 and prints an error to stderr.
+
 ## Verification
 
 ```sh

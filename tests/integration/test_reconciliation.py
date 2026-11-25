@@ -1,13 +1,15 @@
 import json
+from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
-from sqlite3 import connect
+from sqlite3 import Connection, connect
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.application.ledger import LedgerService, Transfer
 from app.providers.sqlite import SQLiteProvider
+from scripts.reconcile_cli import main as reconcile_cli
 
 ADMIN = {"X-Admin-Key": "local-demo-only"}
 
@@ -15,6 +17,14 @@ ADMIN = {"X-Admin-Key": "local-demo-only"}
 @pytest.fixture(autouse=True)
 def use_admin_credential(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LEDGER_ADMIN_KEY", ADMIN["X-Admin-Key"])
+
+
+@pytest.fixture
+def corrupt_postings(ledger_http: tuple[TestClient, Path]) -> Iterator[Connection]:
+    _, database = ledger_http
+    with closing(connect(database, isolation_level=None)) as connection:
+        connection.execute("DROP TRIGGER entries_no_update")
+        yield connection
 
 
 def test_empty_reconciliation_and_credentials(
@@ -103,6 +113,63 @@ def test_reconciliation_reports_mismatches_without_repair(
     }
     assert ledger.wallet(wallet).balance == 101
     assert client.get("/v1/admin/reconciliation", headers=ADMIN).json() == report
+
+
+def test_scan_detects_drift_in_the_funding_account(
+    ledger_http: tuple[TestClient, Path],
+    corrupt_postings: Connection,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    client, database = ledger_http
+    ledger = LedgerService(SQLiteProvider(str(database)))
+    wallet = ledger.create_wallet("INR").id
+    seed = json.loads(ledger.seed(wallet, 100).body)["id"]
+    funding_id = corrupt_postings.execute(
+        "SELECT account_id FROM entries WHERE txn_id=? AND direction='DEBIT'", (seed,)
+    ).fetchone()[0]
+    corrupt_postings.execute(
+        "UPDATE entries SET amount_minor=105 WHERE txn_id=? AND direction='DEBIT'", (seed,)
+    )
+    response = client.get("/v1/admin/reconciliation", headers=ADMIN)
+    assert response.status_code == 200
+    report = response.json()
+    assert report["status"] == "mismatch"
+    assert all(row["matches"] for row in report["wallet_comparisons"])
+    assert {
+        "code": "account_balance_mismatch",
+        "currency": "INR",
+        "wallet_id": funding_id,
+        "txn_id": None,
+        "expected_minor": -105,
+        "actual_minor": -100,
+    } in report["mismatches"]
+    assert any(item["code"] == "unbalanced_transaction" for item in report["mismatches"])
+
+    assert reconcile_cli(["--database", str(database)]) == 1
+    out, err = capsys.readouterr()
+    assert not err and json.loads(out) == report
+    assert corrupt_postings.execute(
+        "SELECT balance FROM accounts WHERE id=?", (funding_id,)
+    ).fetchone() == (-100,)
+    assert corrupt_postings.execute(
+        "SELECT amount_minor FROM entries WHERE txn_id=? AND direction='DEBIT'", (seed,)
+    ).fetchone() == (105,)
+
+
+def test_reconcile_cli_clean_and_missing_database(
+    ledger_http: tuple[TestClient, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    client, database = ledger_http
+    assert reconcile_cli([]) == 0
+    out, err = capsys.readouterr()
+    assert not err
+    assert json.loads(out) == client.get("/v1/admin/reconciliation", headers=ADMIN).json()
+
+    missing = database.with_name("missing.sqlite")
+    assert reconcile_cli(["--database", str(missing)]) == 2
+    out, err = capsys.readouterr()
+    assert not out and err.strip() == "Could not scan the committed ledger"
+    assert not missing.exists()
 
 
 def test_failed_scan_returns_redacted_problem(ledger_http: tuple[TestClient, Path]) -> None:

@@ -24,3 +24,4 @@
 - [2026-11-24-10-feat-simulate-transfer-skill.md](2026-11-24-10-feat-simulate-transfer-skill.md)
 - [2026-11-24-11-docs-stage-three-closeout.md](2026-11-24-11-docs-stage-three-closeout.md)
 - [2026-11-24-12-docs-day-three-human-evidence.md](2026-11-24-12-docs-day-three-human-evidence.md)
+- [2026-11-25-01-feat-reconcile-all-accounts.md](2026-11-25-01-feat-reconcile-all-accounts.md)

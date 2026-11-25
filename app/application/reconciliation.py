@@ -95,17 +95,17 @@ def reconcile(provider: LedgerProvider) -> Report:
 
     comparisons: list[WalletComparison] = []
     for account in accounts.values():
-        if account.kind != "USER_WALLET":
-            continue
+        is_wallet = account.kind == "USER_WALLET"
         posted = posted_balances[account.id, account.currency]
         matches = account.balance == posted
-        comparisons.append(
-            WalletComparison(account.id, account.currency, account.balance, posted, matches)
-        )
+        if is_wallet:
+            comparisons.append(
+                WalletComparison(account.id, account.currency, account.balance, posted, matches)
+            )
         if not matches:
             discrepancies.append(
                 Discrepancy(
-                    "wallet_balance_mismatch",
+                    "wallet_balance_mismatch" if is_wallet else "account_balance_mismatch",
                     account.currency,
                     posted,
                     account.balance,
