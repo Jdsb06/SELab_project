@@ -85,8 +85,9 @@ Record results in docs/testing/stage-2-results.md; humans log runs in brain/log.
 
 ## Commands and CI result schema (TBD-3 CLOSED)
 
-`make check` runs Ruff, strict mypy and >=90% coverage; `make build` creates wheel
-including SQL. `python -m pytest tests/integration/test_contract.py` validates
+`make check` runs Ruff, strict mypy and at least 92% branch-aware coverage.
+`make build` creates the wheel, including SQL migrations.
+`python -m pytest tests/integration/test_contract.py` validates
 OpenAPI and full generated-schema equality. `python scripts/local_check.py` builds,
 tests, starts an isolated server and fetches admin reconciliation, with build/test
 timeouts 120s each, readiness 10s, fetch 3s, terminate 3s then kill/wait 3s.
@@ -94,7 +95,9 @@ No nested local-check invocation inside pytest.
 
 CI on every push/PR uses Python 3.12 and fresh filesystem, runs quality, build,
 brain/skill validators, OpenAPI test, Mermaid render and secret scan, and uploads
-JUnit/coverage/local-check output. CI job timeout 10 minutes. Build uses an isolated
+JUnit/coverage/local-check output. The `docker-smoke` job boots the built image
+and runs all of `tests/e2e/` in a separate container from that image. Each case
+gets a disposable database. Build uses an isolated
 PEP 517 environment. Logs/results record `step`, `status` PASS/FAIL, `command`,
 `exit_code`, `duration_seconds`, `commit` and `environment`; JUnit supplies per-test
 results and the text stage report records human checks. Human evidence is visibly
