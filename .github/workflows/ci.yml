@@ -159,7 +159,7 @@ jobs:
           revision=$(bash scripts/ci-revision.sh)
           .venv/bin/python -m tools.commitlint --revision "$revision"
 
-  docker-build:
+  docker-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -168,6 +168,14 @@ jobs:
           persist-credentials: false
       - run: docker build --pull --tag financial-ledger:ci .
       - run: bash scripts/smoke-image.sh financial-ledger:ci
+      - name: Run the complete end-to-end suite in the built image
+        shell: bash
+        run: |
+          docker run --rm --volume "$PWD/tests:/srv/ledger/tests:ro" --entrypoint /bin/sh financial-ledger:ci -ec '
+            python -m venv --system-site-packages /tmp/ledger-e2e
+            /tmp/ledger-e2e/bin/python -m pip install --no-cache-dir "pytest>=8.3,<10" "httpx>=0.28,<1"
+            /tmp/ledger-e2e/bin/python -m pytest -p no:cacheprovider tests/e2e
+          '
 
   stage2-design:
     name: Stage 2 contract, diagrams and smoke

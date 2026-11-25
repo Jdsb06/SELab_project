@@ -26,6 +26,7 @@
 - [2026-11-24-12-docs-day-three-human-evidence.md](2026-11-24-12-docs-day-three-human-evidence.md)
 - [2026-11-25-01-feat-reconcile-all-accounts.md](2026-11-25-01-feat-reconcile-all-accounts.md)
 - [2026-11-25-02-test-core-http-acceptance.md](2026-11-25-02-test-core-http-acceptance.md)
+- [2026-11-25-03-ci-docker-coverage-gate.md](2026-11-25-03-ci-docker-coverage-gate.md)
 - [2026-11-27-01-docs-day-five-handoff.md](2026-11-27-01-docs-day-five-handoff.md)
 - [2026-11-27-02-docs-merchant-prerequisites.md](2026-11-27-02-docs-merchant-prerequisites.md)
 - [2026-11-27-03-feat-merchant-credentials.md](2026-11-27-03-feat-merchant-credentials.md)
