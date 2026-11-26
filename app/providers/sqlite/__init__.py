@@ -110,7 +110,14 @@ class SQLiteProvider:
         self.database = database
         self.busy_timeout_ms = busy_timeout_ms
 
-    def connect(self) -> sqlite3.Connection:
+    def connect(self, *, read_only: bool = False) -> sqlite3.Connection:
+        if read_only and self.database != ":memory:":
+            return sqlite3.connect(
+                f"{Path(self.database).resolve().as_uri()}?mode=ro",
+                uri=True,
+                timeout=self.busy_timeout_ms / 1000,
+                isolation_level=None,
+            )
         connection = sqlite3.connect(
             self.database, timeout=self.busy_timeout_ms / 1000, isolation_level=None
         )
@@ -128,9 +135,9 @@ class SQLiteProvider:
             migrate(connection)
 
     @contextmanager
-    def _connection(self) -> Iterator[sqlite3.Connection]:
+    def _connection(self, *, read_only: bool = False) -> Iterator[sqlite3.Connection]:
         try:
-            with closing(self.connect()) as connection:
+            with closing(self.connect(read_only=read_only)) as connection:
                 yield connection
         except sqlite3.Error as error:
             if _is_busy(error):
@@ -139,7 +146,7 @@ class SQLiteProvider:
 
     @contextmanager
     def read(self) -> Iterator[LedgerSession]:
-        with self._connection() as connection:
+        with self._connection(read_only=True) as connection:
             connection.execute("PRAGMA query_only=ON")
             connection.execute("BEGIN")
             try:
