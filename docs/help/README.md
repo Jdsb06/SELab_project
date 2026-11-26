@@ -25,3 +25,4 @@
 - [2026-11-24-11-docs-stage-three-closeout.md](2026-11-24-11-docs-stage-three-closeout.md)
 - [2026-11-24-12-docs-day-three-human-evidence.md](2026-11-24-12-docs-day-three-human-evidence.md)
 - [2026-11-25-01-feat-reconcile-all-accounts.md](2026-11-25-01-feat-reconcile-all-accounts.md)
+- [2026-11-27-01-docs-day-five-handoff.md](2026-11-27-01-docs-day-five-handoff.md)
