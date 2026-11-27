@@ -16,6 +16,7 @@ export function useTask() {
         key?: string,
     ) {
         setBusy(true);
+        setData(null);
         setError("");
         try {
             const result = await api(path, keys, method, body, key);
