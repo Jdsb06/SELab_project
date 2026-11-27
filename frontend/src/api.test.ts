@@ -14,14 +14,12 @@ test("lossless response and request headers", async () => {
 test("problem and retry after", async () => {
     vi.stubGlobal(
         "fetch",
-        vi
-            .fn()
-            .mockResolvedValue(
-                new Response('{"detail":"Slow down","request_id":"req_test"}', {
-                    status: 429,
-                    headers: { "Retry-After": "2" },
-                }),
-            ),
+        vi.fn().mockResolvedValue(
+            new Response('{"detail":"Slow down","request_id":"req_test"}', {
+                status: 429,
+                headers: { "Retry-After": "2" },
+            }),
+        ),
     );
     try {
         await api("/v1/wallets", { admin: "", merchant: "" });
