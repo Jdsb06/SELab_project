@@ -138,9 +138,11 @@ stateDiagram-v2
 ```
 
 An intent is mutable workflow state; its CAPTURE/REFUND transactions remain
-immutable. Full capture only, no authorization holds or partial captures in this
-release. Refunds check cumulative total and available merchant funds in the same
-unit of work. These extension decisions add to the SRS; they do not change FR-1..5.
+immutable. The older state diagram above is superseded by the v1.2 authorization
+hold requirement and [the prerequisite contract](merchant-prerequisites.md).
+Confirm reserves funds before full capture; cancellation or expiry releases the
+reservation. Refunds check cumulative total and available merchant funds in the
+same unit of work. Core FR-1 through FR-5 remain governed by v1.1.
 
 ## Errors, configuration and observability
 

@@ -30,6 +30,11 @@ entries and reversal_of/reversed_by links. Each mutation is atomic.
 
 ## Proposed EXT inventory
 
+The older inventory below is design history. For EXT-1 through EXT-4 use
+[the prerequisite contract](../design/merchant-prerequisites.md) and the current
+OpenAPI snapshot. In particular provisioning/rotation are local, authorization
+holds precede capture, and fees are posted atomically with capture.
+
 The supplied SRS v1.1 has no EXT identifiers/endpoints. The following is the task's
 explicit extension contract, separately traceable from FR-1..5; human Stage 2
 review confirms scope. All paths below are relative to /v1.
