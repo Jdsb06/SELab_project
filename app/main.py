@@ -1,11 +1,9 @@
 """HTTP composition and redacted problem responses for the ledger."""
 
 import os
-import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
-from typing import Annotated
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response, Security
@@ -13,18 +11,24 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app.api.contracts import ERRORS, Ledger, Reconciliation, admin_key, router
+from app.api.auth import require_admin
+from app.api.contracts import ERRORS, Ledger, Reconciliation, router
 from app.application.ledger import LedgerError, LedgerService
 from app.application.reconciliation import ReconciliationFailed, reconcile
+from app.extensions.config import ExtensionConfig, feature_for_path
+from app.extensions.merchant_api import router as merchant_router
+from app.extensions.merchants import MerchantService
 from app.providers.interfaces import DatabaseBusy, StorageError
 from app.providers.sqlite import SQLiteProvider
 
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    application.state.extensions = ExtensionConfig.parse(os.environ.get("LEDGER_EXTENSIONS", ""))
     provider = SQLiteProvider(os.environ.get("LEDGER_DATABASE", "ledger.sqlite"))
     provider.initialize()
     application.state.ledger = LedgerService(provider)
+    application.state.merchants = MerchantService(provider)
     yield
 
 
@@ -38,6 +42,7 @@ app = FastAPI(
     openapi_url=None,
 )
 app.include_router(router)
+app.include_router(merchant_router)
 
 
 @app.middleware("http")
@@ -46,12 +51,15 @@ async def request_context(
 ) -> Response:
     request.state.request_id = f"req_{uuid4().hex}"
     media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
-    if (
+    feature = feature_for_path(request.url.path.rstrip("/"))
+    if feature and feature not in request.app.state.extensions.enabled:
+        response: Response = problem(request, 404, "not_found", "Not found")
+    elif (
         request.method == "POST"
         and request.url.path.rstrip("/") in {"/v1/wallets", "/v1/transfers"}
         and media_type != "application/json"
     ):
-        response: Response = problem(request, 400, "invalid_request", "Expected application/json")
+        response = problem(request, 400, "invalid_request", "Expected application/json")
     else:
         response = await call_next(request)
     response.headers["X-Request-ID"] = request.state.request_id
@@ -103,6 +111,8 @@ async def validation_problem(request: Request, exc: RequestValidationError) -> J
 @app.exception_handler(LedgerError)
 async def ledger_problem(request: Request, exc: LedgerError) -> JSONResponse:
     status = {
+        "invalid_api_key": 401,
+        "forbidden": 403,
         "not_found": 404,
         "idempotency_conflict": 409,
         "in_flight": 409,
@@ -126,12 +136,6 @@ async def storage_problem(request: Request, exc: StorageError) -> JSONResponse:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
-
-
-def require_admin(key: Annotated[str, Security(admin_key)]) -> None:
-    expected = os.environ.get("LEDGER_ADMIN_KEY", "")
-    if not expected or not secrets.compare_digest(key.encode(), expected.encode()):
-        raise HTTPException(401, "Invalid admin key")
 
 
 @app.get(

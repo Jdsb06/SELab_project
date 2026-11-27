@@ -79,7 +79,7 @@ class DatabaseBusy(StorageError):
     """The bounded SQLite lock wait expired."""
 
 
-AccountKind = Literal["SYSTEM_FUNDING", "USER_WALLET"]
+AccountKind = Literal["SYSTEM_FUNDING", "USER_WALLET", "MERCHANT", "PLATFORM_FEE", "SETTLEMENT"]
 
 
 @dataclass(frozen=True, slots=True)
