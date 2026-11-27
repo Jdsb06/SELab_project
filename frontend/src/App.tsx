@@ -1,3 +1,5 @@
+import { Wallets } from "./Wallets";
+import { Transfers } from "./Transfers";
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { api } from "./api";
 import { Session } from "./ui";
