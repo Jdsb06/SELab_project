@@ -10,7 +10,14 @@ export function Reconciliation() {
                   status: string;
                   debit_totals: Record<string, string>;
                   credit_totals: Record<string, string>;
-                  mismatches: unknown[];
+                  mismatches: {
+                      code?: string;
+                      wallet_id?: string;
+                      txn_id?: string;
+                      currency?: string;
+                      expected_minor?: string;
+                      actual_minor?: string;
+                  }[];
               } | null);
     return (
         <Panel title="Reconcile the committed ledger">
@@ -66,6 +73,29 @@ export function Reconciliation() {
                         </tbody>
                     </table>
                     <p>{report.mismatches.length} discrepancies</p>
+                    {report.mismatches.length > 0 && (
+                        <table>
+                            <caption>Discrepancies</caption>
+                            <thead>
+                                <tr>
+                                    <th>Reason</th>
+                                    <th>Affected record</th>
+                                    <th>Expected minor units</th>
+                                    <th>Actual minor units</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {report.mismatches.map((item, index) => (
+                                    <tr key={index}>
+                                        <td>{item.code}</td>
+                                        <td>{item.wallet_id ?? item.txn_id}</td>
+                                        <td>{item.expected_minor}</td>
+                                        <td>{item.actual_minor}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
                 </>
             )}
             <Result task={task} />

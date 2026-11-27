@@ -138,3 +138,14 @@ CLI-only demo funding, payment/replay/refund examples, credential rotation and
 feature-off behavior. `make check` includes a real HTTP merchant workflow on a
 fresh database. Merchant prerequisites do not include the later dashboard,
 payouts, webhook delivery, statements or rate limiting.
+
+## Merchant dashboard (EXT-9)
+
+Run `make fe-setup` and `make fe-build`, then start the API with
+`EXT_DASHBOARD=true make run`. Open http://127.0.0.1:8000/app.
+See the [annotated dashboard guide](docs/user-guide-dashboard.md) and
+[browser demo script](docs/demo-script.md). `make check` includes frontend
+lint, strict types, coverage, build and contract type drift. Use `make fe-e2e`
+for browser tests. The dashboard is off by default. History/statements,
+payout settlement and delivery/replay still require missing backend APIs;
+full EXT-9 acceptance remains pending for those capabilities.

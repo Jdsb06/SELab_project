@@ -4,6 +4,8 @@
 
 Added transaction lookup, linked original/reversal inspection and explicit reversal confirmation, with actual API rejection messages. History uses the documented cursor API; statements are marked unavailable pending backend support. Fixed route wiring with a retained failing page regression.
 
+Changed paths: `frontend/src/App.test.tsx`, `frontend/src/App.tsx`, `frontend/src/Ledger.tsx`, `frontend/src/setup.ts`.
+
 ## 2. Why
 
 EXT-9 makes the frozen FR-1 through FR-5 observable through documented HTTP operations. The change keeps integer minor units, provider boundaries and CLI-only seed funding. Inventing successful financial data or persisting credentials was rejected because it would misrepresent ledger correctness.
@@ -28,7 +30,7 @@ Revert this task commit while retaining the preceding dependency branch. Disable
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | Task branch pending human review | The route regression first failed to find the actual wallet operation. After fixing routing and test cleanup, frontend lint, strict build and tests passed. | local-check | PENDING-HUMAN: Distill dashboard-ledger decisions and record the AI session. |
+| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | [PR #82](https://github.com/Jdsb06/SELab_project/pull/82) | The route regression first failed to find the actual wallet operation. After fixing routing and test cleanup, frontend lint, strict build and tests passed. | local-check | PENDING-HUMAN: Distill dashboard-ledger decisions and record the AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

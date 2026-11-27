@@ -4,6 +4,8 @@
 
 Added responsive navigation, hash routing, memory-only credentials, light/dark theme, an error boundary and a backend health banner. Labels and skip navigation provide keyboard access.
 
+Changed paths: `frontend/src/App.test.tsx`, `frontend/src/App.tsx`, `frontend/src/api.test.ts`, `frontend/src/main.tsx`, `frontend/src/style.css`, `frontend/src/ui.tsx`.
+
 ## 2. Why
 
 EXT-9 makes the frozen FR-1 through FR-5 observable through documented HTTP operations. The change keeps integer minor units, provider boundaries and CLI-only seed funding. Inventing successful financial data or persisting credentials was rejected because it would misrepresent ledger correctness.
@@ -28,7 +30,7 @@ Revert this task commit while retaining the preceding dependency branch. Disable
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | Task branch pending human review | Frontend build and six tests passed, including credential clearing and theme switching. No storage API holds credentials. | local-check | PENDING-HUMAN: Distill dashboard-shell decisions and record the AI session. |
+| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | [PR #80](https://github.com/Jdsb06/SELab_project/pull/80) | Frontend build and six tests passed, including credential clearing and theme switching. No storage API holds credentials. | local-check | PENDING-HUMAN: Distill dashboard-shell decisions and record the AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

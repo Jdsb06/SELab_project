@@ -4,6 +4,8 @@
 
 Added every-page component interaction coverage, a disposable real-backend browser harness, Chromium/Firefox projects, axe scans, replay/conflict/concurrency/reversal/corruption scenarios, feature-off/CSP tests and static serving. Kept test-only fixture routes outside the shipped app.
 
+Changed paths: `.env.example`, `.gitignore`, `app/main.py`, `frontend/e2e/dashboard.spec.ts`, `frontend/playwright.config.ts`, `frontend/src/Transfers.tsx`, `frontend/src/pages.test.tsx`, `tests/e2e/dashboard_server.py`, `tests/integration/test_dashboard.py`.
+
 ## 2. Why
 
 EXT-9 makes the frozen FR-1 through FR-5 observable through documented HTTP operations. The change keeps integer minor units, provider boundaries and CLI-only seed funding. Inventing successful financial data or persisting credentials was rejected because it would misrepresent ledger correctness.
@@ -28,7 +30,7 @@ Revert this task commit while retaining the preceding dependency branch. Disable
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | Task branch pending human review | make check passed 237 backend tests and 14 frontend tests; frontend lines 98.33%, branches 85.81%. Chromium passed both e2e scenarios with no serious/critical axe findings. Local Firefox could not start its profile; the enabled Firefox CI project remains required and unskipped. | local-check | PENDING-HUMAN: Distill dashboard-acceptance decisions and record the AI session. |
+| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | [PR #84](https://github.com/Jdsb06/SELab_project/pull/84) | make check passed 237 backend tests and 14 frontend tests; frontend lines 98.33%, branches 85.81%. Chromium passed both e2e scenarios with no serious/critical axe findings. Local Firefox could not start its profile; the enabled Firefox CI project remains required and unskipped. | local-check | PENDING-HUMAN: Distill dashboard-acceptance decisions and record the AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 
