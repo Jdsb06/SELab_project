@@ -34,3 +34,4 @@
 - [2026-11-27-07-test-merchant-acceptance.md](2026-11-27-07-test-merchant-acceptance.md)
 - [2026-11-27-08-docs-merchant-handoff.md](2026-11-27-08-docs-merchant-handoff.md)
 - [2026-11-27-09-docs-dashboard-ext9.md](2026-11-27-09-docs-dashboard-ext9.md)
+- [2026-11-27-10-chore-dashboard-scaffold.md](2026-11-27-10-chore-dashboard-scaffold.md)

@@ -34,3 +34,16 @@ check: lint type cov
 
 help-new:
 	$(PY) -m tools.new_help $(HELP_ARGS)
+
+fe-setup:
+	cd frontend && npm ci
+fe-lint:
+	cd frontend && npm run lint
+fe-type:
+	cd frontend && npm run typecheck
+fe-test:
+	cd frontend && npm test
+fe-build:
+	cd frontend && npm run build
+fe-e2e:
+	cd frontend && npm run e2e
