@@ -97,3 +97,14 @@ separate scope.
 PENDING-HUMAN: Record merchant ownership, authorization holds and expiry,
 feature-off reservation protection, fee rounding, retained-fee refunds, and
 independent review of the AI-assisted prerequisite implementation.
+
+## EXT-9 dashboard
+
+EXT-9 follows the [amendment](srs/SRS-1.2-amendment.md) and
+[ADR 0013](adr/0013-dashboard-stack.md). Task branches separately track the
+contract, scaffold, client, shell, wallets, ledger, payment/reconciliation panels,
+acceptance tests, pipeline and user guide. Backend gaps remain acceptance
+blockers rather than mock success. Suggested owners rotate A/B/C/D.
+
+PENDING-HUMAN: Add EXT-9 issues, UI design notes and independent walkthrough
+of idempotency demonstrations, accessibility and safe credential handling.

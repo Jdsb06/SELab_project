@@ -56,3 +56,33 @@ records the 27 November implementation decisions and supersedes the older
 no-holds draft. Authorization reserves funds without moving ledger balances;
 capture and refund remain balanced atomic ledger operations. ADR 0010 remains
 in force. EXT-9 is not implemented by this prerequisite work.
+
+## EXT-9: merchant dashboard
+
+The optional dashboard lives in frontend/ and is served by FastAPI at /app.
+EXT_DASHBOARD defaults to false; false returns 404 for /app and all assets
+without changing the core API. Enable only with a built static bundle. Core
+financial semantics, credentials and disposable CLI-only funding are unchanged.
+
+Required pages: wallets and balances; transfer correctness demonstrations;
+ledger lookup, paginated history and running statements; reconciliation;
+payment intents, merchant balance, payouts and webhook delivery inspection.
+Operations use documented endpoints only. Unavailable backend capabilities
+must be identified explicitly and block their acceptance, never simulated as
+successful operations. Reconciliation errors must never render a pass.
+
+The shell provides keyboard-accessible navigation, labelled controls, visible
+focus, loading/empty/error states, theme selection and an unreachable-backend
+banner. Target WCAG AA contrast and zero serious/critical axe violations.
+Admin and merchant keys remain in memory only. Amounts use strings/BigInt;
+reject input exceeding Number.MAX_SAFE_INTEGER before JSON serialization.
+Transfer demonstrations retain the submitted payload and idempotency key for
+exact replay and changed-payload rejection. Concurrent requests use independent
+keys and display both actual outcomes. There is no deposit action: funding is
+a copyable read-only hint for the disposable seed CLI.
+
+Static responses require a no-inline-script CSP and security headers. Frontend
+CI checks formatting/lint, strict types, unit coverage >=85%, generated OpenAPI
+type drift, bundle budget, dependency audit and Chromium/Firefox accessibility
+and real-backend e2e tests. Documentation includes annotated screenshots and
+terminal seed instructions. Dashboard enable/disable tests retain core checks.
