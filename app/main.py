@@ -18,6 +18,8 @@ from app.application.reconciliation import ReconciliationFailed, reconcile
 from app.extensions.config import ExtensionConfig, feature_for_path
 from app.extensions.merchant_api import router as merchant_router
 from app.extensions.merchants import MerchantService
+from app.extensions.payment_api import router as payment_router
+from app.extensions.payments import PaymentService
 from app.providers.interfaces import DatabaseBusy, StorageError
 from app.providers.sqlite import SQLiteProvider
 
@@ -29,6 +31,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     provider.initialize()
     application.state.ledger = LedgerService(provider)
     application.state.merchants = MerchantService(provider)
+    application.state.payments = PaymentService(provider)
     yield
 
 
@@ -43,6 +46,7 @@ app = FastAPI(
 )
 app.include_router(router)
 app.include_router(merchant_router)
+app.include_router(payment_router)
 
 
 @app.middleware("http")
@@ -111,6 +115,7 @@ async def validation_problem(request: Request, exc: RequestValidationError) -> J
 @app.exception_handler(LedgerError)
 async def ledger_problem(request: Request, exc: LedgerError) -> JSONResponse:
     status = {
+        "invalid_state": 409,
         "invalid_api_key": 401,
         "forbidden": 403,
         "not_found": 404,

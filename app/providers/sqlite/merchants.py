@@ -1,11 +1,12 @@
 """Merchant adapter sharing the ledger connection and transaction."""
 
 import sqlite3
+from dataclasses import astuple
 from typing import cast
 
 from app.domain.ledger import Currency
 from app.providers.interfaces import Account
-from app.providers.merchants import Credential
+from app.providers.merchants import Credential, PaymentRecord
 
 
 class SQLiteMerchantSession:
@@ -71,3 +72,39 @@ class SQLiteMerchantSession:
         self.connection.execute(
             "UPDATE api_keys SET revoked_at=COALESCE(revoked_at,?) WHERE id=?", (now, id)
         )
+
+    def intent(self, id: str) -> PaymentRecord | None:
+        row = self.connection.execute(
+            "SELECT id,merchant_account_id,payer_account_id,currency,amount_minor,captured_minor,refunded_minor,status,capture_txn_id,created_at,expires_at,fee_minor,fee_account_id FROM payment_intents WHERE id=?",
+            (id,),
+        ).fetchone()
+        return PaymentRecord(*row) if row else None
+
+    def create_intent(self, intent: PaymentRecord) -> None:
+        self.connection.execute(
+            "INSERT INTO payment_intents(id,merchant_account_id,payer_account_id,currency,amount_minor,captured_minor,refunded_minor,status,capture_txn_id,created_at,expires_at,fee_minor,fee_account_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            astuple(intent),
+        )
+
+    def save_intent(self, intent: PaymentRecord) -> None:
+        self.connection.execute(
+            "UPDATE payment_intents SET payer_account_id=?,captured_minor=?,refunded_minor=?,status=?,capture_txn_id=?,expires_at=?,fee_minor=?,fee_account_id=? WHERE id=?",
+            (
+                intent.payer_account_id,
+                intent.captured_minor,
+                intent.refunded_minor,
+                intent.status,
+                intent.capture_txn_id,
+                intent.expires_at,
+                intent.fee_minor,
+                intent.fee_account_id,
+                intent.id,
+            ),
+        )
+
+    def reserved(self, account_id: str, now: str) -> int:
+        rows = self.connection.execute(
+            "SELECT amount_minor FROM payment_intents WHERE payer_account_id=? AND status='AUTHORIZED' AND expires_at>?",
+            (account_id, now),
+        )
+        return sum(cast(int, row[0]) for row in rows)

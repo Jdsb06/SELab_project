@@ -8,3 +8,11 @@ The pre-merge suite also caught a currency-error ordering regression during the
 reversal refactor. The existing [negative API test](../../tests/security/test_core_api.py)
 requires currency validation before checking funds. The reversal commit retains
 that ordering and keeps the failed idempotency claim from persisting.
+
+The merchant authorization migration initially omitted the existing
+`payment_intents.created_at` default. Seven retained provider tests rejected
+otherwise valid legacy inserts. The new
+`test_authorization_migration_preserves_legacy_rows_and_defaults` reproduced
+that failure before restoring `DEFAULT CURRENT_TIMESTAMP` in migration 0002.
+The original migration checksum is unchanged, existing rows retain their
+metadata, and the regression checks both row preservation and new inserts.

@@ -256,7 +256,8 @@ class LedgerService:
         balances = {}
         for id, delta in deltas.items():
             account = accounts[id]
-            if account.kind != "SYSTEM_FUNDING" and account.balance + delta < 0:
+            reserved = session.reserved(id, transaction.created_at) if delta < 0 else 0
+            if account.kind != "SYSTEM_FUNDING" and account.balance + delta < reserved:
                 raise LedgerError("insufficient_funds", "Wallet has insufficient funds")
             try:
                 balance = Money(account.balance, account.currency) + Money(delta, account.currency)

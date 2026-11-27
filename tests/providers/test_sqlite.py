@@ -28,7 +28,9 @@ def test_fresh_repeat_and_reopen(tmp_path: Path) -> None:
         migrate(connection)
         assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
         assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
-        assert connection.execute("SELECT count(*) FROM schema_migrations").fetchone()[0] == 1
+        assert connection.execute("SELECT count(*) FROM schema_migrations").fetchone()[0] == len(
+            list(MIGRATIONS.glob("*.sql"))
+        )
         assert connection.execute("SELECT count(*) FROM accounts").fetchone()[0] == 0
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
@@ -192,7 +194,9 @@ def test_competing_migration_startup(tmp_path: Path) -> None:
             future.result(timeout=10)
     connection = provider.connect()
     try:
-        assert connection.execute("SELECT count(*) FROM schema_migrations").fetchone()[0] == 1
+        assert connection.execute("SELECT count(*) FROM schema_migrations").fetchone()[0] == len(
+            list(MIGRATIONS.glob("*.sql"))
+        )
     finally:
         connection.close()
 
@@ -296,3 +300,38 @@ def test_replace_by_unique_reference_cannot_erase_history(
             (kind, reference),
         )
     assert db.execute("SELECT id FROM transactions WHERE id='original'").fetchone() == ("original",)
+
+
+def test_authorization_migration_preserves_legacy_rows_and_defaults(tmp_path: Path) -> None:
+    import shutil
+    from contextlib import closing
+
+    old = tmp_path / "legacy"
+    old.mkdir()
+    shutil.copyfile(MIGRATIONS / "0001_initial.sql", old / "0001_initial.sql")
+    provider = SQLiteProvider(str(tmp_path / "upgrade.sqlite"))
+    with closing(provider.connect()) as connection:
+        migrate(connection, old)
+        connection.execute("INSERT INTO users(id,name) VALUES ('mer_legacy','Legacy')")
+        connection.execute(
+            "INSERT INTO accounts(id,user_id,kind,currency) VALUES ('mac_legacy','mer_legacy','MERCHANT','INR')"
+        )
+        connection.execute(
+            "INSERT INTO payment_intents(id,merchant_account_id,currency,amount_minor,status) VALUES ('pi_legacy','mac_legacy','INR',100,'CREATED')"
+        )
+        before = connection.execute("SELECT * FROM payment_intents").fetchone()
+    provider.initialize()
+    with closing(provider.connect()) as connection:
+        assert (
+            connection.execute(
+                "SELECT id,merchant_account_id,payer_account_id,currency,amount_minor,captured_minor,refunded_minor,status,capture_txn_id,created_at FROM payment_intents"
+            ).fetchone()
+            == before
+        )
+        connection.execute(
+            "INSERT INTO payment_intents(id,merchant_account_id,currency,amount_minor,status) VALUES ('pi_new','mac_legacy','INR',200,'CREATED')"
+        )
+        assert connection.execute(
+            "SELECT created_at FROM payment_intents WHERE id='pi_new'"
+        ).fetchone()[0]
+        assert connection.execute("PRAGMA foreign_key_check").fetchall() == []

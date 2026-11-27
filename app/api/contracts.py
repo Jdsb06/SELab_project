@@ -127,8 +127,12 @@ class PaymentIntentCreate(DTO):
     amount_minor: Minor
 
 
-class CaptureCreate(DTO):
+class ConfirmCreate(DTO):
     payer_account_id: Identifier
+
+
+class CaptureCreate(DTO):
+    amount_minor: Minor | None = None
 
 
 class RefundCreate(DTO):
@@ -137,9 +141,23 @@ class RefundCreate(DTO):
 
 class PaymentIntent(PaymentIntentCreate):
     id: Identifier
-    status: Literal["CREATED", "CAPTURED", "PARTIALLY_REFUNDED", "REFUNDED", "CANCELLED"]
+    status: Literal[
+        "CREATED",
+        "AUTHORIZED",
+        "EXPIRED",
+        "CAPTURED",
+        "PARTIALLY_REFUNDED",
+        "REFUNDED",
+        "CANCELLED",
+    ]
     captured_minor: int = Field(ge=0)
     refunded_minor: int = Field(ge=0)
+    payer_account_id: Identifier | None = None
+    capture_txn_id: Identifier | None = None
+    expires_at: str | None = None
+    created_at: str
+    fee_minor: int = Field(ge=0)
+    fee_account_id: Identifier | None = None
 
 
 class WebhookCreate(DTO):
@@ -290,38 +308,6 @@ def reverse(
 
 
 @router.post(
-    "/payment-intents",
-    response_model=PaymentIntent,
-    status_code=201,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def create_intent(body: PaymentIntentCreate, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.get(
-    "/payment-intents/{intent_id}",
-    response_model=PaymentIntent,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def get_intent(intent_id: Identifier) -> None:
-    skeleton()
-
-
-@router.post(
-    "/payment-intents/{intent_id}/capture",
-    response_model=Transaction,
-    status_code=201,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def capture(intent_id: Identifier, body: CaptureCreate, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.post(
     "/payment-intents/{intent_id}/refunds",
     response_model=Transaction,
     status_code=201,
@@ -329,16 +315,6 @@ def capture(intent_id: Identifier, body: CaptureCreate, idempotency_key: Key) ->
     dependencies=[Security(merchant_key)],
 )
 def refund(intent_id: Identifier, body: RefundCreate, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.post(
-    "/payment-intents/{intent_id}/cancel",
-    response_model=PaymentIntent,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def cancel(intent_id: Identifier, idempotency_key: Key) -> None:
     skeleton()
 
 

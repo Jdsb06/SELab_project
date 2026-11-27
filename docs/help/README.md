@@ -28,3 +28,4 @@
 - [2026-11-27-01-docs-day-five-handoff.md](2026-11-27-01-docs-day-five-handoff.md)
 - [2026-11-27-02-docs-merchant-prerequisites.md](2026-11-27-02-docs-merchant-prerequisites.md)
 - [2026-11-27-03-feat-merchant-credentials.md](2026-11-27-03-feat-merchant-credentials.md)
+- [2026-11-27-04-feat-payment-authorization.md](2026-11-27-04-feat-payment-authorization.md)

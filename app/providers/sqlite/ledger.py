@@ -130,7 +130,7 @@ class SQLiteLedgerSession(SQLiteMerchantSession):
         )
         return None
 
-    def complete(self, scope: str, key: str, response: StoredResponse, txn_id: str) -> None:
+    def complete(self, scope: str, key: str, response: StoredResponse, txn_id: str | None) -> None:
         self.connection.execute(
             "UPDATE idempotency_keys SET status='COMPLETED',response_json=?,status_code=?,txn_id=? "
             "WHERE scope=? AND key=?",
