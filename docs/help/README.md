@@ -30,3 +30,4 @@
 - [2026-11-27-03-feat-merchant-credentials.md](2026-11-27-03-feat-merchant-credentials.md)
 - [2026-11-27-04-feat-payment-authorization.md](2026-11-27-04-feat-payment-authorization.md)
 - [2026-11-27-05-feat-capture-fees.md](2026-11-27-05-feat-capture-fees.md)
+- [2026-11-27-06-feat-payment-refunds.md](2026-11-27-06-feat-payment-refunds.md)

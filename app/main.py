@@ -119,6 +119,7 @@ async def validation_problem(request: Request, exc: RequestValidationError) -> J
 @app.exception_handler(LedgerError)
 async def ledger_problem(request: Request, exc: LedgerError) -> JSONResponse:
     status = {
+        "refund_limit": 409,
         "invalid_state": 409,
         "invalid_api_key": 401,
         "forbidden": 403,

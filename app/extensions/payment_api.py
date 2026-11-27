@@ -14,6 +14,7 @@ from app.api.contracts import (
     Identifier,
     PaymentIntent,
     PaymentIntentCreate,
+    RefundCreate,
     Transaction,
 )
 from app.extensions.payments import PaymentService
@@ -70,3 +71,15 @@ def capture(
 @router.post("/{intent_id}/cancel", response_model=PaymentIntent, status_code=201, responses=ERRORS)
 def cancel(intent_id: Identifier, key: CoreKey, owner: Principal, service: Payments) -> Response:
     return result(service.cancel(owner, intent_id, key))
+
+
+@router.post("/{intent_id}/refunds", response_model=Transaction, status_code=201, responses=ERRORS)
+def refund(
+    intent_id: Identifier, body: RefundCreate, key: CoreKey, owner: Principal, service: Payments
+) -> Response:
+    return result(service.refund(owner, intent_id, body.amount_minor, key))
+
+
+@router.get("/{intent_id}/refunds", response_model=list[Identifier], responses=ERRORS)
+def refund_ids(intent_id: Identifier, owner: Principal, service: Payments) -> list[str]:
+    return service.refund_ids(owner, intent_id)

@@ -308,17 +308,6 @@ def reverse(
 
 
 @router.post(
-    "/payment-intents/{intent_id}/refunds",
-    response_model=Transaction,
-    status_code=201,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def refund(intent_id: Identifier, body: RefundCreate, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.post(
     "/payouts",
     response_model=Transaction,
     status_code=201,

@@ -304,3 +304,121 @@ def test_fee_account_and_hold_rollback_on_failure(payments: PaymentSetup) -> Non
     with p.provider.read() as session:
         assert not any(account.kind == "PLATFORM_FEE" for account in session.accounts())
     assert reconcile(p.provider).status == "ok"
+
+
+def test_partial_full_refunds_and_replay(payments: PaymentSetup) -> None:
+    p = payments
+    intent = p.create()
+    p.payments.confirm(p.owner, intent, p.payer, "confirm")
+    capture = p.payments.capture(p.owner, intent, "capture")
+    first = p.payments.refund(p.owner, intent, 200, "refund-one")
+    assert p.payments.refund(p.owner, intent, 200, "refund-one") == first
+    assert p.payments.get(p.owner, intent).status == "PARTIALLY_REFUNDED"
+    assert p.payments.get(p.owner, intent).refunded_minor == 200
+    with pytest.raises(LedgerError) as error:
+        p.payments.refund(p.owner, intent, 201, "refund-one")
+    assert error.value.code == "idempotency_conflict"
+    second = p.payments.refund(p.owner, intent, 400, "refund-two")
+    assert p.payments.get(p.owner, intent).status == "REFUNDED"
+    assert p.payments.refund(p.owner, intent, 200, "refund-one") == first
+    assert p.payments.refund_ids(p.owner, intent) == sorted(
+        [json.loads(first.body)["id"], json.loads(second.body)["id"]]
+    )
+    assert p.ledger.transaction(json.loads(capture.body)["id"])["type"] == "CAPTURE"
+    assert p.ledger.wallet(p.payer).balance == 1000
+    assert reconcile(p.provider).status == "ok"
+    with pytest.raises(LedgerError):
+        p.payments.refund(p.owner, intent, 1, "over-refund")
+
+
+def test_concurrent_refunds_do_not_exceed_capture(payments: PaymentSetup) -> None:
+    p = payments
+    intent = p.create()
+    p.payments.confirm(p.owner, intent, p.payer, "confirm")
+    p.payments.capture(p.owner, intent, "capture")
+
+    def refund(key: str) -> str:
+        try:
+            p.payments.refund(p.owner, intent, 400, key)
+            return "ok"
+        except LedgerError as error:
+            return error.code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = [
+            future.result(timeout=10)
+            for future in [pool.submit(refund, key) for key in ("refund-a", "refund-b")]
+        ]
+    assert sorted(results) == ["ok", "refund_limit"]
+    assert p.payments.get(p.owner, intent).refunded_minor == 400
+    assert len(p.payments.refund_ids(p.owner, intent)) == 1
+    assert reconcile(p.provider).status == "ok"
+
+
+def test_refund_link_failure_rolls_back_and_refunds_are_immutable(payments: PaymentSetup) -> None:
+    import sqlite3
+
+    p = payments
+    intent = p.create()
+    with pytest.raises(LedgerError):
+        p.payments.refund(p.owner, intent, 100, "before-capture")
+    p.payments.confirm(p.owner, intent, p.payer, "confirm")
+    p.payments.capture(p.owner, intent, "capture")
+    with pytest.raises(LedgerError):
+        p.payments.refund("mer_other", intent, 100, "not-owner")
+    with p.provider.connect() as connection:
+        connection.execute(
+            "CREATE TRIGGER fail_refund BEFORE INSERT ON payment_refunds BEGIN SELECT RAISE(ABORT,'injected'); END"
+        )
+    with pytest.raises(StorageError):
+        p.payments.refund(p.owner, intent, 100, "refund")
+    assert p.payments.get(p.owner, intent).refunded_minor == 0
+    assert p.ledger.wallet(p.payer).balance == 400
+    with p.provider.connect() as connection:
+        assert (
+            connection.execute("SELECT count(*) FROM transactions WHERE type='REFUND'").fetchone()[
+                0
+            ]
+            == 0
+        )
+        assert (
+            connection.execute(
+                "SELECT count(*) FROM idempotency_keys WHERE key='refund'"
+            ).fetchone()[0]
+            == 0
+        )
+        connection.execute("DROP TRIGGER fail_refund")
+    refunded = p.payments.refund(p.owner, intent, 100, "refund")
+    assert (
+        PaymentService(SQLiteProvider(p.provider.database), p.clock).refund(
+            p.owner, intent, 100, "refund"
+        )
+        == refunded
+    )
+    with p.provider.connect() as connection:
+        for sql in [
+            "DELETE FROM payment_refunds",
+            "UPDATE payment_refunds SET intent_id=intent_id",
+            "INSERT OR REPLACE INTO payment_refunds SELECT * FROM payment_refunds",
+        ]:
+            with pytest.raises(sqlite3.IntegrityError, match="immutable"):
+                connection.execute(sql)
+    assert reconcile(p.provider).status == "ok"
+
+
+def test_refunds_retain_fees_and_require_gross_funding(payments: PaymentSetup) -> None:
+    p = payments
+    service = PaymentService(p.provider, p.clock, fee_bps=250)
+    intent = p.create()
+    service.confirm(p.owner, intent, p.payer, "confirm")
+    service.capture(p.owner, intent, "capture")
+    with pytest.raises(LedgerError) as error:
+        service.refund(p.owner, intent, 600, "gross-refund")
+    assert error.value.code == "insufficient_funds"
+    assert service.get(p.owner, intent).refunded_minor == 0
+    service.refund(p.owner, intent, 585, "net-refund")
+    assert service.get(p.owner, intent).refunded_minor == 585
+    with p.provider.read() as session:
+        fee = session.account(service.get(p.owner, intent).fee_account_id or "")
+        assert fee is not None and fee.balance == 15
+    assert reconcile(p.provider).status == "ok"
