@@ -1,3 +1,10 @@
+FROM node:24-slim AS dashboard
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build && npm run budget
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -6,6 +13,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /srv/ledger
 COPY pyproject.toml README.md LICENSE requirements-bootstrap.txt ./
 COPY app/ ./app/
+COPY --from=dashboard /frontend/dist/ ./app/static/
 RUN python -m pip install --no-cache-dir --upgrade -r requirements-bootstrap.txt \
     && python -m pip install --no-cache-dir . \
     && install -d -m 0750 -o 10001 -g 10001 /var/lib/ledger

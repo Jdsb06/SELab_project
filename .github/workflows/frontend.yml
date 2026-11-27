@@ -1,0 +1,54 @@
+name: Frontend
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: frontend-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - {name: fe-lint, command: 'npm run lint'}
+          - {name: fe-typecheck, command: 'npm run typecheck'}
+          - {name: fe-unit, command: 'npm run coverage'}
+          - {name: fe-build, command: 'npm run build && npm run budget'}
+          - {name: npm-audit, command: 'npm audit --audit-level=moderate'}
+          - {name: types-drift, command: 'npm run types:check'}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: ${{ matrix.command }}
+  fe-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/setup-python
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium firefox && npm run e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: dashboard-browser-evidence
+          path: frontend/test-results/
+          if-no-files-found: warn
