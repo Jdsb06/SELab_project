@@ -28,7 +28,7 @@ Disable payments and dependent features to hide routes. Keep migrated storage an
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-2, FR-2–FR-5, NFR-2, NFR-4, SE-6, TQ-8 | #39, #20, #24 | Pending human review of this task branch | Red: pytest tests/integration/test_payments.py -q failed because PaymentService was absent. The migration regression then reproduced a missing created_at default; it is retained and fixed. Green: make check passed 208 tests, Ruff and strict mypy with 96.02% coverage. Tests cover expiry, core debit/reversal reservation protection, competing authorizations, replay after reopen, ownership, full-capture limits and event-failure rollback. | local-check | PENDING-HUMAN: Distill reserved authorization and atomic capture decisions and record the significant AI session. |
+| [EXT-1 through EXT-4](../srs/SRS-1.2-amendment.md) and the requirements above | [#39](https://github.com/Jdsb06/SELab_project/issues/39) | [#72](https://github.com/Jdsb06/SELab_project/pull/72) | [Authorization and capture](../../tests/integration/test_payments.py) | [local-check](../../skills/local-check/SKILL.md) | PENDING-HUMAN: Distill authorization and capture decisions and record the significant AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

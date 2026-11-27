@@ -28,7 +28,7 @@ Disable refunds at startup to stop new refunds while preserving capture and reco
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-4, FR-4, NFR-2, NFR-4, TQ-4, SE-6 | #41 | Pending human review of this task branch | Red: pytest tests/integration/test_payments.py::test_partial_full_refunds_and_replay -q reached capture then failed with missing refund method. Green: make check passed 234 tests, Ruff and strict mypy with 96.06% coverage. New tests prove partial/full transitions, persistent exact replay, changed-payload rejection, competing refunds, ownership, retained fees, insufficient merchant funds and rollback after an injected link-write failure. | local-check | PENDING-HUMAN: Distill linked partial and full refunds decisions and record the significant AI session. |
+| [EXT-1 through EXT-4](../srs/SRS-1.2-amendment.md) and the requirements above | [#41](https://github.com/Jdsb06/SELab_project/issues/41) | [#74](https://github.com/Jdsb06/SELab_project/pull/74) | [Linked refunds](../../tests/integration/test_payments.py) | [local-check](../../skills/local-check/SKILL.md) | PENDING-HUMAN: Distill linked refunds decisions and record the significant AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

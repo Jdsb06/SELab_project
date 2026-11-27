@@ -76,10 +76,10 @@ See the [Day 3 traceability record](testing/day-3-traceability.md) for the core 
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-1 Merchant and hashed scoped keys | [#38](https://github.com/Jdsb06/SELab_project/issues/38) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned authentication and isolation tests | Planned extension checks | PENDING-HUMAN: Merchant isolation and key lifecycle. |
-| EXT-2 Payment intents, authorization and capture | [#39](https://github.com/Jdsb06/SELab_project/issues/39) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned state, concurrency and rollback tests | Planned extension checks | PENDING-HUMAN: Authorization holds and capture invariants. |
-| EXT-3 Platform fees | [#40](https://github.com/Jdsb06/SELab_project/issues/40) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned exact fee and reconciliation tests | Planned extension checks | PENDING-HUMAN: Integer fees and rounding policy. |
-| EXT-4 Refunds | [#41](https://github.com/Jdsb06/SELab_project/issues/41) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned replay, partial and cumulative refund tests | Planned extension checks | PENDING-HUMAN: Refund limits and immutable correction history. |
+| EXT-1 Merchant and hashed scoped keys | [#38](https://github.com/Jdsb06/SELab_project/issues/38) | [#71](https://github.com/Jdsb06/SELab_project/pull/71) | [Credential lifecycle and API isolation](../tests/integration/test_merchants.py), [HTTP acceptance](../tests/e2e/test_merchant_workflow.py) | local-check; [acceptance #75](https://github.com/Jdsb06/SELab_project/pull/75) | PENDING-HUMAN: Merchant isolation and key lifecycle. |
+| EXT-2 Payment intents, authorization and capture | [#39](https://github.com/Jdsb06/SELab_project/issues/39) | [#72](https://github.com/Jdsb06/SELab_project/pull/72) | [Reserved authorization and capture](../tests/integration/test_payments.py), [HTTP acceptance](../tests/e2e/test_merchant_workflow.py) | local-check; [acceptance #75](https://github.com/Jdsb06/SELab_project/pull/75) | PENDING-HUMAN: Authorization holds and capture invariants. |
+| EXT-3 Platform fees | [#40](https://github.com/Jdsb06/SELab_project/issues/40) | [#73](https://github.com/Jdsb06/SELab_project/pull/73) | [Exact int64 fee arithmetic](../tests/unit/test_capture_fees.py), [HTTP acceptance](../tests/e2e/test_merchant_workflow.py) | local-check; [acceptance #75](https://github.com/Jdsb06/SELab_project/pull/75) | PENDING-HUMAN: Integer fees and rounding policy. |
+| EXT-4 Refunds | [#41](https://github.com/Jdsb06/SELab_project/issues/41) | [#74](https://github.com/Jdsb06/SELab_project/pull/74) | [Linked bounded refunds](../tests/integration/test_payments.py), [HTTP acceptance](../tests/e2e/test_merchant_workflow.py) | local-check; [acceptance #75](https://github.com/Jdsb06/SELab_project/pull/75) | PENDING-HUMAN: Refund limits and immutable correction history. |
 | EXT-5 Simulated payouts | [#42](https://github.com/Jdsb06/SELab_project/issues/42) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned replay and settlement tests | Planned extension checks | PENDING-HUMAN: Simulated payout lifecycle and failure handling. |
 | EXT-6 Events and signed webhooks | [#43](https://github.com/Jdsb06/SELab_project/issues/43) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned signing, retries and delivery tests | Planned extension checks | PENDING-HUMAN: Webhook signing, replay and delivery boundaries. |
 | EXT-7 Pagination and statements | [#44](https://github.com/Jdsb06/SELab_project/issues/44) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned cursor and statement reconciliation tests | Planned extension checks | PENDING-HUMAN: Stable pagination and statement evidence. |
@@ -90,8 +90,8 @@ See the [Day 3 traceability record](testing/day-3-traceability.md) for the core 
 The [prerequisite contract](design/merchant-prerequisites.md) and
 [ADR 0011](adr/0011-merchant-authorization.md) govern EXT-1 through EXT-4.
 Proposed branch ownership: A credentials, B authorization/capture, C fees,
-D refunds. Issues #38 through #41 remain the tracking issues. Tests and PR
-links will be recorded as the implementations land. EXT-5 through EXT-9 remain
+D refunds. Issues #38 through #41 remain the tracking issues. Draft PRs #70 through #75 contain implementation and acceptance evidence;
+independent review and merge are pending. EXT-5 through EXT-9 remain
 separate scope.
 
 PENDING-HUMAN: Record merchant ownership, authorization holds and expiry,

@@ -134,3 +134,13 @@ an ISO-8601 UTC representation consistently. ID generation is opaque; clients
 must not infer creation order from IDs. Pagination is stable by (created_at,id),
 with an opaque cursor and capped page size 100. No TTL deletes of idempotency
 rows or financial history are planned.
+
+## Merchant prerequisite migrations
+
+The [prerequisite contract](merchant-prerequisites.md) supersedes the older
+payment state description above. Migration 0002 rebuilds payment_intents with
+AUTHORIZED/EXPIRED states, UTC expires_at, and capture fee metadata, preserving
+all existing rows and the created_at default. Live reservations are the amounts
+of AUTHORIZED intents whose expiry is later than the supplied UTC clock.
+Migration 0003 adds payment_refunds(intent_id, txn_id) with foreign keys and
+update/delete/replace guards. The original migration checksum is unchanged.

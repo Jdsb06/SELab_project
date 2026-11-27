@@ -28,7 +28,7 @@ Revert this documentation commit and regenerate the help index if later entries 
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-1–EXT-4, SE-2, SE-3, SE-5, SE-6 | #38, #39, #40, #41 | Pending human review of this task branch | Baseline make check: 186 passed, 95.60% coverage; both strict validators passed. For this documentation commit run .venv/bin/python -m tools.check_docs, .venv/bin/python -m tools.new_help --check-index and git diff --cached --check; expect exit 0. Runtime test-first work starts on the dependent credential branch. | local-check | PENDING-HUMAN: Distill merchant prerequisite contract decisions and record the significant AI session. |
+| [EXT-1 through EXT-4](../srs/SRS-1.2-amendment.md) and the requirements above | [#38](https://github.com/Jdsb06/SELab_project/issues/38), [#39](https://github.com/Jdsb06/SELab_project/issues/39), [#40](https://github.com/Jdsb06/SELab_project/issues/40), [#41](https://github.com/Jdsb06/SELab_project/issues/41) | [#70](https://github.com/Jdsb06/SELab_project/pull/70) | [Prerequisite contract](../design/merchant-prerequisites.md) | [local-check](../../skills/local-check/SKILL.md) | PENDING-HUMAN: Distill prerequisite contract decisions and record the significant AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 
