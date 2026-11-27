@@ -124,6 +124,7 @@ export function Transfers() {
                         <button
                             disabled={task.busy}
                             onClick={() => {
+                                setNote("");
                                 if (
                                     submitted.body.amount_minor ===
                                     Number.MAX_SAFE_INTEGER

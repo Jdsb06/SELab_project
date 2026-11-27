@@ -1,0 +1,222 @@
+import {
+    render,
+    screen,
+    fireEvent,
+    waitFor,
+    act,
+} from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { Wallets } from "./Wallets";
+import { Transfers } from "./Transfers";
+import { Ledger } from "./Ledger";
+import { Payments, Reconciliation, Unavailable } from "./Panels";
+import App from "./App";
+const change = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const click = (name: string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+let request: ReturnType<typeof vi.fn>;
+beforeEach(() => {
+    location.hash = "";
+    request = vi.fn(
+        async () =>
+            new Response(
+                JSON.stringify({
+                    id: "wal_test",
+                    balance: 100,
+                    currency: "INR",
+                }),
+            ),
+    );
+    vi.stubGlobal("fetch", request);
+});
+afterEach(() => vi.unstubAllGlobals());
+test("wallet create and inspect exact balance and seed hint", async () => {
+    render(<Wallets />);
+    change("Currency", "USD");
+    click("Create wallet");
+    await screen.findByText("INR 1.00");
+    expect(screen.getByText(/app.cli seed/)).toHaveTextContent("wal_test");
+    change("Wallet ID", "wal_test");
+    click("Load wallet");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+});
+test("transfer replay immutable request and changed amount and race", async () => {
+    render(<Transfers />);
+    change("Source wallet", "wal_source");
+    change("Destination wallet", "wal_dest");
+    change("Transfer currency", "USD");
+    change("Amount", "2.50");
+    click("Transfer");
+    await screen.findByText(/Idempotency-Key:/);
+    await waitFor(() =>
+        expect(screen.queryByText("Loading…")).not.toBeInTheDocument(),
+    );
+    const first = request.mock.calls[0][1];
+    click("Retry with same key");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    expect(request.mock.calls[1][1].body).toBe(first.body);
+    expect(request.mock.calls[1][1].headers["Idempotency-Key"]).toBe(
+        first.headers["Idempotency-Key"],
+    );
+    await waitFor(() =>
+        expect(screen.queryByText("Loading…")).not.toBeInTheDocument(),
+    );
+    click("Reuse key with changed amount");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+    expect(JSON.parse(request.mock.calls[2][1].body).amount_minor).toBe(251);
+    await waitFor(() =>
+        expect(screen.queryByText("Loading…")).not.toBeInTheDocument(),
+    );
+    request.mockRejectedValueOnce(Error("offline"));
+    click("Fire 2 concurrent transfers");
+    await screen.findByText(/Rejected/);
+    await screen.findByText(/Committed/);
+    change("Amount", "0");
+    click("Transfer");
+    await screen.findByRole("alert");
+});
+test("ledger links reversal confirmation and paginated history", async () => {
+    request.mockImplementation(
+        async (url: string) =>
+            new Response(
+                JSON.stringify(
+                    url.includes("transactions?")
+                        ? { items: [], next_cursor: "next" }
+                        : {
+                              id: "txn_one",
+                              reversal_of: "txn_old",
+                              reversed_by: "txn_new",
+                          },
+                ),
+            ),
+    );
+    render(<Ledger />);
+    change("Transaction ID", "txn_one");
+    click("Inspect transaction");
+    await screen.findByRole("button", { name: "Reverse" });
+    click("Reverse");
+    click("Keep original");
+    click("Reverse");
+    click("Confirm reversal");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    await screen.findByRole("button", { name: /Inspect linked txn_old/ });
+    click("Inspect linked txn_old");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+    change("History wallet ID", "wal_one");
+    change("Page cursor", "start");
+    click("Load history");
+    await screen.findByRole("button", { name: "Next page" });
+    click("Next page");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(5));
+});
+test("reconciliation errors replace prior pass and failures stay failures", async () => {
+    request.mockResolvedValueOnce(
+        new Response(
+            JSON.stringify({
+                status: "ok",
+                debit_totals: { INR: 100 },
+                credit_totals: { INR: 100 },
+                mismatches: [],
+            }),
+        ),
+    );
+    render(<Reconciliation />);
+    click("Run reconciliation");
+    await screen.findByText("PASS · ledger reconciles");
+    request.mockResolvedValueOnce(
+        new Response(JSON.stringify({ detail: "Scan failed" }), {
+            status: 500,
+        }),
+    );
+    click("Run reconciliation");
+    await screen.findByRole("alert");
+    expect(
+        screen.queryByText("PASS · ledger reconciles"),
+    ).not.toBeInTheDocument();
+    request.mockResolvedValueOnce(
+        new Response(
+            JSON.stringify({
+                status: "mismatch",
+                debit_totals: { INR: 100 },
+                credit_totals: {},
+                mismatches: [{ code: "drift" }],
+            }),
+        ),
+    );
+    click("Run reconciliation");
+    await screen.findByText("FAIL · discrepancies found");
+});
+test("payment lifecycle and balance use actual operation endpoints", async () => {
+    request.mockResolvedValue(
+        new Response(JSON.stringify({ id: "pi_one", status: "CREATED" })),
+    );
+    render(<Payments />);
+    change("Merchant account ID", "mac_one");
+    change("Payer wallet ID", "wal_one");
+    change("Payment intent ID", "pi_one");
+    change("Payment currency", "USD");
+    change("Payment or refund amount", "6");
+    for (const name of [
+        "Create",
+        "Inspect",
+        "Confirm",
+        "Capture",
+        "Cancel",
+        "Refund",
+    ]) {
+        request.mockImplementation(
+            async () =>
+                new Response(
+                    JSON.stringify({ id: "pi_one", status: "CREATED" }),
+                ),
+        );
+        click(name);
+        await waitFor(() =>
+            expect(screen.queryByText("Loading…")).not.toBeInTheDocument(),
+        );
+    }
+    change("Merchant ID", "mer_one");
+    click("Load merchant");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(7));
+    change("Payment or refund amount", "bad");
+    click("Refund");
+    await screen.findByRole("alert");
+});
+test("unavailable capabilities stay explicit", () => {
+    render(
+        <>
+            <Unavailable page="Payouts" />
+            <Unavailable page="Webhooks" />
+        </>,
+    );
+    expect(
+        screen.getByRole("button", { name: "Replay delivery" }),
+    ).toBeDisabled();
+    expect(
+        screen.getByRole("button", { name: "Request payout" }),
+    ).toBeDisabled();
+});
+test("all routes and network banner remain accessible", async () => {
+    request.mockRejectedValue(Error("offline"));
+    render(<App />);
+    await screen.findByText(/Backend unreachable. Start/);
+    for (const name of [
+        "Transfers",
+        "Ledger",
+        "Reconciliation",
+        "Payments",
+        "Payouts",
+        "Webhooks",
+        "Wallets",
+    ]) {
+        await act(async () => {
+            location.hash = name;
+            dispatchEvent(new Event("hashchange"));
+        });
+        expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+    }
+    fireEvent.click(screen.getByText("Credentials"));
+    change("Merchant API key", "test-only");
+    click("Clear keys");
+});

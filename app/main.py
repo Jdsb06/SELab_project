@@ -4,12 +4,14 @@ import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response, Security
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+from starlette.staticfiles import StaticFiles
 
 from app.api.auth import require_admin
 from app.api.contracts import ERRORS, Ledger, Reconciliation, router
@@ -28,6 +30,18 @@ from app.providers.sqlite import SQLiteProvider
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.extensions = ExtensionConfig.parse(
         os.environ.get("LEDGER_EXTENSIONS", ""), os.environ.get("LEDGER_PLATFORM_FEE_BPS", "0")
+    )
+    flag = os.environ.get("EXT_DASHBOARD", "false")
+    if flag not in ("true", "false"):
+        raise ValueError("EXT_DASHBOARD must be true or false")
+    application.state.dashboard_enabled = flag == "true"
+    application.state.dashboard_dir = os.environ.get(
+        "LEDGER_DASHBOARD_DIR",
+        str(
+            Path(__file__).parent / "static"
+            if (Path(__file__).parent / "static").is_dir()
+            else Path(__file__).resolve().parent.parent / "frontend" / "dist"
+        ),
     )
     provider = SQLiteProvider(os.environ.get("LEDGER_DATABASE", "ledger.sqlite"))
     provider.initialize()
@@ -60,8 +74,11 @@ async def request_context(
     request.state.request_id = f"req_{uuid4().hex}"
     media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
     feature = feature_for_path(request.url.path.rstrip("/"))
-    if feature and feature not in request.app.state.extensions.enabled:
+    dashboard_path = request.url.path == "/app" or request.url.path.startswith("/app/")
+    if dashboard_path and not request.app.state.dashboard_enabled:
         response: Response = problem(request, 404, "not_found", "Not found")
+    elif feature and feature not in request.app.state.extensions.enabled:
+        response = problem(request, 404, "not_found", "Not found")
     elif (
         request.method == "POST"
         and request.url.path.rstrip("/") in {"/v1/wallets", "/v1/transfers"}
@@ -70,6 +87,13 @@ async def request_context(
         response = problem(request, 400, "invalid_request", "Expected application/json")
     else:
         response = await call_next(request)
+    if dashboard_path:
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Cache-Control"] = "no-store"
     response.headers["X-Request-ID"] = request.state.request_id
     return response
 
@@ -162,3 +186,10 @@ def health() -> dict[str, str]:
 )
 def reconciliation(ledger: Ledger) -> Reconciliation:
     return Reconciliation.model_validate(asdict(reconcile(ledger.provider)))
+
+
+@app.get("/app", include_in_schema=False)
+@app.get("/app/{asset:path}", include_in_schema=False)
+async def dashboard(request: Request, asset: str = "") -> Response:
+    static = StaticFiles(directory=request.app.state.dashboard_dir, html=True, check_dir=False)
+    return await static.get_response(asset or "index.html", request.scope)
