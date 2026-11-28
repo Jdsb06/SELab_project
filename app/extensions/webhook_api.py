@@ -9,6 +9,7 @@ from app.api.auth import Principal
 from app.api.contracts import (
     DTO,
     ERRORS,
+    EXTENSION_RATE_LIMIT,
     CoreKey,
     EventPage,
     Identifier,
@@ -18,7 +19,7 @@ from app.api.contracts import (
 from app.extensions.payment_api import result
 from app.extensions.webhooks import WebhookService
 
-router = APIRouter(prefix="/v1")
+router = APIRouter(prefix="/v1", responses=EXTENSION_RATE_LIMIT)
 
 
 class DeliveryView(DTO):

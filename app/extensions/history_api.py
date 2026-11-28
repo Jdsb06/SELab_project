@@ -6,11 +6,11 @@ from typing import Annotated, cast
 from fastapi import APIRouter, Depends, Query, Request, Security
 
 from app.api.auth import Principal, require_admin
-from app.api.contracts import DTO, ERRORS, Currency, Identifier
+from app.api.contracts import DTO, ERRORS, EXTENSION_RATE_LIMIT, Currency, Identifier
 from app.domain.ledger import TransactionKind
 from app.extensions.history import HistoryService, StatementFilters
 
-router = APIRouter(prefix="/v1")
+router = APIRouter(prefix="/v1", responses=EXTENSION_RATE_LIMIT)
 
 
 class StatementItem(DTO):

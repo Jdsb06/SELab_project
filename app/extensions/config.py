@@ -14,7 +14,16 @@ class ExtensionConfig:
     @classmethod
     def parse(cls, value: str, fee_bps: str = "0") -> "ExtensionConfig":
         names = frozenset(part.strip() for part in value.split(",") if part.strip())
-        if names - {"merchants", "payments", "fees", "refunds", "payouts", "history", "webhooks"}:
+        if names - {
+            "merchants",
+            "payments",
+            "fees",
+            "refunds",
+            "payouts",
+            "history",
+            "webhooks",
+            "observability",
+        }:
             raise ValueError("Unknown or unimplemented extension")
         if "webhooks" in names and "merchants" not in names:
             raise ValueError("Webhooks require merchants")

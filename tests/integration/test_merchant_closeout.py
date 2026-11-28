@@ -153,3 +153,44 @@ def test_account_statements_filter_and_keep_exact_running_balances(
         assert client.get(wallet_path).status_code in (401, 403)
         wallet_history = client.get(wallet_path, headers={"X-Admin-Key": "test-admin-key"}).json()
         assert [entry["balance_minor"] for entry in wallet_history["items"]] == [1000, 400]
+
+
+def test_extension_request_limits_and_logs_leave_core_and_financial_state_intact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    merchant, _, _ = prepare(tmp_path, monkeypatch, "merchants,payments,payouts,observability")
+    monkeypatch.setenv("LEDGER_EXTENSION_REQUESTS_PER_MINUTE", "1")
+    caplog.set_level("INFO", logger="ledger.extensions")
+    headers = {"X-API-Key": KEY, "Idempotency-Key": "must-not-log"}
+    with TestClient(app) as client:
+        profile = client.get(f"/v1/merchants/{merchant['merchant_id']}", headers=headers)
+        assert profile.status_code == 200
+        blocked = client.post(
+            "/v1/payouts",
+            headers=headers,
+            json={
+                "merchant_account_id": merchant["account_id"],
+                "currency": "INR",
+                "amount_minor": 10,
+            },
+        )
+        assert blocked.status_code == 429
+        assert 1 <= int(blocked.headers["Retry-After"]) <= 60
+        assert blocked.json()["code"] == "rate_limited"
+        assert blocked.headers["X-Request-ID"] == blocked.json()["request_id"]
+        assert client.get("/health").status_code == 200
+        provider = SQLiteProvider(str(tmp_path / "ledger.sqlite"))
+        with provider.read() as session:
+            balance = session.account(merchant["account_id"])
+            assert balance is not None and balance.balance == 600
+    records = [
+        json.loads(record.message)
+        for record in caplog.records
+        if record.name == "ledger.extensions"
+    ]
+    assert [item["status"] for item in records] == [200, 429]
+    assert records[1]["feature"] == "payouts"
+    assert records[1]["request_id"] == blocked.headers["X-Request-ID"]
+    assert KEY not in caplog.text
+    assert "must-not-log" not in caplog.text
+    assert merchant["account_id"] not in caplog.text

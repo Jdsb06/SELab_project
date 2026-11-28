@@ -239,6 +239,20 @@ ERRORS: dict[int | str, dict[str, Any]] = {
 }
 
 
+EXTENSION_RATE_LIMIT: dict[int | str, dict[str, Any]] = {
+    429: {
+        "description": "rate_limited",
+        "headers": {
+            "Retry-After": {
+                "description": "Seconds until the extension request budget resets",
+                "schema": {"type": "integer", "minimum": 1, "maximum": 60},
+            }
+        },
+        "content": {"application/problem+json": {"schema": Problem.model_json_schema()}},
+    }
+}
+
+
 class WalletCreate(DTO):
     user_id: Identifier | None = None
     currency: Currency

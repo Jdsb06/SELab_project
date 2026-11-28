@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from app.api.auth import Principal
 from app.api.contracts import (
     ERRORS,
+    EXTENSION_RATE_LIMIT,
     CaptureCreate,
     ConfirmCreate,
     CoreKey,
@@ -20,7 +21,7 @@ from app.api.contracts import (
 from app.extensions.payments import PaymentService
 from app.providers.interfaces import StoredResponse
 
-router = APIRouter(prefix="/v1/payment-intents")
+router = APIRouter(prefix="/v1/payment-intents", responses=EXTENSION_RATE_LIMIT)
 
 
 def get_payments(request: Request) -> PaymentService:

@@ -5,11 +5,18 @@ from typing import Annotated, cast
 from fastapi import APIRouter, Depends, Request, Response
 
 from app.api.auth import Principal
-from app.api.contracts import ERRORS, CoreKey, Identifier, Payout, PayoutCreate
+from app.api.contracts import (
+    ERRORS,
+    EXTENSION_RATE_LIMIT,
+    CoreKey,
+    Identifier,
+    Payout,
+    PayoutCreate,
+)
 from app.extensions.payment_api import result
 from app.extensions.payouts import PayoutService
 
-router = APIRouter(prefix="/v1/payouts")
+router = APIRouter(prefix="/v1/payouts", responses=EXTENSION_RATE_LIMIT)
 
 
 def get_payouts(request: Request) -> PayoutService:

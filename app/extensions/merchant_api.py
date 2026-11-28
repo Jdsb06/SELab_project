@@ -3,10 +3,10 @@
 from fastapi import APIRouter, Security
 
 from app.api.auth import Merchants, Principal, require_admin
-from app.api.contracts import DTO, ERRORS, Account, Identifier
+from app.api.contracts import DTO, ERRORS, EXTENSION_RATE_LIMIT, Account, Identifier
 from app.providers.merchants import Credential
 
-router = APIRouter(prefix="/v1")
+router = APIRouter(prefix="/v1", responses=EXTENSION_RATE_LIMIT)
 
 
 class MerchantView(DTO):

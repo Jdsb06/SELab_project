@@ -62,6 +62,19 @@ for the writer up to 5 seconds then replays or receives 503 database_busy with
 Retry-After 1. Unexpected persistent claims return 409 in_flight. Keys are scoped
 by operation/version/principal/resource and retained for ledger lifetime.
 
+With `observability` enabled, extension requests share a per-client budget of
+`LEDGER_EXTENSION_REQUESTS_PER_MINUTE` (default 120, range 1–10000) in each API
+process. The limiter runs before extension handlers and returns
+`429 rate_limited` with `Retry-After` in whole seconds. Core and static asset
+routes are outside this budget. The first request opens a sixty-second window
+shared by the current process. At most 4096 client addresses are tracked per
+window. The client address comes from the server request scope. Deploy only
+behind explicitly trusted proxy configuration if forwarding client addresses.
+
+The `ledger.extensions` INFO logger emits JSON request metadata with UTC time,
+feature, HTTP method, status, generated request ID and latency. Paths, query
+strings, credentials, payloads and account identifiers are excluded.
+
 ## Request examples
 
 ```sh
