@@ -52,3 +52,4 @@
 - [2026-11-28-05-feat-extension-observability.md](2026-11-28-05-feat-extension-observability.md)
 - [2026-11-28-06-fix-dashboard-review-findings.md](2026-11-28-06-fix-dashboard-review-findings.md)
 - [2026-11-28-07-feat-merchant-skill-verification.md](2026-11-28-07-feat-merchant-skill-verification.md)
+- [2026-11-28-08-test-reconciliation-properties.md](2026-11-28-08-test-reconciliation-properties.md)
