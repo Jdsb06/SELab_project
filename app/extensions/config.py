@@ -14,7 +14,7 @@ class ExtensionConfig:
     @classmethod
     def parse(cls, value: str, fee_bps: str = "0") -> "ExtensionConfig":
         names = frozenset(part.strip() for part in value.split(",") if part.strip())
-        if names - {"merchants", "payments", "fees", "refunds", "payouts"}:
+        if names - {"merchants", "payments", "fees", "refunds", "payouts", "history"}:
             raise ValueError("Unknown or unimplemented extension")
         if "payouts" in names and "merchants" not in names:
             raise ValueError("Payouts require merchants")
@@ -44,6 +44,8 @@ def feature_for_path(path: str) -> str | None:
         return "payouts"
     if path.startswith(("/v1/events", "/v1/webhook-endpoints")):
         return "webhooks"
+    if path.startswith("/v1/merchant-accounts/"):
+        return "history"
     if path.startswith("/v1/wallets/") and path.endswith("/transactions"):
         return "history"
     return None

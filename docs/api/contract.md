@@ -28,9 +28,9 @@ will use a type prefix plus UUID4 hex, e.g. `wal_...`. Clients preserve IDs exac
 Unknown IDs are 404; malformed tokens are 422. Successful transactions include
 entries and reversal_of/reversed_by links. Each mutation is atomic.
 
-## Proposed EXT inventory
+## Extension API
 
-The older inventory below is design history. For EXT-1 through EXT-4 use
+The older inventory below is design history. See the [EXT-7 account statement contract](../design/account-statements.md) for the current history endpoints. For EXT-1 through EXT-4 use
 [the prerequisite contract](../design/merchant-prerequisites.md) and the current
 OpenAPI snapshot. In particular provisioning/rotation are local, authorization
 holds precede capture, and fees are posted atomically with capture.

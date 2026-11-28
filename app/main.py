@@ -18,6 +18,8 @@ from app.api.contracts import ERRORS, Ledger, Reconciliation, router
 from app.application.ledger import LedgerError, LedgerService
 from app.application.reconciliation import ReconciliationFailed, reconcile
 from app.extensions.config import ExtensionConfig, feature_for_path
+from app.extensions.history import HistoryService
+from app.extensions.history_api import router as history_router
 from app.extensions.merchant_api import router as merchant_router
 from app.extensions.merchants import MerchantService
 from app.extensions.payment_api import router as payment_router
@@ -48,6 +50,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     provider = SQLiteProvider(os.environ.get("LEDGER_DATABASE", "ledger.sqlite"))
     provider.initialize()
     application.state.ledger = LedgerService(provider)
+    application.state.history = HistoryService(provider)
     application.state.payouts = PayoutService(provider)
     application.state.merchants = MerchantService(provider)
     application.state.payments = PaymentService(
@@ -69,6 +72,7 @@ app.include_router(router)
 app.include_router(merchant_router)
 app.include_router(payment_router)
 app.include_router(payout_router)
+app.include_router(history_router)
 
 
 @app.middleware("http")

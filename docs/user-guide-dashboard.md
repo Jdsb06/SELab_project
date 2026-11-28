@@ -2,7 +2,7 @@
 
 The dashboard is served by the API at `/app`. Credentials are held in memory
 and disappear on reload. All financial actions call documented endpoints.
-No deposit action is available. The delivery and statement backend gaps
+No deposit action is available. The webhook delivery backend gaps
 listed below prevent claiming full EXT-9 completion.
 
 ## Start from a clean checkout
@@ -60,10 +60,11 @@ one additional transfer but not two. The automated browser scenario seeds
 
 Annotations: look up a committed transaction to inspect immutable entries,
 then follow original/reversal links. Reverse opens an explicit confirmation.
-Already-reversed and insufficient-funds errors remain visible. The history
-request uses the documented wallet cursor endpoint. That backend is still
-unimplemented, so failure is an acceptance blocker, not an empty statement.
-Running-balance statements and full history filters remain pending backend work.
+Already-reversed and insufficient-funds errors remain visible. Enable `history`
+to load a wallet statement with the admin key or an owned merchant account
+statement with the merchant key. Filter by transaction type and UTC date range.
+Each row includes the signed change and balance after the booking. Use Next
+page to continue the same query.
 
 ![Reconciliation controls](images/dashboard/Reconciliation-chromium.png)
 
@@ -87,8 +88,7 @@ account, currency and amount to request simulated settlement. Retry last payout
 reuses the request and its idempotency key. Inspect payout loads the committed
 state and ledger entries by ID with the same merchant credential.
 
-Webhook delivery inspection and replay and full statement acceptance remain
-pending.
+Webhook delivery inspection and replay remain pending.
 
 ## Verification and disabling
 

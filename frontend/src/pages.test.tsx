@@ -83,7 +83,21 @@ test("ledger links reversal confirmation and paginated history", async () => {
             new Response(
                 JSON.stringify(
                     url.includes("transactions?")
-                        ? { items: [], next_cursor: "next" }
+                        ? {
+                              items: [
+                                  {
+                                      id: "txn_one",
+                                      type: "PAYOUT",
+                                      created_at: "2026-11-28",
+                                      delta_minor: -25,
+                                      balance_minor: 75,
+                                  },
+                              ],
+                              currency: "INR",
+                              next_cursor: url.includes("cursor=")
+                                  ? null
+                                  : "next",
+                          }
                         : {
                               id: "txn_one",
                               reversal_of: "txn_old",
@@ -105,9 +119,9 @@ test("ledger links reversal confirmation and paginated history", async () => {
     click("Inspect linked txn_old");
     await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
     change("History wallet ID", "wal_one");
-    change("Page cursor", "start");
     click("Load history");
     await screen.findByRole("button", { name: "Next page" });
+    expect(screen.getByText("INR 0.75")).toBeInTheDocument();
     click("Next page");
     await waitFor(() => expect(request).toHaveBeenCalledTimes(5));
 });
@@ -188,7 +202,12 @@ test("payment lifecycle and balance use actual operation endpoints", async () =>
     await screen.findByRole("alert");
 });
 test("payout can be retried with the same payload and inspected", async () => {
-    request.mockResolvedValue({ id: "txn_payout", status: "SETTLED" });
+    request.mockImplementation(
+        async () =>
+            new Response(
+                JSON.stringify({ id: "txn_payout", status: "SETTLED" }),
+            ),
+    );
     render(<Payouts />);
     change("Payout merchant account ID", "mac_one");
     change("Payout amount", "bad");
@@ -202,7 +221,12 @@ test("payout can be retried with the same payload and inspected", async () => {
     change("Payout amount", "3.00");
     click("Retry last payout");
     await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
-    expect(request.mock.calls[1]).toEqual(request.mock.calls[0]);
+    const first = request.mock.calls[0][1];
+    const retry = request.mock.calls[1][1];
+    expect(retry.body).toEqual(first.body);
+    expect(retry.headers["Idempotency-Key"]).toEqual(
+        first.headers["Idempotency-Key"],
+    );
     click("Inspect payout");
     await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
     expect(request.mock.calls[2][0]).toBe("/v1/payouts/txn_payout");

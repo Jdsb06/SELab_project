@@ -84,3 +84,72 @@ def test_simulated_payout_settles_once_and_is_owner_scoped(
         assert client.get(path, headers=headers).json() == payout
         profile = client.get(f"/v1/merchants/{merchant['merchant_id']}", headers=headers)
         assert profile.json()["accounts"][0]["balance"] == 400
+
+
+def test_account_statements_filter_and_keep_exact_running_balances(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    merchant, capture, wallet = prepare(tmp_path, monkeypatch, "merchants,payments,payouts,history")
+    monkeypatch.setenv("LEDGER_ADMIN_KEY", "test-admin-key")
+    headers = {"X-API-Key": KEY, "Idempotency-Key": "statement-payout"}
+    merchant_path = f"/v1/merchant-accounts/{merchant['account_id']}/statement"
+    wallet_path = f"/v1/wallets/{wallet}/transactions"
+    with TestClient(app) as client:
+        payout = client.post(
+            "/v1/payouts",
+            headers=headers,
+            json={
+                "merchant_account_id": merchant["account_id"],
+                "currency": "INR",
+                "amount_minor": 150,
+            },
+        ).json()
+        first = client.get(merchant_path, headers=headers, params={"limit": 1}).json()
+        assert first["currency"] == "INR"
+        assert first["items"][0]["id"] == capture
+        assert first["items"][0]["balance_minor"] == 600
+        cursor = first["next_cursor"]
+        assert cursor
+        second = client.get(merchant_path, headers=headers, params={"cursor": cursor}).json()
+        assert second["items"] == [
+            {
+                "id": payout["id"],
+                "type": "PAYOUT",
+                "created_at": payout["transaction"]["created_at"],
+                "delta_minor": -150,
+                "balance_minor": 450,
+            }
+        ]
+        assert second["next_cursor"] is None
+        assert client.get(merchant_path, headers={"X-API-Key": OTHER_KEY}).status_code == 404
+        assert (
+            client.get(merchant_path, headers=headers, params={"cursor": "invalid"}).status_code
+            == 422
+        )
+        assert (
+            client.get(
+                merchant_path, headers=headers, params={"cursor": cursor, "kind": "PAYOUT"}
+            ).status_code
+            == 422
+        )
+        assert (
+            client.get(merchant_path, headers=headers, params={"kind": "PAYOUT"}).json()["items"]
+            == second["items"]
+        )
+        assert (
+            client.get(
+                merchant_path, headers=headers, params={"through_date": "2000-01-01"}
+            ).json()["items"]
+            == []
+        )
+        assert (
+            client.get(
+                merchant_path,
+                headers=headers,
+                params={"from_date": "2020-01-02", "through_date": "2020-01-01"},
+            ).status_code
+            == 422
+        )
+        assert client.get(wallet_path).status_code in (401, 403)
+        wallet_history = client.get(wallet_path, headers={"X-Admin-Key": "test-admin-key"}).json()
+        assert [entry["balance_minor"] for entry in wallet_history["items"]] == [1000, 400]

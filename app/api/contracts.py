@@ -89,11 +89,6 @@ class Transaction(DTO):
     created_at: str
 
 
-class TransactionPage(DTO):
-    items: list[Transaction]
-    next_cursor: str | None = None
-
-
 class WalletComparison(DTO):
     wallet_id: Identifier
     currency: Currency
@@ -275,15 +270,6 @@ def create_wallet(body: WalletCreate, ledger: Ledger) -> Wallet:
 @router.get("/wallets/{wallet_id}", response_model=Wallet, responses=ERRORS)
 def get_wallet(wallet_id: Identifier, ledger: Ledger) -> Wallet:
     return Wallet.model_validate(ledger.wallet(wallet_id), from_attributes=True)
-
-
-@router.get("/wallets/{wallet_id}/transactions", response_model=TransactionPage, responses=ERRORS)
-def list_transactions(
-    wallet_id: Identifier,
-    cursor: str | None = None,
-    limit: Annotated[int, Field(ge=1, le=100)] = 50,
-) -> None:
-    skeleton()
 
 
 @router.get("/transactions/{txn_id}", response_model=Transaction, responses=ERRORS)

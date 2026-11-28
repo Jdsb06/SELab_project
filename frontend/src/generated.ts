@@ -45,8 +45,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Transactions */
-        get: operations["list_transactions_v1_wallets__wallet_id__transactions_get"];
+        /** Wallet History */
+        get: operations["wallet_history_v1_wallets__wallet_id__transactions_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -396,6 +396,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/merchant-accounts/{account_id}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Merchant Statement */
+        get: operations["merchant_statement_v1_merchant_accounts__account_id__statement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -604,6 +621,40 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** Statement */
+        Statement: {
+            /** Account Id */
+            account_id: string;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "INR" | "USD";
+            /** From Date */
+            from_date?: string | null;
+            /** Through Date */
+            through_date?: string | null;
+            /** Items */
+            items: components["schemas"]["StatementItem"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** StatementItem */
+        StatementItem: {
+            /** Id */
+            id: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "TRANSFER" | "SEED" | "REVERSAL" | "CAPTURE" | "REFUND" | "PAYOUT" | "FEE";
+            /** Created At */
+            created_at: string;
+            /** Delta Minor */
+            delta_minor: number;
+            /** Balance Minor */
+            balance_minor: number;
+        };
         /** Transaction */
         Transaction: {
             /** Id */
@@ -626,13 +677,6 @@ export interface components {
             entries: components["schemas"]["Entry"][];
             /** Created At */
             created_at: string;
-        };
-        /** TransactionPage */
-        TransactionPage: {
-            /** Items */
-            items: components["schemas"]["Transaction"][];
-            /** Next Cursor */
-            next_cursor?: string | null;
         };
         /** TransferCreate */
         TransferCreate: {
@@ -1467,9 +1511,12 @@ export interface operations {
             };
         };
     };
-    list_transactions_v1_wallets__wallet_id__transactions_get: {
+    wallet_history_v1_wallets__wallet_id__transactions_get: {
         parameters: {
             query?: {
+                from_date?: string | null;
+                through_date?: string | null;
+                kind?: ("TRANSFER" | "SEED" | "REVERSAL" | "CAPTURE" | "REFUND" | "PAYOUT" | "FEE") | null;
                 cursor?: string | null;
                 limit?: number;
             };
@@ -1487,7 +1534,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TransactionPage"];
+                    "application/json": components["schemas"]["Statement"];
                 };
             };
             /** @description invalid_request */
@@ -8907,6 +8954,380 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reconciliation"];
+                };
+            };
+            /** @description invalid_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "invalid_request",
+                     *       "status": 400,
+                     *       "detail": "Request could not be completed",
+                     *       "instance": "/v1/transfers",
+                     *       "code": "invalid_request",
+                     *       "request_id": "req_example"
+                     *     }
+                     */
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id: string;
+                    };
+                };
+            };
+            /** @description invalid_api_key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "invalid_api_key",
+                     *       "status": 401,
+                     *       "detail": "Request could not be completed",
+                     *       "instance": "/v1/transfers",
+                     *       "code": "invalid_api_key",
+                     *       "request_id": "req_example"
+                     *     }
+                     */
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id: string;
+                    };
+                };
+            };
+            /** @description forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "forbidden",
+                     *       "status": 403,
+                     *       "detail": "Request could not be completed",
+                     *       "instance": "/v1/transfers",
+                     *       "code": "forbidden",
+                     *       "request_id": "req_example"
+                     *     }
+                     */
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id: string;
+                    };
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "not_found",
+                     *       "status": 404,
+                     *       "detail": "Request could not be completed",
+                     *       "instance": "/v1/transfers",
+                     *       "code": "not_found",
+                     *       "request_id": "req_example"
+                     *     }
+                     */
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id: string;
+                    };
+                };
+            };
+            /** @description idempotency_conflict / in_flight / already_reversed / insufficient_funds */
+            409: {
+                headers: {
+                    /** @description Seconds before retry with the same key */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "idempotency_conflict",
+                     *       "status": 409,
+                     *       "detail": "Request could not be completed",
+                     *       "instance": "/v1/transfers",
+                     *       "code": "idempotency_conflict",
+                     *       "request_id": "req_example"
+                     *     }
+                     */
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id: string;
+                    };
+                };
+            };
+            /** @description validation_error / currency_mismatch */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "validation_error",
+                     *       "status": 422,
+                     *       "detail": "Request could not be completed",
+                     *       "instance": "/v1/transfers",
+                     *       "code": "validation_error",
+                     *       "request_id": "req_example"
+                     *     }
+                     */
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id: string;
+                    };
+                };
+            };
+            /** @description internal_error / reconciliation_failed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "internal_error",
+                     *       "status": 500,
+                     *       "detail": "Request could not be completed",
+                     *       "instance": "/v1/transfers",
+                     *       "code": "internal_error",
+                     *       "request_id": "req_example"
+                     *     }
+                     */
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id: string;
+                    };
+                };
+            };
+            /** @description not_implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "not_implemented",
+                     *       "status": 501,
+                     *       "detail": "Request could not be completed",
+                     *       "instance": "/v1/transfers",
+                     *       "code": "not_implemented",
+                     *       "request_id": "req_example"
+                     *     }
+                     */
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id: string;
+                    };
+                };
+            };
+            /** @description database_busy */
+            503: {
+                headers: {
+                    /** @description Seconds before retry with the same key */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "database_busy",
+                     *       "status": 503,
+                     *       "detail": "Request could not be completed",
+                     *       "instance": "/v1/transfers",
+                     *       "code": "database_busy",
+                     *       "request_id": "req_example"
+                     *     }
+                     */
+                    "application/problem+json": {
+                        /**
+                         * Type
+                         * @default about:blank
+                         */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id: string;
+                    };
+                };
+            };
+        };
+    };
+    merchant_statement_v1_merchant_accounts__account_id__statement_get: {
+        parameters: {
+            query?: {
+                from_date?: string | null;
+                through_date?: string | null;
+                kind?: ("TRANSFER" | "SEED" | "REVERSAL" | "CAPTURE" | "REFUND" | "PAYOUT" | "FEE") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
                 };
             };
             /** @description invalid_request */
