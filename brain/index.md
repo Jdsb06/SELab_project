@@ -41,6 +41,7 @@ Assignments are the original plan; document any changes to authorship honestly i
 - [[projects/day-2-ai-session]] — What Codex contributed and which checks I ran myself.
 - [[projects/stage-3-review]] — Core ledger verification, Docker fix, and Day 4 handoff.
 - [[projects/day-3-ai-session]] — My local runs and what I learned about retries and Docker.
+- [[projects/days-1-6-closeout-ai-session]] — Jdsb06’s work on PR #87, the checks recorded for the merge, and the follow-up items.
 
 ## Engineering documents (outside this vault)
 

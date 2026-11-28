@@ -158,3 +158,7 @@ python -m pytest -q -p no:cacheprovider tests/e2e/test_wallet_workflows.py tests
 - The Stage 3 review now links Kanav's approval and distinguishes the reviewed PR head, the merge commit, and the later smoke run. The release note uses #87 as its merge example. [GitHub branch protection documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [Kanav's approval](https://github.com/Jdsb06/SELab_project/pull/64#pullrequestreview-6045140626) · [Days 1–6 closeout PR](https://github.com/Jdsb06/SELab_project/pull/87)
 
 The preflights and validators cover the documented checks. Jdsb06's source review and an independent teammate review are pending for this follow-up.
+
+## 2026-11-29 — Days 1–6 closeout session note
+
+Jdsb06 provided a first-person account of how they finished the remaining Days 1–6 engineering work. Codex edited the account and checked it against PR #87 and the hosted results for the merge commit. The note is linked from [[index]]. [[projects/days-1-6-closeout-ai-session]]

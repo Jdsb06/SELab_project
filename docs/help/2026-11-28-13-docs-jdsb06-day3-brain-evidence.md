@@ -28,7 +28,7 @@ Both `brain-ingest` preflights and the `brain-refine` preflight passed. Both `br
 
 ## 5. Risks, edge cases, and what could break
 
-A competing transfer can exhaust SQLite's write-lock wait and receive a retryable `503 database_busy`. The `409 idempotency_conflict` case covers a reused key with different transfer details. Jdsb06's source review and an independent teammate review remain due. PENDING-HUMAN: Jdsb06 records their significant #87 AI session in their own words.
+A competing transfer can exhaust SQLite's write-lock wait and receive a retryable `503 database_busy`. The `409 idempotency_conflict` case covers a reused key with different transfer details. Jdsb06's source review and an independent teammate review remain due. See the [Days 1–6 session note](../../brain/projects/days-1-6-closeout-ai-session.md) for the #87 follow-up.
 
 ## 6. Rollback / how to revert safely
 
