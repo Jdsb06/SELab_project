@@ -1,4 +1,6 @@
-import { Reconciliation, Payments, Unavailable } from "./Panels";
+import { Reconciliation, Payments } from "./Panels";
+import { WebhookDeliveries } from "./WebhookDeliveries";
+import { Payouts } from "./Payouts";
 import { Ledger } from "./Ledger";
 import { Wallets } from "./Wallets";
 import { Transfers } from "./Transfers";
@@ -15,6 +17,10 @@ const pages = [
     "Payouts",
     "Webhooks",
 ];
+function currentPage() {
+    const hash = location.hash.slice(1);
+    return pages.includes(hash) ? hash : "Wallets";
+}
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
     state = { failed: false };
     static getDerivedStateFromError() {
@@ -31,12 +37,12 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
     }
 }
 export default function App() {
-    const [page, setPage] = useState(location.hash.slice(1) || "Wallets");
+    const [page, setPage] = useState(currentPage);
     const [keys, setKeys] = useState({ admin: "", merchant: "" });
     const [offline, setOffline] = useState(false);
     const [dark, setDark] = useState(false);
     useEffect(() => {
-        const change = () => setPage(location.hash.slice(1) || "Wallets");
+        const change = () => setPage(currentPage());
         addEventListener("hashchange", change);
         let active = true;
         void api("/health", { admin: "", merchant: "" })
@@ -54,7 +60,14 @@ export default function App() {
     return (
         <Session.Provider value={{ keys, offline: setOffline }}>
             <div className={dark ? "layout dark" : "layout"}>
-                <a className="skip" href="#main">
+                <a
+                    className="skip"
+                    href="#main"
+                    onClick={(event) => {
+                        event.preventDefault();
+                        document.getElementById("main")?.focus();
+                    }}
+                >
                     Skip to content
                 </a>
                 <aside>
@@ -127,7 +140,7 @@ export default function App() {
                             </button>
                         </details>
                     </header>
-                    <main id="main">
+                    <main id="main" tabIndex={-1}>
                         <div className="page-heading">
                             <div>
                                 <p className="eyebrow">THE MERCHANT CONSOLE</p>
@@ -156,8 +169,10 @@ export default function App() {
                                     <Reconciliation />
                                 ) : page === "Payments" ? (
                                     <Payments />
+                                ) : page === "Payouts" ? (
+                                    <Payouts />
                                 ) : (
-                                    <Unavailable page={page} />
+                                    <WebhookDeliveries />
                                 )}
                             </div>
                         </Boundary>

@@ -38,3 +38,10 @@ def test_skill_fails_on_reconciliation_disagreement(
     output = capsys.readouterr().out
     assert "FAIL simulate-transfer: reconciliation did not pass" in output
     assert "PASS reconciliation" not in output
+
+
+def test_simulated_merchant_skill_reconciles(capsys: pytest.CaptureFixture[str]) -> None:
+    assert simulate_transfer.main(["--stripe-simulated"]) == 0
+    output = capsys.readouterr().out
+    assert "PASS merchant capture: authorization and exact replay" in output
+    assert "debits=credits=1825 minor units" in output

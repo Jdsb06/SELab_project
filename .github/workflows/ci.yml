@@ -159,7 +159,7 @@ jobs:
           revision=$(bash scripts/ci-revision.sh)
           .venv/bin/python -m tools.commitlint --revision "$revision"
 
-  docker-build:
+  docker-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -168,6 +168,40 @@ jobs:
           persist-credentials: false
       - run: docker build --pull --tag financial-ledger:ci .
       - run: bash scripts/smoke-image.sh financial-ledger:ci
+      - name: Run the complete end-to-end suite in the built image
+        shell: bash
+        run: |
+          docker run --rm \
+            --volume "$PWD/tests:/srv/ledger/tests:ro" \
+            --volume "$PWD/scripts:/srv/ledger/scripts:ro" \
+            --entrypoint /bin/sh financial-ledger:ci -ec '
+            python -m venv --system-site-packages /tmp/ledger-e2e
+            /tmp/ledger-e2e/bin/python -m pip install --no-cache-dir "pytest>=8.3,<10" "httpx>=0.28,<1"
+            /tmp/ledger-e2e/bin/python -m pytest -p no:cacheprovider tests/e2e
+          '
+
+      - name: Scan the built image and generate its SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          work_dir=$(mktemp -d)
+          trap 'rm -rf "$work_dir"' EXIT
+          archive="$work_dir/trivy.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/aquasecurity/trivy/releases/download/v0.75.0/trivy_0.75.0_Linux-64bit.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' c6e65abddb348e25f10549df887045629cf28cc72453cd1c63acb717316b3f3f "$archive" \
+            | sha256sum --check --strict
+          tar -xzf "$archive" -C "$work_dir" trivy
+          mkdir -p "${RUNNER_TEMP}/ledger-image-evidence"
+          "$work_dir/trivy" image --image-src docker --scanners vuln --format cyclonedx \
+            --exit-code 0 --output "${RUNNER_TEMP}/ledger-image-evidence/financial-ledger.cdx.json" \
+            financial-ledger:ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ledger-image-sbom
+          path: ${{ runner.temp }}/ledger-image-evidence/financial-ledger.cdx.json
+          if-no-files-found: error
 
   stage2-design:
     name: Stage 2 contract, diagrams and smoke

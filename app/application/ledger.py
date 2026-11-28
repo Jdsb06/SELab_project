@@ -19,6 +19,7 @@ from app.providers.interfaces import (
 )
 
 TRANSFER_SCOPE = "v1:transfers:public"
+CORE_TRANSACTION_KINDS = ("TRANSFER", "SEED", "REVERSAL")
 
 
 class LedgerError(Exception):
@@ -169,10 +170,12 @@ class LedgerService:
             _, response = self._post(session, funding, wallet, money, "SEED")
             return response
 
-    def transaction(self, txn_id: str) -> dict[str, object]:
+    def transaction(self, txn_id: str, *, core_only: bool = False) -> dict[str, object]:
         with self.provider.read() as session:
             record = session.transaction(txn_id)
-            if record is None:
+            if record is None or (
+                core_only and record.transaction.kind not in CORE_TRANSACTION_KINDS
+            ):
                 raise LedgerError("not_found", "Transaction not found")
             return _transaction_payload(record.transaction, record.reversed_by)
 
@@ -186,7 +189,7 @@ class LedgerService:
             if replay is not None:
                 return replay
             record = session.transaction(txn_id)
-            if record is None:
+            if record is None or record.transaction.kind not in CORE_TRANSACTION_KINDS:
                 raise LedgerError("not_found", "Transaction not found")
             original = record.transaction
             if original.kind not in ("TRANSFER", "SEED"):

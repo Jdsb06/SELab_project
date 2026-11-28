@@ -2,8 +2,7 @@
 
 The dashboard is served by the API at `/app`. Credentials are held in memory
 and disappear on reload. All financial actions call documented endpoints.
-No deposit action is available. The payout/delivery/statement backend gaps
-listed below prevent claiming full EXT-9 completion.
+Funding remains a terminal-only demo operation.
 
 ## Start from a clean checkout
 
@@ -15,7 +14,7 @@ make fe-setup
 make fe-build
 export LEDGER_DATABASE="$(mktemp -d)/ledger.sqlite"
 export LEDGER_ENV=demo ALLOW_SEEDING=true
-export LEDGER_EXTENSIONS=merchants,payments,fees,refunds
+export LEDGER_EXTENSIONS=merchants,payments,fees,refunds,payouts,history
 export EXT_DASHBOARD=true
 make run
 ```
@@ -60,10 +59,11 @@ one additional transfer but not two. The automated browser scenario seeds
 
 Annotations: look up a committed transaction to inspect immutable entries,
 then follow original/reversal links. Reverse opens an explicit confirmation.
-Already-reversed and insufficient-funds errors remain visible. The history
-request uses the documented wallet cursor endpoint. That backend is still
-unimplemented, so failure is an acceptance blocker, not an empty statement.
-Running-balance statements and full history filters remain pending backend work.
+Already-reversed and insufficient-funds errors remain visible. Enable `history`
+to load a wallet statement with the admin key or an owned merchant account
+statement with the merchant key. Filter by transaction type and UTC date range.
+Each row includes the signed change and balance after the booking. Use Next
+page to continue the same query.
 
 ![Reconciliation controls](images/dashboard/Reconciliation-chromium.png)
 
@@ -72,7 +72,7 @@ an explicit `status=ok` response. Discrepancies display FAIL and their records;
 request errors clear old results and never display a pass. Totals are formatted
 without floating arithmetic. Request errors include correlation and retry hints.
 
-## Payments and unavailable capabilities
+## Payments, payouts and webhooks
 
 ![Payment lifecycle](images/dashboard/Payments-chromium.png)
 
@@ -82,10 +82,17 @@ state. Cancel releases an uncaptured live authorization. Refund appends a new
 transaction to the original payer. Fees are retained and a merchant must cover
 the gross requested refund. Load merchant shows the owned account balances.
 
-Payouts and webhook delivery/replay remain explicitly unavailable because
-those backend capabilities are not implemented in the supplied dependency
-stack. They have no simulated success action. Their controls, ledger statements
-and full payment/list explorer acceptance require the missing backend work.
+For payouts, enable the `payouts` extension alongside `merchants`. Enter a merchant
+account, currency and amount to request simulated settlement. Retry last payout
+reuses the request and its idempotency key. Inspect payout loads the committed
+state and ledger entries by ID with the same merchant credential.
+
+Enable `webhooks` with `merchants`, configure the merchant signing secret and
+run the outbox worker according to the [webhook contract](design/webhook-delivery.md).
+Load deliveries to see the recent merchant-owned records. Select a record
+or enter its ID to inspect its status and attempts. Replay queues another
+cycle with the same event ID. Retry an uncertain submission with the same
+replay button, or explicitly start another replay for a later terminal cycle.
 
 ## Verification and disabling
 
@@ -97,9 +104,7 @@ make build
 
 Playwright uses a dedicated fresh temporary database and test-only fixtures
 outside the shipped app, runs Chromium and Firefox, and captures screenshots.
-Local Firefox currently fails before test execution because its profile cannot
-be opened; the CI project is enabled and unskipped. Do not treat that as passing
-browser acceptance. Backend and frontend coverage gates remain unchanged.
+Chromium and Firefox verification results are recorded in the [closeout](reports/days-1-6-closeout.md).
 
 Restart with `EXT_DASHBOARD=false` to get 404 for `/app` and every asset; core
 API routes remain available. With the flag true, a built bundle is required.

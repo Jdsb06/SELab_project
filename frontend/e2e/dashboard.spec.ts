@@ -104,7 +104,7 @@ test("real replay, conflict, concurrent demo, reversal rejection and corrupt rec
         .getByRole("button", { name: "Confirm reversal", exact: true })
         .click();
     await expect(page.getByRole("alert")).toContainText("already reversed");
-    await request.post("/_fixture/corrupt");
+    await request.post("/_fixture/corrupt", { data: { wallet: source } });
     await page.goto("/app#Reconciliation");
     await page.getByText("Credentials", { exact: true }).click();
     await page
@@ -146,4 +146,52 @@ test("401, Retry-After and server failures never appear as pass", async ({
         await expect(page.getByText("PASS · ledger reconciles")).toHaveCount(0);
         await page.unroute("**/v1/admin/reconciliation");
     }
+});
+
+test("simulated payout, running statement and webhook replay use real endpoints", async ({
+    page,
+    request,
+}) => {
+    const merchant = await (await request.post("/_fixture/merchant")).json();
+    await page.goto("/app#Payouts");
+    await page.getByText("Credentials", { exact: true }).click();
+    await page.getByLabel("Merchant API key").fill(merchant.key);
+    await page.getByLabel("Payout merchant account ID").fill(merchant.account);
+    await page.getByLabel("Payout amount").fill("1.25");
+    await page.getByRole("button", { name: "Request payout" }).click();
+    await expect(page.locator("pre")).toContainText("SETTLED");
+    const payout = await page.locator("pre").textContent();
+    await page.getByRole("button", { name: "Retry last payout" }).click();
+    await expect(page.locator("pre")).toHaveText(payout!);
+    await page.getByRole("button", { name: "Inspect payout" }).click();
+    await expect
+        .poll(async () =>
+            JSON.parse((await page.locator("pre").textContent()) ?? "null"),
+        )
+        .toEqual(JSON.parse(payout!));
+
+    await page.getByRole("link", { name: "Ledger" }).click();
+    await page.getByLabel("Account type").selectOption("merchant");
+    await page
+        .getByLabel("Statement merchant account ID")
+        .fill(merchant.account);
+    await page.getByLabel("Transaction type").selectOption("PAYOUT");
+    await page.getByRole("button", { name: "Load history" }).click();
+    const statement = page.getByRole("table", { name: "Committed postings" });
+    await expect(statement.getByText("INR -1.25")).toBeVisible();
+    await expect(statement.getByText("INR 4.75")).toBeVisible();
+
+    await request.post("/_fixture/deliver");
+    await page.getByRole("link", { name: "Webhooks" }).click();
+    await page.getByRole("button", { name: "Load deliveries" }).click();
+    const delivery = page.getByRole("table", {
+        name: "Recent delivery status",
+    });
+    await expect(delivery.getByText("DELIVERED")).toBeVisible();
+    await delivery.getByRole("button").click();
+    await expect(page.locator("pre")).toContainText("DELIVERED");
+    await page
+        .getByRole("button", { name: "Replay delivery", exact: true })
+        .click();
+    await expect(page.locator("pre")).toContainText("PENDING");
 });

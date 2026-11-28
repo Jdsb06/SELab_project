@@ -2,7 +2,7 @@
 name: simulate-transfer
 description: Demonstrate wallet creation, demo funding, exact replay and concurrent transfers against a disposable local ledger.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # simulate-transfer
@@ -21,3 +21,7 @@ Pass/fail: Any failed step or invariant returns nonzero. The runner uses a tempo
 Brain citation: [[resources/sqlite-concurrency]]
 
 Use [the launcher](scripts/run.py) and the [expected cases](evals/cases.yaml).
+
+For the additive merchant workflow, pass `--stripe-simulated`. This uses only
+the local simulated ledger to verify authorization, capture replay, fee, refund,
+payout and reconciliation. It requires no external payment credentials.

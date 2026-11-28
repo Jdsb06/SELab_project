@@ -10,16 +10,19 @@ from app.providers.interfaces import (
     AccountKind,
     KeyRecord,
     Posting,
+    StatementRow,
     StorageError,
     StoredResponse,
     TransactionRecord,
 )
 from app.providers.sqlite.merchants import SQLiteMerchantSession
+from app.providers.sqlite.webhooks import SQLiteWebhookSession
 
 
-class SQLiteLedgerSession(SQLiteMerchantSession):
-    def __init__(self, connection: sqlite3.Connection) -> None:
+class SQLiteLedgerSession(SQLiteMerchantSession, SQLiteWebhookSession):
+    def __init__(self, connection: sqlite3.Connection, *, deliver_webhooks: bool = False) -> None:
         self.connection = connection
+        self.deliver_webhooks = deliver_webhooks
 
     def user_exists(self, user_id: str) -> bool:
         return (
@@ -92,6 +95,53 @@ class SQLiteLedgerSession(SQLiteMerchantSession):
         except (ValueError, OverflowError) as error:
             raise StorageError("Invalid committed transaction") from error
         return TransactionRecord(transaction, reversed_by)
+
+    def has_transaction(self, account_id: str, txn_id: str) -> bool:
+        return (
+            self.connection.execute(
+                "SELECT 1 FROM entries WHERE account_id=? AND txn_id=?",
+                (account_id, txn_id),
+            ).fetchone()
+            is not None
+        )
+
+    def statement(
+        self,
+        account_id: str,
+        start: str | None,
+        end: str | None,
+        kind: TransactionKind | None,
+        after: str | None,
+        limit: int,
+    ) -> list[StatementRow]:
+        rows = self.connection.execute(
+            """
+            WITH changes AS (
+                SELECT t.rowid AS booking, t.id, t.type, t.created_at,
+                       SUM(CASE e.direction WHEN 'CREDIT' THEN e.amount_minor
+                           ELSE -e.amount_minor END) AS delta
+                FROM entries e JOIN transactions t ON t.id=e.txn_id
+                WHERE e.account_id=?
+                GROUP BY t.rowid
+            ), balances AS (
+                SELECT *, SUM(delta) OVER (ORDER BY booking ROWS UNBOUNDED PRECEDING) AS balance
+                FROM changes
+            )
+            SELECT id, type, created_at, delta, balance
+            FROM balances
+            WHERE booking > COALESCE((SELECT rowid FROM transactions WHERE id=?), 0)
+              AND (? IS NULL OR substr(created_at, 1, 10) >= ?)
+              AND (? IS NULL OR substr(created_at, 1, 10) <= ?)
+              AND (? IS NULL OR type = ?)
+            ORDER BY booking
+            LIMIT ?
+            """,
+            (account_id, after, start, start, end, end, kind, kind, limit),
+        )
+        return [
+            StatementRow(*row)
+            for row in cast(Iterator[tuple[str, TransactionKind, str, int, int]], rows)
+        ]
 
     def accounts(self) -> list[Account]:
         return [
@@ -174,3 +224,5 @@ class SQLiteLedgerSession(SQLiteMerchantSession):
             "INSERT INTO events (id,txn_id,type,payload_json,created_at) VALUES (?,?,?,?,?)",
             (id, transaction.id, transaction.kind, body, transaction.created_at),
         )
+        if self.deliver_webhooks:
+            self.enqueue_event(id, transaction.id, transaction.created_at)

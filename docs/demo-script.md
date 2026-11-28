@@ -15,10 +15,19 @@ the rejection. Enter the admin credential and run reconciliation. Explain that
 an error response cannot be represented as PASS. Demonstrate the payment
 lifecycle with a locally provisioned merchant, including holds and refunds.
 
-Identify unavailable history/statements, payout settlement and delivery/replay
-APIs honestly; their acceptance remains pending. Show theme and keyboard
-navigation, clear credentials, then restart with EXT_DASHBOARD=false and prove
-/app is 404 while wallet operations and reconciliation still work.
+In Ledger, load the wallet history with the admin credential. Switch to a
+merchant statement, filter by payout or date, and show the signed change and
+running balance. In Payouts, request simulated settlement, retry the same
+operation and inspect the settled transaction.
+
+With the configured HTTPS receiver and outbox worker, open Webhooks and load
+the merchant's deliveries. Inspect one attempt, replay its terminal delivery
+and verify the new cycle keeps the same event ID. The browser automation uses
+an injected receiver to exercise the flow locally under the outbound policy.
+
+Use the theme and keyboard navigation, clear credentials, then restart with
+`EXT_DASHBOARD=false`. Verify that `/app` returns 404 and core wallet operations
+and reconciliation remain available.
 
 PENDING-HUMAN: Rehearse the demo and record every member's comprehension,
 UI feedback and the significant AI-session review in human-authored notes.

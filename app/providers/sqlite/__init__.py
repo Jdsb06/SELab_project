@@ -9,7 +9,6 @@ from pathlib import Path
 from time import monotonic_ns
 
 from app.providers.interfaces import DatabaseBusy, StorageError
-from app.providers.merchants import MerchantSession
 from app.providers.sqlite.ledger import SQLiteLedgerSession
 
 MIGRATIONS = Path(__file__).with_name("migrations")
@@ -107,9 +106,12 @@ def immediate(connection: sqlite3.Connection) -> Iterator[None]:
 
 
 class SQLiteProvider:
-    def __init__(self, database: str, *, busy_timeout_ms: int = 5000) -> None:
+    def __init__(
+        self, database: str, *, busy_timeout_ms: int = 5000, deliver_webhooks: bool = False
+    ) -> None:
         self.database = database
         self.busy_timeout_ms = busy_timeout_ms
+        self.deliver_webhooks = deliver_webhooks
 
     def connect(self, *, read_only: bool = False) -> sqlite3.Connection:
         if read_only and self.database != ":memory:":
@@ -146,16 +148,16 @@ class SQLiteProvider:
             raise StorageError("SQLite operation failed") from error
 
     @contextmanager
-    def read(self) -> Iterator[MerchantSession]:
+    def read(self) -> Iterator[SQLiteLedgerSession]:
         with self._connection(read_only=True) as connection:
             connection.execute("PRAGMA query_only=ON")
             connection.execute("BEGIN")
             try:
-                yield SQLiteLedgerSession(connection)
+                yield SQLiteLedgerSession(connection, deliver_webhooks=self.deliver_webhooks)
             finally:
                 connection.rollback()
 
     @contextmanager
-    def write(self) -> Iterator[MerchantSession]:
+    def write(self) -> Iterator[SQLiteLedgerSession]:
         with self._connection() as connection, immediate(connection):
-            yield SQLiteLedgerSession(connection)
+            yield SQLiteLedgerSession(connection, deliver_webhooks=self.deliver_webhooks)

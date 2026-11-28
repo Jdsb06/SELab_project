@@ -5,6 +5,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
+from time import monotonic
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response, Security
@@ -18,10 +19,17 @@ from app.api.contracts import ERRORS, Ledger, Reconciliation, router
 from app.application.ledger import LedgerError, LedgerService
 from app.application.reconciliation import ReconciliationFailed, reconcile
 from app.extensions.config import ExtensionConfig, feature_for_path
+from app.extensions.history import HistoryService
+from app.extensions.history_api import router as history_router
 from app.extensions.merchant_api import router as merchant_router
 from app.extensions.merchants import MerchantService
+from app.extensions.observability import ExtensionLimits, configure_request_logging, record_request
 from app.extensions.payment_api import router as payment_router
 from app.extensions.payments import PaymentService
+from app.extensions.payout_api import router as payout_router
+from app.extensions.payouts import PayoutService
+from app.extensions.webhook_api import router as webhook_router
+from app.extensions.webhooks import WebhookService
 from app.providers.interfaces import DatabaseBusy, StorageError
 from app.providers.sqlite import SQLiteProvider
 
@@ -31,6 +39,13 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.extensions = ExtensionConfig.parse(
         os.environ.get("LEDGER_EXTENSIONS", ""), os.environ.get("LEDGER_PLATFORM_FEE_BPS", "0")
     )
+    application.state.extension_limits = (
+        ExtensionLimits(os.environ.get("LEDGER_EXTENSION_REQUESTS_PER_MINUTE", "120"))
+        if "observability" in application.state.extensions.enabled
+        else None
+    )
+    if application.state.extension_limits is not None:
+        configure_request_logging()
     flag = os.environ.get("EXT_DASHBOARD", "false")
     if flag not in ("true", "false"):
         raise ValueError("EXT_DASHBOARD must be true or false")
@@ -43,9 +58,15 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
             else Path(__file__).resolve().parent.parent / "frontend" / "dist"
         ),
     )
-    provider = SQLiteProvider(os.environ.get("LEDGER_DATABASE", "ledger.sqlite"))
+    provider = SQLiteProvider(
+        os.environ.get("LEDGER_DATABASE", "ledger.sqlite"),
+        deliver_webhooks="webhooks" in application.state.extensions.enabled,
+    )
     provider.initialize()
     application.state.ledger = LedgerService(provider)
+    application.state.webhooks = WebhookService(provider)
+    application.state.history = HistoryService(provider)
+    application.state.payouts = PayoutService(provider)
     application.state.merchants = MerchantService(provider)
     application.state.payments = PaymentService(
         provider, fee_bps=application.state.extensions.fee_bps
@@ -55,7 +76,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Financial Ledger and Digital Wallet API",
-    version="0.2.0",
+    version="1.0.0",
     description="Release 1.0 core wallets, transfers, reversals, and reconciliation.",
     lifespan=lifespan,
     docs_url=None,
@@ -65,20 +86,32 @@ app = FastAPI(
 app.include_router(router)
 app.include_router(merchant_router)
 app.include_router(payment_router)
+app.include_router(payout_router)
+app.include_router(history_router)
+app.include_router(webhook_router)
 
 
 @app.middleware("http")
 async def request_context(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
+    started = monotonic()
     request.state.request_id = f"req_{uuid4().hex}"
     media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
     feature = feature_for_path(request.url.path.rstrip("/"))
+    limits = request.app.state.extension_limits
+    rate_limited_feature = feature is not None and feature in request.app.state.extensions.enabled
+    retry = None
+    if rate_limited_feature and limits is not None:
+        retry = limits.charge(request.client.host if request.client else "", started)
     dashboard_path = request.url.path == "/app" or request.url.path.startswith("/app/")
     if dashboard_path and not request.app.state.dashboard_enabled:
         response: Response = problem(request, 404, "not_found", "Not found")
     elif feature and feature not in request.app.state.extensions.enabled:
         response = problem(request, 404, "not_found", "Not found")
+    elif retry is not None:
+        response = problem(request, 429, "rate_limited", "Extension request limit reached")
+        response.headers["Retry-After"] = str(retry)
     elif (
         request.method == "POST"
         and request.url.path.rstrip("/") in {"/v1/wallets", "/v1/transfers"}
@@ -94,6 +127,14 @@ async def request_context(
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
+    if feature and rate_limited_feature and limits is not None:
+        record_request(
+            feature,
+            request.method,
+            response.status_code,
+            request.state.request_id,
+            monotonic() - started,
+        )
     response.headers["X-Request-ID"] = request.state.request_id
     return response
 

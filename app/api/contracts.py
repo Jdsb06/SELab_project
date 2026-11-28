@@ -2,7 +2,7 @@
 
 from typing import Annotated, Any, Literal, cast
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, Security
+from fastapi import APIRouter, Depends, Header, Request, Response
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -89,11 +89,6 @@ class Transaction(DTO):
     created_at: str
 
 
-class TransactionPage(DTO):
-    items: list[Transaction]
-    next_cursor: str | None = None
-
-
 class WalletComparison(DTO):
     wallet_id: Identifier
     currency: Currency
@@ -161,7 +156,9 @@ class PaymentIntent(PaymentIntentCreate):
 
 
 class WebhookCreate(DTO):
-    url: str = Field(pattern=r"^https://", examples=["https://merchant.example/events"])
+    url: str = Field(
+        pattern=r"^https://", max_length=2048, examples=["https://merchant.example/events"]
+    )
 
 
 class WebhookEndpoint(WebhookCreate):
@@ -183,17 +180,18 @@ class EventPage(DTO):
 
 class PayoutCreate(DTO):
     merchant_account_id: Identifier
-    settlement_account_id: Identifier
     currency: Currency
     amount_minor: Minor
 
 
+class Payout(DTO):
+    id: Identifier
+    status: Literal["SETTLED"]
+    transaction: Transaction
+
+
 class FeeCreate(TransferCreate):
     pass
-
-
-def skeleton() -> None:
-    raise HTTPException(status_code=501, detail="Design-stage skeleton")
 
 
 ERROR_CODES = {
@@ -241,6 +239,20 @@ ERRORS: dict[int | str, dict[str, Any]] = {
 }
 
 
+EXTENSION_RATE_LIMIT: dict[int | str, dict[str, Any]] = {
+    429: {
+        "description": "rate_limited",
+        "headers": {
+            "Retry-After": {
+                "description": "Seconds until the extension request budget resets",
+                "schema": {"type": "integer", "minimum": 1, "maximum": 60},
+            }
+        },
+        "content": {"application/problem+json": {"schema": Problem.model_json_schema()}},
+    }
+}
+
+
 class WalletCreate(DTO):
     user_id: Identifier | None = None
     currency: Currency
@@ -272,18 +284,9 @@ def get_wallet(wallet_id: Identifier, ledger: Ledger) -> Wallet:
     return Wallet.model_validate(ledger.wallet(wallet_id), from_attributes=True)
 
 
-@router.get("/wallets/{wallet_id}/transactions", response_model=TransactionPage, responses=ERRORS)
-def list_transactions(
-    wallet_id: Identifier,
-    cursor: str | None = None,
-    limit: Annotated[int, Field(ge=1, le=100)] = 50,
-) -> None:
-    skeleton()
-
-
 @router.get("/transactions/{txn_id}", response_model=Transaction, responses=ERRORS)
 def get_transaction(txn_id: Identifier, ledger: Ledger) -> Transaction:
-    return Transaction.model_validate(ledger.transaction(txn_id))
+    return Transaction.model_validate(ledger.transaction(txn_id, core_only=True))
 
 
 @router.post("/transfers", response_model=Transaction, status_code=201, responses=ERRORS)
@@ -305,42 +308,3 @@ def reverse(
 ) -> Response:
     result = ledger.reverse(txn_id, idempotency_key, body.reason if body else None)
     return Response(result.body, status_code=result.status_code, media_type="application/json")
-
-
-@router.post(
-    "/payouts",
-    response_model=Transaction,
-    status_code=201,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def payout(body: PayoutCreate, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.post(
-    "/webhook-endpoints",
-    response_model=WebhookEndpoint,
-    status_code=201,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def webhook(body: WebhookCreate, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.delete(
-    "/webhook-endpoints/{endpoint_id}",
-    status_code=204,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def disable_webhook(endpoint_id: Identifier, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.get(
-    "/events", response_model=EventPage, responses=ERRORS, dependencies=[Security(merchant_key)]
-)
-def events(cursor: str | None = None, limit: Annotated[int, Field(ge=1, le=100)] = 50) -> None:
-    skeleton()

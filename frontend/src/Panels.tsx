@@ -246,26 +246,3 @@ export function Payments() {
         </>
     );
 }
-export function Unavailable({ page }: { page: string }) {
-    return (
-        <Panel
-            title={
-                page === "Payouts"
-                    ? "Payout settlement"
-                    : "Webhook delivery log"
-            }
-        >
-            <p className="notice">
-                Backend capability unavailable.{" "}
-                {page === "Payouts"
-                    ? "Payout settlement requires the EXT-5 backend."
-                    : "Delivery inspection and replay require documented EXT-6 endpoints."}{" "}
-                This panel cannot report a completed operation until those APIs
-                exist.
-            </p>
-            <button disabled>
-                {page === "Payouts" ? "Request payout" : "Replay delivery"}
-            </button>
-        </Panel>
-    );
-}

@@ -9,7 +9,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Wallets } from "./Wallets";
 import { Transfers } from "./Transfers";
 import { Ledger } from "./Ledger";
-import { Payments, Reconciliation, Unavailable } from "./Panels";
+import { Payouts } from "./Payouts";
+import { WebhookDeliveries } from "./WebhookDeliveries";
+import { Payments, Reconciliation } from "./Panels";
 import App from "./App";
 const change = (label: string, value: string) =>
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -82,9 +84,24 @@ test("ledger links reversal confirmation and paginated history", async () => {
             new Response(
                 JSON.stringify(
                     url.includes("transactions?")
-                        ? { items: [], next_cursor: "next" }
+                        ? {
+                              items: [
+                                  {
+                                      id: "txn_one",
+                                      type: "PAYOUT",
+                                      created_at: "2026-11-28",
+                                      delta_minor: -25,
+                                      balance_minor: 75,
+                                  },
+                              ],
+                              currency: "INR",
+                              next_cursor: url.includes("cursor=")
+                                  ? null
+                                  : "next",
+                          }
                         : {
                               id: "txn_one",
+                              type: "TRANSFER",
                               reversal_of: "txn_old",
                               reversed_by: "txn_new",
                           },
@@ -95,6 +112,11 @@ test("ledger links reversal confirmation and paginated history", async () => {
     change("Transaction ID", "txn_one");
     click("Inspect transaction");
     await screen.findByRole("button", { name: "Reverse" });
+    change("Transaction ID", "txn_other");
+    expect(
+        screen.queryByRole("button", { name: "Reverse" }),
+    ).not.toBeInTheDocument();
+    change("Transaction ID", "txn_one");
     click("Reverse");
     click("Keep original");
     click("Reverse");
@@ -104,9 +126,9 @@ test("ledger links reversal confirmation and paginated history", async () => {
     click("Inspect linked txn_old");
     await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
     change("History wallet ID", "wal_one");
-    change("Page cursor", "start");
     click("Load history");
     await screen.findByRole("button", { name: "Next page" });
+    expect(screen.getByText("INR 0.75")).toBeInTheDocument();
     click("Next page");
     await waitFor(() => expect(request).toHaveBeenCalledTimes(5));
 });
@@ -186,19 +208,98 @@ test("payment lifecycle and balance use actual operation endpoints", async () =>
     click("Refund");
     await screen.findByRole("alert");
 });
-test("unavailable capabilities stay explicit", () => {
-    render(
-        <>
-            <Unavailable page="Payouts" />
-            <Unavailable page="Webhooks" />
-        </>,
+test("payout can be retried with the same payload and inspected", async () => {
+    request.mockImplementation(
+        async () =>
+            new Response(
+                JSON.stringify({ id: "txn_payout", status: "SETTLED" }),
+            ),
     );
+    render(<Payouts />);
+    change("Payout merchant account ID", "mac_one");
+    change("Payout amount", "bad");
+    click("Request payout");
+    await screen.findByRole("alert");
+    change("Payout amount", "2.00");
+    click("Request payout");
+    await waitFor(() =>
+        expect(screen.getByLabelText("Payout ID")).toHaveValue("txn_payout"),
+    );
+    change("Payout amount", "3.00");
+    click("Retry last payout");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    const first = request.mock.calls[0][1];
+    const retry = request.mock.calls[1][1];
+    expect(retry.body).toEqual(first.body);
+    expect(retry.headers["Idempotency-Key"]).toEqual(
+        first.headers["Idempotency-Key"],
+    );
+    click("Inspect payout");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+    expect(request.mock.calls[2][0]).toBe("/v1/payouts/txn_payout");
+});
+
+test("webhook list, inspection and keyed replay use the same delivery", async () => {
+    request.mockImplementation(
+        async (url: string) =>
+            new Response(
+                JSON.stringify(
+                    url === "/v1/webhook-deliveries"
+                        ? [
+                              {
+                                  id: "delivery_one",
+                                  event_id: "evt_one",
+                                  status: "DEAD",
+                                  attempts: 6,
+                              },
+                          ]
+                        : { id: "delivery_one", status: "PENDING" },
+                ),
+            ),
+    );
+    render(<WebhookDeliveries />);
     expect(
         screen.getByRole("button", { name: "Replay delivery" }),
     ).toBeDisabled();
+    click("Load deliveries");
+    await screen.findByText("DEAD");
+    click("delivery_one");
+    await waitFor(() =>
+        expect(request.mock.calls[1][0]).toBe(
+            "/v1/webhook-deliveries/delivery_one",
+        ),
+    );
+    click("Replay delivery");
+    await screen.findByRole("button", { name: "Start another replay" });
+    click("Replay delivery");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(4));
+    expect(request.mock.calls[2][0]).toBe(
+        "/v1/webhook-deliveries/delivery_one/replay",
+    );
+    expect(request.mock.calls[3][1].headers["Idempotency-Key"]).toBe(
+        request.mock.calls[2][1].headers["Idempotency-Key"],
+    );
+    click("Start another replay");
+    change("Delivery ID", "delivery_two");
+    click("Inspect delivery");
+    await waitFor(() =>
+        expect(request.mock.calls[4][0]).toBe(
+            "/v1/webhook-deliveries/delivery_two",
+        ),
+    );
+});
+test("skip link focuses the current page without changing navigation", async () => {
+    request.mockImplementation(async () => new Response('{"status":"ok"}'));
+    location.hash = "#Ledger";
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: "Skip to content" }));
+    expect(screen.getByRole("main")).toHaveFocus();
+    expect(location.hash).toBe("#Ledger");
     expect(
-        screen.getByRole("button", { name: "Request payout" }),
-    ).toBeDisabled();
+        screen.getByRole("heading", { name: /^Ledger$/ }),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(request).toHaveBeenCalled());
+    location.hash = "";
 });
 test("all routes and network banner remain accessible", async () => {
     request.mockRejectedValue(Error("offline"));

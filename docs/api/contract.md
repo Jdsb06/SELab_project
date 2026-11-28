@@ -4,7 +4,8 @@
 runtime schema independently and `tests/integration/test_contract.py` compares
 full parsed structures; CI must fail on drift. Edit the contract and DTO/routes
 in the same reviewed change. Never override app.openapi to read the YAML or
-regenerate the file inside the test. The release 1.0 core routes are implemented. The proposed extension routes retain their Stage 2 responses.
+regenerate the file inside the test. The frozen core requirements govern the
+release 1.0 routes. Extension routes use separately documented feature flags.
 
 ## SRS §3.3 mapping
 
@@ -28,39 +29,38 @@ will use a type prefix plus UUID4 hex, e.g. `wal_...`. Clients preserve IDs exac
 Unknown IDs are 404; malformed tokens are 422. Successful transactions include
 entries and reversal_of/reversed_by links. Each mutation is atomic.
 
-## Proposed EXT inventory
+## Extension API
 
-The older inventory below is design history. For EXT-1 through EXT-4 use
-[the prerequisite contract](../design/merchant-prerequisites.md) and the current
-OpenAPI snapshot. In particular provisioning/rotation are local, authorization
-holds precede capture, and fees are posted atomically with capture.
-
-The supplied SRS v1.1 has no EXT identifiers/endpoints. The following is the task's
-explicit extension contract, separately traceable from FR-1..5; human Stage 2
-review confirms scope. All paths below are relative to /v1.
-
-| Proposed ID | Endpoints | Auth |
+| Requirement | Contract | Access |
 | --- | --- | --- |
-| EXT-1 | GET /wallets/{wallet_id}/transactions (cursor, limit 1..100) | Public |
-| EXT-2 | POST /admin/api-keys; DELETE /admin/api-keys/{key_id} | AdminKey |
-| EXT-3 | POST /payment-intents; GET /payment-intents/{intent_id}; POST /payment-intents/{intent_id}/capture; POST /payment-intents/{intent_id}/cancel | MerchantKey |
-| EXT-4 | POST /payment-intents/{intent_id}/refunds | MerchantKey |
-| EXT-5 | POST /payouts | MerchantKey |
-| EXT-6 | POST /admin/fees | AdminKey |
-| EXT-7 | POST /webhook-endpoints; DELETE /webhook-endpoints/{endpoint_id}; GET /events | MerchantKey |
+| EXT-1–EXT-4 | [Merchant credentials, payments, fees and refunds](../design/merchant-prerequisites.md) | Merchant key, admin key for credential metadata, and local provisioning |
+| EXT-5 | [Simulated payout creation and inspection](../design/payout-settlement.md) | Merchant key |
+| EXT-6 | [Events, subscriptions, deliveries and replay](../design/webhook-delivery.md) | Merchant key |
+| EXT-7 | [Wallet history and merchant statements](../design/account-statements.md) | Admin key for wallets and owner key for merchant accounts |
 
-AdminKey is header X-Admin-Key; MerchantKey is X-API-Key. The Day 3 merchant
-adapter verifies hashed keys, revocation and ownership, never trusts an owner in
-the request. Stub auth header presence is not credential verification for these
-unimplemented routes. The core reconciliation routes require the configured
-admin key. Idempotency-Key is required for extension mutations; do not use
-API keys as idempotency keys. Public wallet creation is not required to be keyed.
+The merchant credential is sent in `X-API-Key`. The server verifies its live
+hash, revocation and resource ownership. The admin credential uses
+`X-Admin-Key`. The API requires an `Idempotency-Key` for each extension mutation.
+Use a separate opaque key for idempotency. Public wallet creation is unkeyed.
 
 A successful keyed retry returns the original status and JSON body, including
 IDs/timestamps. Payload hash mismatch is 409. A concurrent same-key request waits
 for the writer up to 5 seconds then replays or receives 503 database_busy with
 Retry-After 1. Unexpected persistent claims return 409 in_flight. Keys are scoped
 by operation/version/principal/resource and retained for ledger lifetime.
+
+With `observability` enabled, extension requests share a per-client budget of
+`LEDGER_EXTENSION_REQUESTS_PER_MINUTE` (default 120, range 1–10000) in each API
+process. The limiter runs before extension handlers and returns
+`429 rate_limited` with `Retry-After` in whole seconds. Core and static asset
+routes are outside this budget. The first request opens a sixty-second window
+shared by the current process. At most 4096 client addresses are tracked per
+window. The client address comes from the server request scope. Deploy only
+behind explicitly trusted proxy configuration if forwarding client addresses.
+
+The `ledger.extensions` INFO logger emits JSON request metadata with UTC time,
+feature, HTTP method, status, generated request ID and latency. Paths, query
+strings, credentials, payloads and account identifiers are excluded.
 
 ## Request examples
 
