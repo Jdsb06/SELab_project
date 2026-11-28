@@ -50,3 +50,9 @@ traceability matrix.
 PENDING-HUMAN: Distill the extension boundary, simulated payment state changes, and feature-off compatibility decisions.
 
 EXT-9 and the Merchant Dashboard are reserved for the Day 6 amendment.
+
+The [EXT-1 through EXT-4 prerequisite contract](../design/merchant-prerequisites.md)
+records the 27 November implementation decisions and supersedes the older
+no-holds draft. Authorization reserves funds without moving ledger balances;
+capture and refund remain balanced atomic ledger operations. ADR 0010 remains
+in force. EXT-9 is not implemented by this prerequisite work.
