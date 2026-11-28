@@ -422,3 +422,57 @@ def test_refunds_retain_fees_and_require_gross_funding(payments: PaymentSetup) -
         fee = session.account(service.get(p.owner, intent).fee_account_id or "")
         assert fee is not None and fee.balance == 15
     assert reconcile(p.provider).status == "ok"
+
+
+def test_http_refund_auth_validation_and_disabled_modules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LEDGER_DATABASE", str(tmp_path / "refund-http.sqlite"))
+    monkeypatch.setenv("LEDGER_EXTENSIONS", "merchants,payments,fees,refunds")
+    monkeypatch.setenv("LEDGER_PLATFORM_FEE_BPS", "250")
+    with TestClient(app) as client:
+        merchant = app.state.merchants.provision("Shop", "INR", KEY)
+        other_key = "mk_" + "q" * 40
+        app.state.merchants.provision("Other", "INR", other_key)
+        payer = app.state.ledger.create_wallet("INR").id
+        app.state.ledger.seed(payer, 1000)
+        owner = merchant["merchant_id"]
+        service = app.state.payments
+        created = service.create(owner, merchant["account_id"], "INR", 600, "create")
+        id = json.loads(created.body)["id"]
+        service.confirm(owner, id, payer, "confirm")
+        service.capture(owner, id, "capture")
+        path = f"/v1/payment-intents/{id}/refunds"
+        assert client.post(path, json={"amount_minor": 100}).status_code == 401
+        assert (
+            client.post(
+                path,
+                headers={"X-API-Key": other_key, "Idempotency-Key": "cross"},
+                json={"amount_minor": 100},
+            ).status_code
+            == 403
+        )
+        headers = {"X-API-Key": KEY, "Idempotency-Key": "refund"}
+        for amount in (-1, 0, 1.5, True, 2**63):
+            assert (
+                client.post(path, headers=headers, json={"amount_minor": amount}).status_code == 422
+            )
+        assert client.post(path, headers=headers, json={"amount_minor": 100}).status_code == 201
+        assert len(client.get(path, headers=headers).json()) == 1
+        assert client.get("/v1/merchants/mer_missing", headers=headers).status_code == 403
+        with pytest.raises(LedgerError):
+            app.state.merchants.profile("mer_missing", "mer_missing")
+        with pytest.raises(LedgerError):
+            service.create(owner, "mac_missing", "INR", 10, "missing")
+        with pytest.raises(LedgerError):
+            service.confirm(owner, id, payer, "double-confirm")
+    monkeypatch.setenv("LEDGER_EXTENSIONS", "")
+    with TestClient(app) as client:
+        for path in [
+            "/v1/payouts",
+            "/v1/events",
+            "/v1/webhook-endpoints",
+            "/v1/admin/fees",
+            "/v1/wallets/wal_missing/transactions",
+        ]:
+            assert client.get(path).status_code == 404
