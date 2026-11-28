@@ -183,9 +183,14 @@ class EventPage(DTO):
 
 class PayoutCreate(DTO):
     merchant_account_id: Identifier
-    settlement_account_id: Identifier
     currency: Currency
     amount_minor: Minor
+
+
+class Payout(DTO):
+    id: Identifier
+    status: Literal["SETTLED"]
+    transaction: Transaction
 
 
 class FeeCreate(TransferCreate):
@@ -305,17 +310,6 @@ def reverse(
 ) -> Response:
     result = ledger.reverse(txn_id, idempotency_key, body.reason if body else None)
     return Response(result.body, status_code=result.status_code, media_type="application/json")
-
-
-@router.post(
-    "/payouts",
-    response_model=Transaction,
-    status_code=201,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def payout(body: PayoutCreate, idempotency_key: Key) -> None:
-    skeleton()
 
 
 @router.post(

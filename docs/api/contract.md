@@ -45,7 +45,7 @@ review confirms scope. All paths below are relative to /v1.
 | EXT-2 | POST /admin/api-keys; DELETE /admin/api-keys/{key_id} | AdminKey |
 | EXT-3 | POST /payment-intents; GET /payment-intents/{intent_id}; POST /payment-intents/{intent_id}/capture; POST /payment-intents/{intent_id}/cancel | MerchantKey |
 | EXT-4 | POST /payment-intents/{intent_id}/refunds | MerchantKey |
-| EXT-5 | POST /payouts | MerchantKey |
+| EXT-5 | [Simulated payout creation and inspection](../design/payout-settlement.md) | MerchantKey |
 | EXT-6 | POST /admin/fees | AdminKey |
 | EXT-7 | POST /webhook-endpoints; DELETE /webhook-endpoints/{endpoint_id}; GET /events | MerchantKey |
 

@@ -2,7 +2,7 @@
 
 The dashboard is served by the API at `/app`. Credentials are held in memory
 and disappear on reload. All financial actions call documented endpoints.
-No deposit action is available. The payout/delivery/statement backend gaps
+No deposit action is available. The delivery and statement backend gaps
 listed below prevent claiming full EXT-9 completion.
 
 ## Start from a clean checkout
@@ -72,7 +72,7 @@ an explicit `status=ok` response. Discrepancies display FAIL and their records;
 request errors clear old results and never display a pass. Totals are formatted
 without floating arithmetic. Request errors include correlation and retry hints.
 
-## Payments and unavailable capabilities
+## Payments, payouts and webhooks
 
 ![Payment lifecycle](images/dashboard/Payments-chromium.png)
 
@@ -82,10 +82,13 @@ state. Cancel releases an uncaptured live authorization. Refund appends a new
 transaction to the original payer. Fees are retained and a merchant must cover
 the gross requested refund. Load merchant shows the owned account balances.
 
-Payouts and webhook delivery/replay remain explicitly unavailable because
-those backend capabilities are not implemented in the supplied dependency
-stack. They have no simulated success action. Their controls, ledger statements
-and full payment/list explorer acceptance require the missing backend work.
+For payouts, enable the `payouts` extension alongside `merchants`. Enter a merchant
+account, currency and amount to request simulated settlement. Retry last payout
+reuses the request and its idempotency key. Inspect payout loads the committed
+state and ledger entries by ID with the same merchant credential.
+
+Webhook delivery inspection and replay and full statement acceptance remain
+pending.
 
 ## Verification and disabling
 

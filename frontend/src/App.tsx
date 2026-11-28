@@ -1,4 +1,5 @@
 import { Reconciliation, Payments, Unavailable } from "./Panels";
+import { Payouts } from "./Payouts";
 import { Ledger } from "./Ledger";
 import { Wallets } from "./Wallets";
 import { Transfers } from "./Transfers";
@@ -156,8 +157,10 @@ export default function App() {
                                     <Reconciliation />
                                 ) : page === "Payments" ? (
                                     <Payments />
+                                ) : page === "Payouts" ? (
+                                    <Payouts />
                                 ) : (
-                                    <Unavailable page={page} />
+                                    <Unavailable />
                                 )}
                             </div>
                         </Boundary>

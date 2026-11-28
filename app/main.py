@@ -22,6 +22,8 @@ from app.extensions.merchant_api import router as merchant_router
 from app.extensions.merchants import MerchantService
 from app.extensions.payment_api import router as payment_router
 from app.extensions.payments import PaymentService
+from app.extensions.payout_api import router as payout_router
+from app.extensions.payouts import PayoutService
 from app.providers.interfaces import DatabaseBusy, StorageError
 from app.providers.sqlite import SQLiteProvider
 
@@ -46,6 +48,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     provider = SQLiteProvider(os.environ.get("LEDGER_DATABASE", "ledger.sqlite"))
     provider.initialize()
     application.state.ledger = LedgerService(provider)
+    application.state.payouts = PayoutService(provider)
     application.state.merchants = MerchantService(provider)
     application.state.payments = PaymentService(
         provider, fee_bps=application.state.extensions.fee_bps
@@ -65,6 +68,7 @@ app = FastAPI(
 app.include_router(router)
 app.include_router(merchant_router)
 app.include_router(payment_router)
+app.include_router(payout_router)
 
 
 @app.middleware("http")

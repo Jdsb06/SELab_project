@@ -9,6 +9,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Wallets } from "./Wallets";
 import { Transfers } from "./Transfers";
 import { Ledger } from "./Ledger";
+import { Payouts } from "./Payouts";
 import { Payments, Reconciliation, Unavailable } from "./Panels";
 import App from "./App";
 const change = (label: string, value: string) =>
@@ -186,18 +187,31 @@ test("payment lifecycle and balance use actual operation endpoints", async () =>
     click("Refund");
     await screen.findByRole("alert");
 });
-test("unavailable capabilities stay explicit", () => {
-    render(
-        <>
-            <Unavailable page="Payouts" />
-            <Unavailable page="Webhooks" />
-        </>,
+test("payout can be retried with the same payload and inspected", async () => {
+    request.mockResolvedValue({ id: "txn_payout", status: "SETTLED" });
+    render(<Payouts />);
+    change("Payout merchant account ID", "mac_one");
+    change("Payout amount", "bad");
+    click("Request payout");
+    await screen.findByRole("alert");
+    change("Payout amount", "2.00");
+    click("Request payout");
+    await waitFor(() =>
+        expect(screen.getByLabelText("Payout ID")).toHaveValue("txn_payout"),
     );
+    change("Payout amount", "3.00");
+    click("Retry last payout");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    expect(request.mock.calls[1]).toEqual(request.mock.calls[0]);
+    click("Inspect payout");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+    expect(request.mock.calls[2][0]).toBe("/v1/payouts/txn_payout");
+});
+
+test("unavailable webhook replay stays explicit", () => {
+    render(<Unavailable />);
     expect(
         screen.getByRole("button", { name: "Replay delivery" }),
-    ).toBeDisabled();
-    expect(
-        screen.getByRole("button", { name: "Request payout" }),
     ).toBeDisabled();
 });
 test("all routes and network banner remain accessible", async () => {
