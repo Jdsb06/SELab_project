@@ -205,3 +205,31 @@ class PaymentService(LedgerService):
             if intent.status not in ("CREATED", "AUTHORIZED"):
                 raise LedgerError("invalid_state", "Only uncaptured live intents can be cancelled")
             return self._save(session, scope, key, replace(intent, status="CANCELLED"))
+
+    def refund(self, owner: str, id: str, amount_minor: int, key: str) -> StoredResponse:
+        with self.provider.write() as session:
+            scope, replay = self._claim(session, owner, "intent-refund", id, key, amount_minor)
+            if replay is not None:
+                return replay
+            intent = self._owned(session, owner, id)
+            money = _amount(amount_minor, intent.currency)
+            if intent.status not in ("CAPTURED", "PARTIALLY_REFUNDED"):
+                raise LedgerError("invalid_state", "Refund requires a captured payment")
+            if money.amount_minor > intent.captured_minor - intent.refunded_minor:
+                raise LedgerError("refund_limit", "Refund exceeds the remaining captured amount")
+            assert intent.payer_account_id is not None
+            payer = _wallet(session, intent.payer_account_id)
+            merchant = session.account(intent.merchant_account_id)
+            assert merchant is not None
+            txn_id, response = self._post(session, merchant, payer, money, "REFUND")
+            total = intent.refunded_minor + money.amount_minor
+            state = "REFUNDED" if total == intent.captured_minor else "PARTIALLY_REFUNDED"
+            session.save_intent(replace(intent, refunded_minor=total, status=state))
+            session.add_refund(id, txn_id)
+            session.complete(scope, key, response, txn_id)
+            return response
+
+    def refund_ids(self, owner: str, id: str) -> list[str]:
+        with self.provider.read() as session:
+            self._owned(session, owner, id)
+            return session.refund_ids(id)

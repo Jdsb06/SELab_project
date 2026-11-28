@@ -108,3 +108,16 @@ class SQLiteMerchantSession:
             (account_id, now),
         )
         return sum(cast(int, row[0]) for row in rows)
+
+    def add_refund(self, intent_id: str, txn_id: str) -> None:
+        self.connection.execute(
+            "INSERT INTO payment_refunds(intent_id,txn_id) VALUES (?,?)", (intent_id, txn_id)
+        )
+
+    def refund_ids(self, intent_id: str) -> list[str]:
+        return [
+            cast(str, row[0])
+            for row in self.connection.execute(
+                "SELECT txn_id FROM payment_refunds WHERE intent_id=? ORDER BY txn_id", (intent_id,)
+            )
+        ]
