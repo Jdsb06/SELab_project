@@ -283,7 +283,7 @@ def list_transactions(
 
 @router.get("/transactions/{txn_id}", response_model=Transaction, responses=ERRORS)
 def get_transaction(txn_id: Identifier, ledger: Ledger) -> Transaction:
-    return Transaction.model_validate(ledger.transaction(txn_id))
+    return Transaction.model_validate(ledger.transaction(txn_id, core_only=True))
 
 
 @router.post("/transfers", response_model=Transaction, status_code=201, responses=ERRORS)

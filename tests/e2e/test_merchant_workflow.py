@@ -145,7 +145,8 @@ def test_real_merchant_payment_and_restart(tmp_path: Path) -> None:
             == "idempotency_conflict"
         )
         assert client.get(path + "/refunds", headers=headers).json() == [refund.json()["id"]]
-        assert client.get("/v1/transactions/" + capture_id).json()["type"] == "CAPTURE"
+        assert client.get("/v1/transactions/" + capture_id).status_code == 404
+        assert client.get(path, headers=headers).json()["capture_txn_id"] == capture_id
         report = client.get("/v1/admin/reconciliation", headers={"X-Admin-Key": admin}).json()
         assert report["status"] == "ok" and report["mismatches"] == []
         assert report["debit_totals"] == report["credit_totals"] == {"INR": 1985}

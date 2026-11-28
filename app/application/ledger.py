@@ -169,10 +169,12 @@ class LedgerService:
             _, response = self._post(session, funding, wallet, money, "SEED")
             return response
 
-    def transaction(self, txn_id: str) -> dict[str, object]:
+    def transaction(self, txn_id: str, *, core_only: bool = False) -> dict[str, object]:
         with self.provider.read() as session:
             record = session.transaction(txn_id)
-            if record is None:
+            if record is None or (
+                core_only and record.transaction.kind not in ("TRANSFER", "SEED", "REVERSAL")
+            ):
                 raise LedgerError("not_found", "Transaction not found")
             return _transaction_payload(record.transaction, record.reversed_by)
 

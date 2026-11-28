@@ -45,3 +45,4 @@
 - [2026-11-27-16-test-dashboard-acceptance.md](2026-11-27-16-test-dashboard-acceptance.md)
 - [2026-11-27-17-ci-dashboard-pipeline.md](2026-11-27-17-ci-dashboard-pipeline.md)
 - [2026-11-27-18-docs-dashboard-guide.md](2026-11-27-18-docs-dashboard-guide.md)
+- [2026-11-28-01-fix-merchant-transaction-privacy.md](2026-11-28-01-fix-merchant-transaction-privacy.md)
