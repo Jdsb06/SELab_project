@@ -26,12 +26,16 @@ from app.providers.sqlite import SQLiteProvider
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-    application.state.extensions = ExtensionConfig.parse(os.environ.get("LEDGER_EXTENSIONS", ""))
+    application.state.extensions = ExtensionConfig.parse(
+        os.environ.get("LEDGER_EXTENSIONS", ""), os.environ.get("LEDGER_PLATFORM_FEE_BPS", "0")
+    )
     provider = SQLiteProvider(os.environ.get("LEDGER_DATABASE", "ledger.sqlite"))
     provider.initialize()
     application.state.ledger = LedgerService(provider)
     application.state.merchants = MerchantService(provider)
-    application.state.payments = PaymentService(provider)
+    application.state.payments = PaymentService(
+        provider, fee_bps=application.state.extensions.fee_bps
+    )
     yield
 
 

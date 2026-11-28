@@ -5,8 +5,9 @@ from dataclasses import asdict, replace
 from datetime import timedelta
 
 from app.application.ledger import LedgerError, LedgerService, _amount, _json, _replay, _wallet
-from app.domain.ledger import Currency
-from app.providers.interfaces import Clock, IdGenerator, StoredResponse
+from app.domain.fees import basis_point_fee, validate_basis_points
+from app.domain.ledger import Currency, Entry, Transaction
+from app.providers.interfaces import Account, Clock, IdGenerator, StorageError, StoredResponse
 from app.providers.merchants import MerchantProvider, MerchantSession, PaymentRecord
 
 
@@ -14,10 +15,17 @@ class PaymentService(LedgerService):
     provider: MerchantProvider
 
     def __init__(
-        self, provider: MerchantProvider, clock: Clock | None = None, ids: IdGenerator | None = None
+        self,
+        provider: MerchantProvider,
+        clock: Clock | None = None,
+        ids: IdGenerator | None = None,
+        *,
+        fee_bps: int = 0,
     ) -> None:
         super().__init__(provider, clock, ids)
         self.provider = provider
+        validate_basis_points(fee_bps)
+        self.fee_bps = fee_bps
 
     def _owned(self, session: MerchantSession, owner: str, id: str) -> PaymentRecord:
         intent = session.intent(id)
@@ -145,10 +153,46 @@ class PaymentService(LedgerService):
             assert merchant is not None
             captured = replace(intent, status="CAPTURED", captured_minor=intent.amount_minor)
             session.save_intent(captured)
-            txn_id, response = self._post(
-                session, payer, merchant, _amount(intent.amount_minor, intent.currency), "CAPTURE"
+            fee = basis_point_fee(intent.amount_minor, intent.currency, self.fee_bps)
+            accounts = {payer.id: payer, merchant.id: merchant}
+            entries = [
+                Entry(
+                    self._id("ent"),
+                    payer.id,
+                    "DEBIT",
+                    _amount(intent.amount_minor, intent.currency),
+                )
+            ]
+            net = intent.amount_minor - fee.amount_minor
+            if net:
+                entries.append(
+                    Entry(self._id("ent"), merchant.id, "CREDIT", _amount(net, intent.currency))
+                )
+            fee_id = None
+            if fee.amount_minor:
+                fee_id = f"platform_fee_{intent.currency.lower()}"
+                fee_account = session.account(fee_id)
+                if fee_account is None:
+                    now = self._time()
+                    session.create_account(fee_id, None, intent.currency, "PLATFORM_FEE", now)
+                    fee_account = Account(fee_id, None, intent.currency, "PLATFORM_FEE", 0, now)
+                if fee_account.kind != "PLATFORM_FEE" or fee_account.currency != intent.currency:
+                    raise StorageError("Invalid platform fee account")
+                accounts[fee_id] = fee_account
+                entries.append(Entry(self._id("ent"), fee_id, "CREDIT", fee))
+            transaction = Transaction(
+                self._id("txn"), "CAPTURE", intent.currency, tuple(entries), self._time()
             )
-            session.save_intent(replace(captured, capture_txn_id=txn_id))
+            response = self._record(session, transaction, accounts)
+            txn_id = transaction.id
+            session.save_intent(
+                replace(
+                    captured,
+                    capture_txn_id=txn_id,
+                    fee_minor=fee.amount_minor,
+                    fee_account_id=fee_id,
+                )
+            )
             session.complete(scope, key, response, txn_id)
             return response
 

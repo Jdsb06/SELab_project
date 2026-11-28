@@ -330,17 +330,6 @@ def payout(body: PayoutCreate, idempotency_key: Key) -> None:
 
 
 @router.post(
-    "/admin/fees",
-    response_model=Transaction,
-    status_code=201,
-    responses=ERRORS,
-    dependencies=[Security(admin_key)],
-)
-def fee(body: FeeCreate, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.post(
     "/webhook-endpoints",
     response_model=WebhookEndpoint,
     status_code=201,

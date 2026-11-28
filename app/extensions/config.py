@@ -1,20 +1,32 @@
 """Explicit extension activation; no dynamic imports or external effects."""
 
+import re
 from dataclasses import dataclass
+
+from app.domain.fees import validate_basis_points
 
 
 @dataclass(frozen=True)
 class ExtensionConfig:
     enabled: frozenset[str]
+    fee_bps: int = 0
 
     @classmethod
-    def parse(cls, value: str) -> "ExtensionConfig":
+    def parse(cls, value: str, fee_bps: str = "0") -> "ExtensionConfig":
         names = frozenset(part.strip() for part in value.split(",") if part.strip())
-        if names - {"merchants", "payments"}:
+        if names - {"merchants", "payments", "fees"}:
             raise ValueError("Unknown or unimplemented extension")
         if "payments" in names and "merchants" not in names:
             raise ValueError("Payments require merchants")
-        return cls(names)
+        if "fees" in names and "payments" not in names:
+            raise ValueError("Fees require payments")
+        configured = 0
+        if "fees" in names:
+            if re.fullmatch(r"[0-9]{1,5}", fee_bps) is None:
+                raise ValueError("Invalid fee basis points")
+            configured = int(fee_bps)
+            validate_basis_points(configured)
+        return cls(names, configured)
 
 
 def feature_for_path(path: str) -> str | None:

@@ -262,3 +262,45 @@ def test_http_payments_and_disable_preserves_live_holds(
             ).status_code
             == 422
         )
+
+
+@pytest.mark.parametrize("bps,expected", [(250, 15), (10000, 600), (0, 0)])
+def test_capture_posts_fee_in_one_transaction(
+    payments: PaymentSetup, bps: int, expected: int
+) -> None:
+    p = payments
+    service = PaymentService(p.provider, p.clock, fee_bps=bps)
+    intent = p.create()
+    service.confirm(p.owner, intent, p.payer, "confirm")
+    result = service.capture(p.owner, intent, "capture")
+    assert service.capture(p.owner, intent, "capture") == result
+    entries = json.loads(result.body)["entries"]
+    assert sum(e["amount_minor"] for e in entries if e["direction"] == "DEBIT") == 600
+    assert sum(e["amount_minor"] for e in entries if e["direction"] == "CREDIT") == 600
+    record = service.get(p.owner, intent)
+    assert record.fee_minor == expected
+    with p.provider.read() as session:
+        merchant = session.account(p.merchant)
+        assert merchant is not None and merchant.balance == 600 - expected
+        if expected:
+            fee = session.account(record.fee_account_id or "")
+            assert fee is not None and fee.balance == expected and fee.currency == "INR"
+    assert reconcile(p.provider).status == "ok"
+
+
+def test_fee_account_and_hold_rollback_on_failure(payments: PaymentSetup) -> None:
+    p = payments
+    service = PaymentService(p.provider, p.clock, fee_bps=250)
+    intent = p.create()
+    service.confirm(p.owner, intent, p.payer, "confirm")
+    with p.provider.connect() as connection:
+        connection.execute(
+            "CREATE TRIGGER fail_fee BEFORE INSERT ON events WHEN NEW.type='CAPTURE' BEGIN SELECT RAISE(ABORT,'injected'); END"
+        )
+    with pytest.raises(StorageError):
+        service.capture(p.owner, intent, "capture")
+    assert service.get(p.owner, intent).fee_minor == 0
+    assert service.get(p.owner, intent).status == "AUTHORIZED"
+    with p.provider.read() as session:
+        assert not any(account.kind == "PLATFORM_FEE" for account in session.accounts())
+    assert reconcile(p.provider).status == "ok"
