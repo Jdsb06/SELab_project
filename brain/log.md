@@ -136,3 +136,25 @@ I ran these commands in the `feat/jdsb06-day3-completion` worktree and shared th
 - **Teach-back:** I explained the SQLite write lock, saved-response replay and rollback, the Docker database path fix, and what Kanav should show in the reversal and reconciliation demo. Codex organized my explanation into [[projects/day-3-ai-session]] and [[projects/stage-3-review]]. Both notes are linked from [[index]].
 - **Hosted evidence:** The container startup and wallet write/read smoke are recorded in the [Day 3 closeout CI run](https://github.com/Jdsb06/SELab_project/actions/runs/45455439742).
 - **Note validation:** Codex ran both strict validators after adding the notes and links. Both exited 0.
+
+## 2026-11-29 — Day 3 research follow-up
+
+Jdsb06 supplied the two research drafts. Codex checked the sources and project evidence, updated the index and backlinks, and ran these commands on Python 3.12.
+
+```sh
+python skills/brain-ingest/scripts/run.py --source "AWS Well-Architected REL04-BP04"
+python skills/brain-ingest/scripts/run.py --source "GitHub Docs: About protected branches"
+python skills/brain-refine/scripts/run.py
+python skills/brain-query/scripts/run.py --query "same key and a different amount"
+python skills/brain-query/scripts/run.py --query "Protected Branches and Release Evidence"
+python -m tools.validate_brain --strict
+python -m tools.validate_skills --strict
+python -m pytest -q -p no:cacheprovider tests/e2e/test_wallet_workflows.py tests/integration/test_atomic_transfer.py tests/integration/test_concurrency.py
+```
+
+- Both ingest preflights and the refine preflight passed. The two queries found the matching section in [[resources/transfer-idempotency]] and the title in [[resources/protected-branches-release-evidence]]. Both strict validators exited 0 after the links were added.
+- The replay, rollback, and concurrency test files passed all 16 tests after the dependencies were installed in the temporary checkout. Pytest reported one Starlette `TestClient` deprecation warning.
+- The transfer note now covers what happens when SQLite's write-lock wait expires. The API returns a retryable `503 database_busy` and the client can reuse the same key and transfer details. That case is distinct from `409 idempotency_conflict` for reusing a key with a different amount. [AWS retry guidance](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_idempotent.html) · [MDN header reference](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Idempotency-Key) · [API error mapping](../app/main.py#L206) · [Lock timeout test](../tests/integration/test_atomic_transfer.py#L97)
+- The Stage 3 review now links Kanav's approval and distinguishes the reviewed PR head, the merge commit, and the later smoke run. The release note uses #87 as its merge example. [GitHub branch protection documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [Kanav's approval](https://github.com/Jdsb06/SELab_project/pull/64#pullrequestreview-6045140626) · [Days 1–6 closeout PR](https://github.com/Jdsb06/SELab_project/pull/87)
+
+The preflights and validators cover the documented checks. Jdsb06's source review and an independent teammate review are pending for this follow-up.

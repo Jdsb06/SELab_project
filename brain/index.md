@@ -18,13 +18,13 @@
 ### Written — verify and peer-review
 
 - [[resources/sqlite-concurrency]] — FR-3 / NFR-2; WAL, `BEGIN IMMEDIATE`, conflicting wallet writes, and planned tests. Skill runs are recorded in [[log]]. Peer review is pending.
+- [[resources/transfer-idempotency]] — FR-2 transfer replay and rollback evidence.
+- [[resources/protected-branches-release-evidence]] — SE-5 / SB-5 review, CI, and release evidence.
 
 ### Team research to collect or create
 
 The final SRS requires **at least ten distinct, sourced, human-authored research notes across the team**. The following topics are **not linked** until their actual notes exist in this vault:
 
-- [ ] Persistent transfer idempotency (FR-2)
-- [ ] Protected branches and release evidence (SE-5 / SB-5)
 - [ ] Local setup and health verification (Ayush)
 - [ ] Integer minor units for money (Ayush)
 - [ ] Wallet creation and seed funding (Ayush)
