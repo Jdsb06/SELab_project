@@ -4,6 +4,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from typing import Any, Protocol, TypedDict
 
+from app.domain.ledger import Currency
 from app.providers.interfaces import Account, LedgerSession
 
 
@@ -21,7 +22,27 @@ class MerchantProfile(TypedDict):
     accounts: list[dict[str, Any]]
 
 
+@dataclass(frozen=True)
+class PaymentRecord:
+    id: str
+    merchant_account_id: str
+    payer_account_id: str | None
+    currency: Currency
+    amount_minor: int
+    captured_minor: int
+    refunded_minor: int
+    status: str
+    capture_txn_id: str | None
+    created_at: str
+    expires_at: str | None
+    fee_minor: int
+    fee_account_id: str | None
+
+
 class MerchantSession(LedgerSession, Protocol):
+    def intent(self, id: str) -> PaymentRecord | None: ...
+    def create_intent(self, intent: PaymentRecord) -> None: ...
+    def save_intent(self, intent: PaymentRecord) -> None: ...
     def create_merchant(self, id: str, name: str, created_at: str) -> None: ...
     def merchant_name(self, id: str) -> str | None: ...
     def merchant_accounts(self, id: str) -> list[Account]: ...

@@ -1,0 +1,264 @@
+import json
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.application.ledger import LedgerError, LedgerService, Transfer
+from app.application.reconciliation import reconcile
+from app.extensions.merchants import MerchantService
+from app.extensions.payments import PaymentService
+from app.main import app
+from app.providers.interfaces import Clock, StorageError
+from app.providers.sqlite import SQLiteProvider
+
+KEY = "mk_" + "p" * 40
+
+
+class ManualClock(Clock):
+    def __init__(self) -> None:
+        self.value = datetime(2026, 11, 27, tzinfo=UTC)
+
+    def now(self) -> datetime:
+        return self.value
+
+
+@dataclass
+class PaymentSetup:
+    provider: SQLiteProvider
+    payments: PaymentService
+    ledger: LedgerService
+    clock: ManualClock
+    owner: str
+    merchant: str
+    payer: str
+    receiver: str
+
+    def create(self, key: str = "create", amount: int = 600) -> str:
+        response = self.payments.create(self.owner, self.merchant, "INR", amount, key)
+        return str(json.loads(response.body)["id"])
+
+
+@pytest.fixture
+def payments(tmp_path: Path) -> PaymentSetup:
+    provider = SQLiteProvider(str(tmp_path / "payments.sqlite"))
+    provider.initialize()
+    clock = ManualClock()
+    ledger = LedgerService(provider, clock)
+    merchants = MerchantService(provider, clock)
+    merchant = merchants.provision("Shop", "INR", KEY)
+    payer = ledger.create_wallet("INR").id
+    receiver = ledger.create_wallet("INR").id
+    ledger.seed(payer, 1000)
+    return PaymentSetup(
+        provider,
+        PaymentService(provider, clock),
+        ledger,
+        clock,
+        merchant["merchant_id"],
+        merchant["account_id"],
+        payer,
+        receiver,
+    )
+
+
+def test_full_lifecycle_and_persistent_replay(payments: PaymentSetup) -> None:
+    p = payments
+    intent = p.create()
+    assert p.create() == intent
+    with pytest.raises(LedgerError) as error:
+        p.create(amount=601)
+    assert error.value.code == "idempotency_conflict"
+    authorized = p.payments.confirm(p.owner, intent, p.payer, "confirm")
+    assert json.loads(authorized.body)["status"] == "AUTHORIZED"
+    assert p.ledger.wallet(p.payer).balance == 1000
+    with pytest.raises(LedgerError) as error:
+        p.ledger.transfer(Transfer(p.payer, p.receiver, "INR", 401), "too-much")
+    assert error.value.code == "insufficient_funds"
+    captured = p.payments.capture(p.owner, intent, "capture")
+    reopened = PaymentService(SQLiteProvider(p.provider.database), p.clock)
+    assert reopened.capture(p.owner, intent, "capture") == captured
+    assert reopened.confirm(p.owner, intent, p.payer, "confirm") == authorized
+    assert reopened.get(p.owner, intent).status == "CAPTURED"
+    assert p.ledger.wallet(p.payer).balance == 400
+    with p.provider.read() as session:
+        merchant = session.account(p.merchant)
+        assert merchant is not None and merchant.balance == 600
+    assert json.loads(captured.body)["entries"][0]["amount_minor"] == 600
+    assert reconcile(p.provider).status == "ok"
+
+
+def test_cancellation_expiry_and_reversal_reservations(payments: PaymentSetup) -> None:
+    p = payments
+    intent = p.create(amount=1000)
+    p.payments.confirm(p.owner, intent, p.payer, "confirm")
+    with p.provider.read() as session:
+        seed = next(post.txn_id for post in session.postings())
+    with pytest.raises(LedgerError, match="insufficient funds"):
+        p.ledger.reverse(seed, "blocked-reversal")
+    cancelled = p.payments.cancel(p.owner, intent, "cancel")
+    assert p.payments.cancel(p.owner, intent, "cancel") == cancelled
+    assert p.payments.get(p.owner, intent).status == "CANCELLED"
+    second = p.create("second", 1000)
+    p.payments.confirm(p.owner, second, p.payer, "confirm-second")
+    p.clock.value += timedelta(seconds=600)
+    assert p.payments.get(p.owner, second).status == "EXPIRED"
+    with pytest.raises(LedgerError) as error:
+        p.payments.capture(p.owner, second, "expired")
+    assert error.value.code == "invalid_state"
+    p.ledger.transfer(Transfer(p.payer, p.receiver, "INR", 1000), "released")
+    assert reconcile(p.provider).status == "ok"
+
+
+def test_competing_authorizations_and_core_debits(payments: PaymentSetup) -> None:
+    p = payments
+    ids = [p.create("first"), p.create("second")]
+
+    def authorize(index: int) -> str:
+        try:
+            p.payments.confirm(p.owner, ids[index], p.payer, f"confirm-{index}")
+            return "ok"
+        except LedgerError as error:
+            return error.code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = [
+            future.result(timeout=10) for future in [pool.submit(authorize, i) for i in range(2)]
+        ]
+    assert sorted(results) == ["insufficient_funds", "ok"]
+    with p.provider.read() as session:
+        assert session.reserved(p.payer, p.clock.now().isoformat()) == 600
+    p.ledger.transfer(Transfer(p.payer, p.receiver, "INR", 400), "spend-unreserved")
+    with pytest.raises(LedgerError):
+        p.ledger.transfer(Transfer(p.payer, p.receiver, "INR", 1), "overspend")
+    assert reconcile(p.provider).status == "ok"
+
+
+def test_invalid_transitions_ownership_and_currencies(payments: PaymentSetup) -> None:
+    p = payments
+    intent = p.create()
+    with pytest.raises(LedgerError):
+        p.payments.capture(p.owner, intent, "premature")
+    with pytest.raises(LedgerError):
+        p.payments.get("mer_other", intent)
+    with pytest.raises(LedgerError):
+        p.payments.get(p.owner, "pi_missing")
+    with pytest.raises(LedgerError):
+        p.payments.create(p.owner, p.payer, "INR", 10, "wrong-kind")
+    with pytest.raises(LedgerError):
+        p.payments.create(p.owner, p.merchant, "USD", 10, "wrong-currency")
+    with pytest.raises(LedgerError):
+        p.payments.confirm(p.owner, intent, p.merchant, "wrong-payer")
+    usd = p.ledger.create_wallet("USD").id
+    with pytest.raises(LedgerError):
+        p.payments.confirm(p.owner, intent, usd, "wrong-payer-currency")
+    p.payments.confirm(p.owner, intent, p.payer, "confirm")
+    with pytest.raises(LedgerError):
+        p.payments.capture(p.owner, intent, "overcapture", 601)
+    p.payments.capture(p.owner, intent, "capture", 600)
+    with pytest.raises(LedgerError):
+        p.payments.capture(p.owner, intent, "double")
+    with pytest.raises(LedgerError):
+        p.payments.cancel(p.owner, intent, "cancel-captured")
+
+
+def test_capture_rolls_back_everything(payments: PaymentSetup) -> None:
+    p = payments
+    intent = p.create()
+    p.payments.confirm(p.owner, intent, p.payer, "confirm")
+    with p.provider.connect() as connection:
+        connection.execute(
+            "CREATE TRIGGER fail_capture BEFORE INSERT ON events WHEN NEW.type='CAPTURE' BEGIN SELECT RAISE(ABORT,'injected'); END"
+        )
+    with pytest.raises(StorageError):
+        p.payments.capture(p.owner, intent, "capture")
+    assert p.payments.get(p.owner, intent).status == "AUTHORIZED"
+    assert p.ledger.wallet(p.payer).balance == 1000
+    with p.provider.read() as session:
+        assert session.reserved(p.payer, p.clock.now().isoformat()) == 600
+    with p.provider.connect() as connection:
+        assert (
+            connection.execute(
+                "SELECT count(*) FROM idempotency_keys WHERE key='capture'"
+            ).fetchone()[0]
+            == 0
+        )
+        assert (
+            connection.execute("SELECT count(*) FROM transactions WHERE type='CAPTURE'").fetchone()[
+                0
+            ]
+            == 0
+        )
+        connection.execute("DROP TRIGGER fail_capture")
+    p.payments.capture(p.owner, intent, "capture")
+    assert reconcile(p.provider).status == "ok"
+
+
+def test_http_payments_and_disable_preserves_live_holds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LEDGER_DATABASE", str(tmp_path / "http.sqlite"))
+    monkeypatch.setenv("LEDGER_EXTENSIONS", "merchants,payments")
+    with TestClient(app) as client:
+        merchant = app.state.merchants.provision("Shop", "INR", KEY)
+        payer = app.state.ledger.create_wallet("INR").id
+        receiver = app.state.ledger.create_wallet("INR").id
+        app.state.ledger.seed(payer, 1000)
+        headers = {"X-API-Key": KEY, "Idempotency-Key": "http-create"}
+        assert client.post("/v1/payment-intents", json={}).status_code == 401
+        created = client.post(
+            "/v1/payment-intents",
+            headers=headers,
+            json={
+                "merchant_account_id": merchant["account_id"],
+                "currency": "INR",
+                "amount_minor": 600,
+            },
+        )
+        assert created.status_code == 201
+        path = "/v1/payment-intents/" + created.json()["id"]
+        headers["Idempotency-Key"] = "http-confirm"
+        assert (
+            client.post(
+                path + "/confirm", headers=headers, json={"payer_account_id": payer}
+            ).status_code
+            == 201
+        )
+        assert client.get(path, headers=headers).json()["status"] == "AUTHORIZED"
+    monkeypatch.setenv("LEDGER_EXTENSIONS", "")
+    with TestClient(app) as client:
+        assert client.get(path, headers=headers).status_code == 404
+        assert (
+            client.post(
+                "/v1/transfers",
+                headers={"Idempotency-Key": "disabled-spend"},
+                json={
+                    "source_account_id": payer,
+                    "destination_account_id": receiver,
+                    "currency": "INR",
+                    "amount_minor": 401,
+                },
+            ).status_code
+            == 409
+        )
+    monkeypatch.setenv("LEDGER_EXTENSIONS", "merchants,payments")
+    with TestClient(app) as client:
+        headers["Idempotency-Key"] = "http-capture"
+        assert client.post(path + "/capture", headers=headers).status_code == 201
+        headers["Idempotency-Key"] = "invalid-cancel"
+        assert client.post(path + "/cancel", headers=headers).status_code == 409
+        assert (
+            client.post(
+                "/v1/payment-intents",
+                headers={**headers, "Idempotency-Key": "bad key"},
+                json={
+                    "merchant_account_id": merchant["account_id"],
+                    "currency": "INR",
+                    "amount_minor": 600,
+                },
+            ).status_code
+            == 422
+        )
