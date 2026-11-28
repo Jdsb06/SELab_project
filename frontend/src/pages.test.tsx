@@ -10,7 +10,8 @@ import { Wallets } from "./Wallets";
 import { Transfers } from "./Transfers";
 import { Ledger } from "./Ledger";
 import { Payouts } from "./Payouts";
-import { Payments, Reconciliation, Unavailable } from "./Panels";
+import { WebhookDeliveries } from "./WebhookDeliveries";
+import { Payments, Reconciliation } from "./Panels";
 import App from "./App";
 const change = (label: string, value: string) =>
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -232,11 +233,54 @@ test("payout can be retried with the same payload and inspected", async () => {
     expect(request.mock.calls[2][0]).toBe("/v1/payouts/txn_payout");
 });
 
-test("unavailable webhook replay stays explicit", () => {
-    render(<Unavailable />);
+test("webhook list, inspection and keyed replay use the same delivery", async () => {
+    request.mockImplementation(
+        async (url: string) =>
+            new Response(
+                JSON.stringify(
+                    url === "/v1/webhook-deliveries"
+                        ? [
+                              {
+                                  id: "delivery_one",
+                                  event_id: "evt_one",
+                                  status: "DEAD",
+                                  attempts: 6,
+                              },
+                          ]
+                        : { id: "delivery_one", status: "PENDING" },
+                ),
+            ),
+    );
+    render(<WebhookDeliveries />);
     expect(
         screen.getByRole("button", { name: "Replay delivery" }),
     ).toBeDisabled();
+    click("Load deliveries");
+    await screen.findByText("DEAD");
+    click("delivery_one");
+    await waitFor(() =>
+        expect(request.mock.calls[1][0]).toBe(
+            "/v1/webhook-deliveries/delivery_one",
+        ),
+    );
+    click("Replay delivery");
+    await screen.findByRole("button", { name: "Start another replay" });
+    click("Replay delivery");
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(4));
+    expect(request.mock.calls[2][0]).toBe(
+        "/v1/webhook-deliveries/delivery_one/replay",
+    );
+    expect(request.mock.calls[3][1].headers["Idempotency-Key"]).toBe(
+        request.mock.calls[2][1].headers["Idempotency-Key"],
+    );
+    click("Start another replay");
+    change("Delivery ID", "delivery_two");
+    click("Inspect delivery");
+    await waitFor(() =>
+        expect(request.mock.calls[4][0]).toBe(
+            "/v1/webhook-deliveries/delivery_two",
+        ),
+    );
 });
 test("all routes and network banner remain accessible", async () => {
     request.mockRejectedValue(Error("offline"));

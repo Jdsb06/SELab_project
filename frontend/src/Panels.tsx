@@ -246,14 +246,3 @@ export function Payments() {
         </>
     );
 }
-export function Unavailable() {
-    return (
-        <Panel title="Webhook delivery log">
-            <p className="notice">
-                Delivery inspection and replay require documented EXT-6
-                endpoints.
-            </p>
-            <button disabled>Replay delivery</button>
-        </Panel>
-    );
-}

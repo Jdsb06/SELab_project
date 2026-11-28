@@ -26,6 +26,8 @@ from app.extensions.payment_api import router as payment_router
 from app.extensions.payments import PaymentService
 from app.extensions.payout_api import router as payout_router
 from app.extensions.payouts import PayoutService
+from app.extensions.webhook_api import router as webhook_router
+from app.extensions.webhooks import WebhookService
 from app.providers.interfaces import DatabaseBusy, StorageError
 from app.providers.sqlite import SQLiteProvider
 
@@ -47,9 +49,13 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
             else Path(__file__).resolve().parent.parent / "frontend" / "dist"
         ),
     )
-    provider = SQLiteProvider(os.environ.get("LEDGER_DATABASE", "ledger.sqlite"))
+    provider = SQLiteProvider(
+        os.environ.get("LEDGER_DATABASE", "ledger.sqlite"),
+        deliver_webhooks="webhooks" in application.state.extensions.enabled,
+    )
     provider.initialize()
     application.state.ledger = LedgerService(provider)
+    application.state.webhooks = WebhookService(provider)
     application.state.history = HistoryService(provider)
     application.state.payouts = PayoutService(provider)
     application.state.merchants = MerchantService(provider)
@@ -73,6 +79,7 @@ app.include_router(merchant_router)
 app.include_router(payment_router)
 app.include_router(payout_router)
 app.include_router(history_router)
+app.include_router(webhook_router)
 
 
 @app.middleware("http")

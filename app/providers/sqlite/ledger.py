@@ -16,11 +16,13 @@ from app.providers.interfaces import (
     TransactionRecord,
 )
 from app.providers.sqlite.merchants import SQLiteMerchantSession
+from app.providers.sqlite.webhooks import SQLiteWebhookSession
 
 
-class SQLiteLedgerSession(SQLiteMerchantSession):
-    def __init__(self, connection: sqlite3.Connection) -> None:
+class SQLiteLedgerSession(SQLiteMerchantSession, SQLiteWebhookSession):
+    def __init__(self, connection: sqlite3.Connection, *, deliver_webhooks: bool = False) -> None:
         self.connection = connection
+        self.deliver_webhooks = deliver_webhooks
 
     def user_exists(self, user_id: str) -> bool:
         return (
@@ -222,3 +224,5 @@ class SQLiteLedgerSession(SQLiteMerchantSession):
             "INSERT INTO events (id,txn_id,type,payload_json,created_at) VALUES (?,?,?,?,?)",
             (id, transaction.id, transaction.kind, body, transaction.created_at),
         )
+        if self.deliver_webhooks:
+            self.enqueue_event(id, transaction.id, transaction.created_at)

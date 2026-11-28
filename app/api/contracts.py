@@ -2,7 +2,7 @@
 
 from typing import Annotated, Any, Literal, cast
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, Security
+from fastapi import APIRouter, Depends, Header, Request, Response
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -156,7 +156,9 @@ class PaymentIntent(PaymentIntentCreate):
 
 
 class WebhookCreate(DTO):
-    url: str = Field(pattern=r"^https://", examples=["https://merchant.example/events"])
+    url: str = Field(
+        pattern=r"^https://", max_length=2048, examples=["https://merchant.example/events"]
+    )
 
 
 class WebhookEndpoint(WebhookCreate):
@@ -190,10 +192,6 @@ class Payout(DTO):
 
 class FeeCreate(TransferCreate):
     pass
-
-
-def skeleton() -> None:
-    raise HTTPException(status_code=501, detail="Design-stage skeleton")
 
 
 ERROR_CODES = {
@@ -296,31 +294,3 @@ def reverse(
 ) -> Response:
     result = ledger.reverse(txn_id, idempotency_key, body.reason if body else None)
     return Response(result.body, status_code=result.status_code, media_type="application/json")
-
-
-@router.post(
-    "/webhook-endpoints",
-    response_model=WebhookEndpoint,
-    status_code=201,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def webhook(body: WebhookCreate, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.delete(
-    "/webhook-endpoints/{endpoint_id}",
-    status_code=204,
-    responses=ERRORS,
-    dependencies=[Security(merchant_key)],
-)
-def disable_webhook(endpoint_id: Identifier, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.get(
-    "/events", response_model=EventPage, responses=ERRORS, dependencies=[Security(merchant_key)]
-)
-def events(cursor: str | None = None, limit: Annotated[int, Field(ge=1, le=100)] = 50) -> None:
-    skeleton()

@@ -2,8 +2,7 @@
 
 The dashboard is served by the API at `/app`. Credentials are held in memory
 and disappear on reload. All financial actions call documented endpoints.
-No deposit action is available. The webhook delivery backend gaps
-listed below prevent claiming full EXT-9 completion.
+Funding remains a terminal-only demo operation.
 
 ## Start from a clean checkout
 
@@ -88,7 +87,12 @@ account, currency and amount to request simulated settlement. Retry last payout
 reuses the request and its idempotency key. Inspect payout loads the committed
 state and ledger entries by ID with the same merchant credential.
 
-Webhook delivery inspection and replay remain pending.
+Enable `webhooks` with `merchants`, configure the merchant signing secret and
+run the outbox worker according to the [webhook contract](design/webhook-delivery.md).
+Load deliveries to see the recent merchant-owned records. Select a record
+or enter its ID to inspect its status and attempts. Replay queues another
+cycle with the same event ID. Retry an uncertain submission with the same
+replay button, or explicitly start another replay for a later terminal cycle.
 
 ## Verification and disabling
 

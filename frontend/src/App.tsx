@@ -1,4 +1,5 @@
-import { Reconciliation, Payments, Unavailable } from "./Panels";
+import { Reconciliation, Payments } from "./Panels";
+import { WebhookDeliveries } from "./WebhookDeliveries";
 import { Payouts } from "./Payouts";
 import { Ledger } from "./Ledger";
 import { Wallets } from "./Wallets";
@@ -160,7 +161,7 @@ export default function App() {
                                 ) : page === "Payouts" ? (
                                     <Payouts />
                                 ) : (
-                                    <Unavailable />
+                                    <WebhookDeliveries />
                                 )}
                             </div>
                         </Boundary>
