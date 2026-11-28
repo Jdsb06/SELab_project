@@ -87,7 +87,7 @@ refunds <= captured amount and current merchant funds in the same write unit.
 Fees are retained by the platform; a merchant must have enough funds to cover
 the gross requested refund. Partial/full refunds transition to
 PARTIALLY_REFUNDED/REFUNDED, preserve capture history, and record a transaction
-link for every refund. Concurrent refunds cannot exceed the capture.
+link for every refund. GET on the same refunds path lists linked transaction IDs. Concurrent refunds cannot exceed the capture.
 
 ## Storage, providers and evidence
 

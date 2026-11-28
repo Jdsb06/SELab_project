@@ -28,7 +28,7 @@ Disable the fees module while keeping merchants and payments enabled to make fut
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-3, NFR-2, TQ-6, SE-6 | #40 | Pending human review of this task branch | Red: pytest tests/unit/test_capture_fees.py -q failed because the fee module did not exist. Green: make check passed 230 tests with 96.03% coverage, Ruff and strict mypy. Hypothesis compares exact results throughout the int64 amount range; explicit tests cover floor rounding, zero and 100% fees, invalid configuration, balanced posting and rollback of a newly created fee account. | local-check | PENDING-HUMAN: Distill atomic integer capture fees decisions and record the significant AI session. |
+| [EXT-1 through EXT-4](../srs/SRS-1.2-amendment.md) and the requirements above | [#40](https://github.com/Jdsb06/SELab_project/issues/40) | [#73](https://github.com/Jdsb06/SELab_project/pull/73) | [Checked fee boundaries](../../tests/unit/test_capture_fees.py) | [local-check](../../skills/local-check/SKILL.md) | PENDING-HUMAN: Distill checked fee boundaries decisions and record the significant AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

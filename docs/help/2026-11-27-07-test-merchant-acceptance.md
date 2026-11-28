@@ -28,7 +28,7 @@ Revert this test commit if the harness itself is defective; retain equivalent ac
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-1–EXT-4, TQ-3, TQ-4, TQ-5, NFR-4, NFR-6 | #38, #39, #40, #41 | Pending human review of this task branch | pytest tests/e2e/test_merchant_workflow.py tests/integration/test_payments.py -q: 16 passed. make check: 236 passed with 96.71% coverage; Ruff and strict mypy passed. make build produced the wheel. This commit adds acceptance evidence for behavior already implemented by the test-first prerequisite commits; it introduces no new runtime behavior needing a red phase. | local-check | PENDING-HUMAN: Distill merchant http and restart acceptance decisions and record the significant AI session. |
+| [EXT-1 through EXT-4](../srs/SRS-1.2-amendment.md) and the requirements above | [#38](https://github.com/Jdsb06/SELab_project/issues/38), [#39](https://github.com/Jdsb06/SELab_project/issues/39), [#40](https://github.com/Jdsb06/SELab_project/issues/40), [#41](https://github.com/Jdsb06/SELab_project/issues/41) | [#75](https://github.com/Jdsb06/SELab_project/pull/75) | [Real HTTP and restart](../../tests/e2e/test_merchant_workflow.py) | [local-check](../../skills/local-check/SKILL.md) | PENDING-HUMAN: Distill real http and restart decisions and record the significant AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

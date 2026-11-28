@@ -28,7 +28,7 @@ Disable merchants at startup to hide its routes without deleting committed histo
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-1, NFR-3, NFR-5, SE-6, TQ-8 | #38 | Pending human review of this task branch | Red: pytest tests/integration/test_merchants.py -q failed collection because extension configuration did not exist. Green: the same suite passed 15 tests. make check passed 201 tests with 95.67% coverage, Ruff and strict mypy. OpenAPI drift and all existing core tests passed. No threshold or test skip was introduced. | local-check | PENDING-HUMAN: Distill merchant credentials and activation decisions and record the significant AI session. |
+| [EXT-1 through EXT-4](../srs/SRS-1.2-amendment.md) and the requirements above | [#38](https://github.com/Jdsb06/SELab_project/issues/38) | [#71](https://github.com/Jdsb06/SELab_project/pull/71) | [Credential lifecycle](../../tests/integration/test_merchants.py) | [local-check](../../skills/local-check/SKILL.md) | PENDING-HUMAN: Distill credential lifecycle decisions and record the significant AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

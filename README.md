@@ -124,3 +124,17 @@ Read the [frozen SRS v1.1](docs/srs/Financial_Ledger_SRS_2.pdf), the
 covers branches, hooks, PR review and releasing. Day 1 includes the human-guided
 [brain-ingest skill](skills/brain-ingest/SKILL.md) and its
 [Stage 1 evaluation record](docs/testing/stage-1-skill-evaluation.md).
+
+## Optional local merchant payments
+
+EXT-1 through EXT-4 add local merchant provisioning, hashed scoped keys,
+600-second authorization holds, atomic full capture with optional integer
+fees, and linked partial/full refunds. Enable them explicitly with
+`LEDGER_EXTENSIONS=merchants,payments,fees,refunds`; the default remains empty.
+`LEDGER_PLATFORM_FEE_BPS` configures optional capture fees (0..10000).
+
+Follow the [merchant guide](docs/user-guide-merchants.md) for local provisioning,
+CLI-only demo funding, payment/replay/refund examples, credential rotation and
+feature-off behavior. `make check` includes a real HTTP merchant workflow on a
+fresh database. Merchant prerequisites do not include the later dashboard,
+payouts, webhook delivery, statements or rate limiting.
