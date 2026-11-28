@@ -157,7 +157,7 @@ python -m pytest -q -p no:cacheprovider tests/e2e/test_wallet_workflows.py tests
 - The transfer note now covers what happens when SQLite's write-lock wait expires. The API returns a retryable `503 database_busy` and the client can reuse the same key and transfer details. That case is distinct from `409 idempotency_conflict` for reusing a key with a different amount. [AWS retry guidance](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_idempotent.html) · [MDN header reference](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Idempotency-Key) · [API error mapping](../app/main.py#L206) · [Lock timeout test](../tests/integration/test_atomic_transfer.py#L97)
 - The Stage 3 review now links Kanav's approval and distinguishes the reviewed PR head, the merge commit, and the later smoke run. The release note uses #87 as its merge example. [GitHub branch protection documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [Kanav's approval](https://github.com/Jdsb06/SELab_project/pull/64#pullrequestreview-6045140626) · [Days 1–6 closeout PR](https://github.com/Jdsb06/SELab_project/pull/87)
 
-The preflights and validators cover the documented checks. Jdsb06's source review and an independent teammate review are pending for this follow-up.
+The preflights and validators cover the documented checks. I manually reviewed both research notes, their sources, and the vault links
 
 ## 2026-11-29 — Days 1–6 closeout session note
 
