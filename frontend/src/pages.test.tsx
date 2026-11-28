@@ -101,6 +101,7 @@ test("ledger links reversal confirmation and paginated history", async () => {
                           }
                         : {
                               id: "txn_one",
+                              type: "TRANSFER",
                               reversal_of: "txn_old",
                               reversed_by: "txn_new",
                           },
@@ -111,6 +112,11 @@ test("ledger links reversal confirmation and paginated history", async () => {
     change("Transaction ID", "txn_one");
     click("Inspect transaction");
     await screen.findByRole("button", { name: "Reverse" });
+    change("Transaction ID", "txn_other");
+    expect(
+        screen.queryByRole("button", { name: "Reverse" }),
+    ).not.toBeInTheDocument();
+    change("Transaction ID", "txn_one");
     click("Reverse");
     click("Keep original");
     click("Reverse");
@@ -281,6 +287,19 @@ test("webhook list, inspection and keyed replay use the same delivery", async ()
             "/v1/webhook-deliveries/delivery_two",
         ),
     );
+});
+test("skip link focuses the current page without changing navigation", async () => {
+    request.mockImplementation(async () => new Response('{"status":"ok"}'));
+    location.hash = "#Ledger";
+    render(<App />);
+    click("Skip to content");
+    expect(screen.getByRole("main")).toHaveFocus();
+    expect(location.hash).toBe("#Ledger");
+    expect(
+        screen.getByRole("heading", { name: "Ledger", exact: true }),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(request).toHaveBeenCalled());
+    location.hash = "";
 });
 test("all routes and network banner remain accessible", async () => {
     request.mockRejectedValue(Error("offline"));

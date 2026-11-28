@@ -6,7 +6,8 @@ export function Ledger() {
     const [id, setId] = useState("");
     const [confirm, setConfirm] = useState(false);
     const data = task.data as {
-        id?: string;
+        id: string;
+        type: string;
         reversal_of?: string;
         reversed_by?: string;
     } | null;
@@ -15,6 +16,7 @@ export function Ledger() {
             <Panel title="Immutable transaction">
                 <Field
                     label="Transaction ID"
+                    disabled={task.busy}
                     value={id}
                     onChange={(e) => {
                         setId(e.target.value);
@@ -31,12 +33,15 @@ export function Ledger() {
                 >
                     Inspect transaction
                 </button>
-                {data?.id && (
+                {data?.id === id && (
                     <>
                         <div className="actions">
-                            <button onClick={() => setConfirm(true)}>
-                                Reverse
-                            </button>
+                            {(data.type === "TRANSFER" ||
+                                data.type === "SEED") && (
+                                <button onClick={() => setConfirm(true)}>
+                                    Reverse
+                                </button>
+                            )}
                             {[data.reversal_of, data.reversed_by]
                                 .filter(Boolean)
                                 .map((link) => (
@@ -44,6 +49,7 @@ export function Ledger() {
                                         key={link}
                                         onClick={() => {
                                             setId(link!);
+                                            setConfirm(false);
                                             void task.run(
                                                 "/v1/transactions/" +
                                                     encodeURIComponent(link!),
@@ -64,14 +70,27 @@ export function Ledger() {
                                 <button
                                     onClick={() => {
                                         setConfirm(false);
-                                        void task.run(
-                                            "/v1/transactions/" +
-                                                encodeURIComponent(data.id!) +
-                                                "/reversal",
-                                            "POST",
-                                            undefined,
-                                            "rev_" + crypto.randomUUID(),
-                                        );
+                                        void task
+                                            .run(
+                                                "/v1/transactions/" +
+                                                    encodeURIComponent(
+                                                        data.id,
+                                                    ) +
+                                                    "/reversal",
+                                                "POST",
+                                                undefined,
+                                                "rev_" + crypto.randomUUID(),
+                                            )
+                                            .then((record) => {
+                                                if (record)
+                                                    setId(
+                                                        (
+                                                            record as {
+                                                                id: string;
+                                                            }
+                                                        ).id,
+                                                    );
+                                            });
                                     }}
                                 >
                                     Confirm reversal
