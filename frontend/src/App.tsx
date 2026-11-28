@@ -1,3 +1,4 @@
+import { Ledger } from "./Ledger";
 import { Wallets } from "./Wallets";
 import { Transfers } from "./Transfers";
 import { Component, useEffect, useState, type ReactNode } from "react";
@@ -144,10 +145,18 @@ export default function App() {
                         )}
                         <Boundary>
                             <div className="page-content">
-                                <p>
-                                    Choose an operation to inspect committed
-                                    ledger state.
-                                </p>
+                                {page === "Wallets" ? (
+                                    <Wallets />
+                                ) : page === "Transfers" ? (
+                                    <Transfers />
+                                ) : page === "Ledger" ? (
+                                    <Ledger />
+                                ) : (
+                                    <p>
+                                        Choose an operation to inspect committed
+                                        ledger state.
+                                    </p>
+                                )}
                             </div>
                         </Boundary>
                         <footer>

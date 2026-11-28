@@ -13,3 +13,7 @@ test("accessible shell and memory credentials", () => {
     fireEvent.click(screen.getByText("Dark theme"));
     expect(screen.getByText("Light theme")).toBeInTheDocument();
 });
+test("wallet route renders the actual operation", () => {
+    render(<App />);
+    expect(screen.getByText("Open a wallet")).toBeInTheDocument();
+});

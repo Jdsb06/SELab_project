@@ -38,3 +38,4 @@
 - [2026-11-27-11-feat-dashboard-client.md](2026-11-27-11-feat-dashboard-client.md)
 - [2026-11-27-12-feat-dashboard-shell.md](2026-11-27-12-feat-dashboard-shell.md)
 - [2026-11-27-13-feat-dashboard-wallets.md](2026-11-27-13-feat-dashboard-wallets.md)
+- [2026-11-27-14-feat-dashboard-ledger.md](2026-11-27-14-feat-dashboard-ledger.md)
