@@ -26,3 +26,6 @@ node_modules/
 ledger.sqlite*
 
 brain/.obsidian/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
