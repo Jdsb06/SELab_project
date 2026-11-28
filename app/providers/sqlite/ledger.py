@@ -14,9 +14,10 @@ from app.providers.interfaces import (
     StoredResponse,
     TransactionRecord,
 )
+from app.providers.sqlite.merchants import SQLiteMerchantSession
 
 
-class SQLiteLedgerSession:
+class SQLiteLedgerSession(SQLiteMerchantSession):
     def __init__(self, connection: sqlite3.Connection) -> None:
         self.connection = connection
 

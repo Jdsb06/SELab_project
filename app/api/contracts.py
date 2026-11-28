@@ -142,15 +142,6 @@ class PaymentIntent(PaymentIntentCreate):
     refunded_minor: int = Field(ge=0)
 
 
-class ApiKeyCreate(DTO):
-    user_id: Identifier
-
-
-class ApiKeyIssued(DTO):
-    id: Identifier
-    key: str = Field(description="Shown once; persistence stores only a hash")
-
-
 class WebhookCreate(DTO):
     url: str = Field(pattern=r"^https://", examples=["https://merchant.example/events"])
 
@@ -296,27 +287,6 @@ def reverse(
 ) -> Response:
     result = ledger.reverse(txn_id, idempotency_key, body.reason if body else None)
     return Response(result.body, status_code=result.status_code, media_type="application/json")
-
-
-@router.post(
-    "/admin/api-keys",
-    response_model=ApiKeyIssued,
-    status_code=201,
-    responses=ERRORS,
-    dependencies=[Security(admin_key)],
-)
-def issue_key(body: ApiKeyCreate, idempotency_key: Key) -> None:
-    skeleton()
-
-
-@router.delete(
-    "/admin/api-keys/{key_id}",
-    status_code=204,
-    responses=ERRORS,
-    dependencies=[Security(admin_key)],
-)
-def revoke_key(key_id: Identifier, idempotency_key: Key) -> None:
-    skeleton()
 
 
 @router.post(

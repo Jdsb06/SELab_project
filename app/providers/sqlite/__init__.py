@@ -8,7 +8,8 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from time import monotonic_ns
 
-from app.providers.interfaces import DatabaseBusy, LedgerSession, StorageError
+from app.providers.interfaces import DatabaseBusy, StorageError
+from app.providers.merchants import MerchantSession
 from app.providers.sqlite.ledger import SQLiteLedgerSession
 
 MIGRATIONS = Path(__file__).with_name("migrations")
@@ -145,7 +146,7 @@ class SQLiteProvider:
             raise StorageError("SQLite operation failed") from error
 
     @contextmanager
-    def read(self) -> Iterator[LedgerSession]:
+    def read(self) -> Iterator[MerchantSession]:
         with self._connection(read_only=True) as connection:
             connection.execute("PRAGMA query_only=ON")
             connection.execute("BEGIN")
@@ -155,6 +156,6 @@ class SQLiteProvider:
                 connection.rollback()
 
     @contextmanager
-    def write(self) -> Iterator[LedgerSession]:
+    def write(self) -> Iterator[MerchantSession]:
         with self._connection() as connection, immediate(connection):
             yield SQLiteLedgerSession(connection)
