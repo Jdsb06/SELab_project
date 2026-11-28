@@ -2,7 +2,7 @@
 
 This matrix follows [SRS v1.1 Appendix B](srs/Financial_Ledger_SRS_2.pdf) and the
 [additive amendment](srs/SRS-1.2-amendment.md). The issue column links each requirement. A Day 1 PR link identifies scaffold,
-policy or other evidence. Planned marks work still to be proposed. A planned test or skill is target verification.
+policy or other evidence. Planned entries describe intended evidence. The [closeout](reports/days-1-6-closeout.md) records current engineering and human acceptance work.
 See the [Day 3 traceability record](testing/day-3-traceability.md) for the core implementation and measured results.
 
 ## Core ledger
@@ -10,8 +10,8 @@ See the [Day 3 traceability record](testing/day-3-traceability.md) for the core 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
 | FR-1 Users, wallets and recorded opening balance | [#1](https://github.com/Jdsb06/SELab_project/issues/1) | [#61](https://github.com/Jdsb06/SELab_project/pull/61) | [Wallet/seed workflow](../tests/e2e/test_wallet_workflows.py) | simulate-transfer | PENDING-HUMAN: Wallet ownership, minor units and test funding. |
-| FR-2 Idempotent keyed transfer and replay | [#2](https://github.com/Jdsb06/SELab_project/issues/2) | [#61](https://github.com/Jdsb06/SELab_project/pull/61) | [Persistent replay](../tests/e2e/test_wallet_workflows.py) | simulate-transfer | PENDING-HUMAN: Persistent idempotency and same-key replay. |
-| FR-3 Concurrent wallet writes | [#3](https://github.com/Jdsb06/SELab_project/issues/3) | [#61](https://github.com/Jdsb06/SELab_project/pull/61) | [WAL workloads](testing/results/concurrency-day3-closeout-2026-11-24.md) | simulate-transfer | PENDING-HUMAN: SQLite transaction boundaries and concurrency experiments. |
+| FR-2 Idempotent keyed transfer and replay | [#2](https://github.com/Jdsb06/SELab_project/issues/2) | [#61](https://github.com/Jdsb06/SELab_project/pull/61) | [Persistent replay](../tests/e2e/test_wallet_workflows.py) | simulate-transfer | [Day 3 retry discussion](../brain/projects/day-3-ai-session.md#what-i-understood-about-retrying-a-transfer) |
+| FR-3 Concurrent wallet writes | [#3](https://github.com/Jdsb06/SELab_project/issues/3) | [#61](https://github.com/Jdsb06/SELab_project/pull/61) | [WAL workloads](testing/results/concurrency-day3-closeout-2026-11-24.md) | simulate-transfer | [Team SQLite concurrency note](../brain/resources/sqlite-concurrency.md) |
 | FR-4 Immutable history and once-only reversal | [#4](https://github.com/Jdsb06/SELab_project/issues/4) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Reversals](../tests/integration/test_reversals.py) | simulate-transfer | PENDING-HUMAN: Append-only history and safe reversal. |
 | FR-5 Administrative reconciliation | [#5](https://github.com/Jdsb06/SELab_project/issues/5) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Real reconciliation](../tests/integration/test_reconciliation.py) | simulate-transfer | PENDING-HUMAN: Snapshot reconciliation and discrepancy reporting. |
 
@@ -31,7 +31,7 @@ See the [Day 3 traceability record](testing/day-3-traceability.md) for the core 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
 | SK-1 Simulated transfer run | [#12](https://github.com/Jdsb06/SELab_project/issues/12) | [Day 3 closeout](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fjdsb06-day3-completion) | [Live skill evaluations](../tests/integration/test_simulate_transfer.py) | simulate-transfer | PENDING-HUMAN: Transfer simulation inputs and expected checks. |
-| SK-2 Local build and smoke run | [#13](https://github.com/Jdsb06/SELab_project/issues/13) | Planned | Stage 2 skill evaluation planned | local-check | PENDING-HUMAN: Build and smoke-test workflow. |
+| SK-2 Local build and smoke run | [#13](https://github.com/Jdsb06/SELab_project/issues/13) | [#62](https://github.com/Jdsb06/SELab_project/pull/62), `b74d85a` | [Local verification test](../tests/unit/test_local_check.py) | local-check | [Stage 2 verification](../brain/projects/stage-2-review.md#results-of-local-verification) |
 | SK-3 Human research ingestion | [#14](https://github.com/Jdsb06/SELab_project/issues/14) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Afeat%2Fskill-brain-validators) | [Stage 1 structure and fixture results](testing/stage-1-skill-evaluation.md); human run pending | brain-ingest | PENDING-HUMAN: Evidence quality, source selection and brain-ingest run. |
 | SK-4 Human vault organization | [#15](https://github.com/Jdsb06/SELab_project/issues/15) | Planned | Stage 2 skill evaluation planned | brain-refine | PENDING-HUMAN: PARA refinement and link repair. |
 | SK-5 Evidence-backed vault query | [#16](https://github.com/Jdsb06/SELab_project/issues/16) | Planned | Stage 2 skill evaluation planned | brain-query | PENDING-HUMAN: Citation and uncertainty conventions. |
@@ -80,10 +80,10 @@ See the [Day 3 traceability record](testing/day-3-traceability.md) for the core 
 | EXT-2 Payment intents, authorization and capture | [#39](https://github.com/Jdsb06/SELab_project/issues/39) | [#72](https://github.com/Jdsb06/SELab_project/pull/72) | [Reserved authorization and capture](../tests/integration/test_payments.py), [HTTP acceptance](../tests/e2e/test_merchant_workflow.py) | local-check; [acceptance #75](https://github.com/Jdsb06/SELab_project/pull/75) | PENDING-HUMAN: Authorization holds and capture invariants. |
 | EXT-3 Platform fees | [#40](https://github.com/Jdsb06/SELab_project/issues/40) | [#73](https://github.com/Jdsb06/SELab_project/pull/73) | [Exact int64 fee arithmetic](../tests/unit/test_capture_fees.py), [HTTP acceptance](../tests/e2e/test_merchant_workflow.py) | local-check; [acceptance #75](https://github.com/Jdsb06/SELab_project/pull/75) | PENDING-HUMAN: Integer fees and rounding policy. |
 | EXT-4 Refunds | [#41](https://github.com/Jdsb06/SELab_project/issues/41) | [#74](https://github.com/Jdsb06/SELab_project/pull/74) | [Linked bounded refunds](../tests/integration/test_payments.py), [HTTP acceptance](../tests/e2e/test_merchant_workflow.py) | local-check; [acceptance #75](https://github.com/Jdsb06/SELab_project/pull/75) | PENDING-HUMAN: Refund limits and immutable correction history. |
-| EXT-5 Simulated payouts | [#42](https://github.com/Jdsb06/SELab_project/issues/42) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned replay and settlement tests | Planned extension checks | PENDING-HUMAN: Simulated payout lifecycle and failure handling. |
-| EXT-6 Events and signed webhooks | [#43](https://github.com/Jdsb06/SELab_project/issues/43) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned signing, retries and delivery tests | Planned extension checks | PENDING-HUMAN: Webhook signing, replay and delivery boundaries. |
-| EXT-7 Pagination and statements | [#44](https://github.com/Jdsb06/SELab_project/issues/44) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned cursor and statement reconciliation tests | Planned extension checks | PENDING-HUMAN: Stable pagination and statement evidence. |
-| EXT-8 Observability and rate limits | [#45](https://github.com/Jdsb06/SELab_project/issues/45) | [Day 1 evidence](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Adocs%2Fstage1-governance) | Planned redaction and limit tests | Planned extension checks | PENDING-HUMAN: Observability redaction and rate-limit policy. |
+| EXT-5 Simulated payouts | [#42](https://github.com/Jdsb06/SELab_project/issues/42) | `843ea7b` · closeout review pending | [Payout settlement and replay](../tests/integration/test_merchant_closeout.py) | local-check and simulate-transfer | PENDING-HUMAN: Simulated payout lifecycle and failure handling. |
+| EXT-6 Events and signed webhooks | [#43](https://github.com/Jdsb06/SELab_project/issues/43) | `9a2890e` · closeout review pending | [Signing, retries and replay](../tests/integration/test_webhook_closeout.py), [HTTPS transport policy](../tests/unit/test_webhook_transport.py) | local-check | PENDING-HUMAN: Webhook signing, replay and delivery boundaries. |
+| EXT-7 Pagination and statements | [#44](https://github.com/Jdsb06/SELab_project/issues/44) | `8307151` · closeout review pending | [Statements and running balances](../tests/integration/test_merchant_closeout.py) | local-check | PENDING-HUMAN: Stable pagination and statement evidence. |
+| EXT-8 Observability and rate limits | [#45](https://github.com/Jdsb06/SELab_project/issues/45) | `61332f6` · closeout review pending | [Redaction and limits](../tests/integration/test_merchant_closeout.py) | local-check | PENDING-HUMAN: Observability redaction and rate-limit policy. |
 
 ## Merchant prerequisite implementation
 
@@ -103,8 +103,10 @@ independent review of the AI-assisted prerequisite implementation.
 EXT-9 follows the [amendment](srs/SRS-1.2-amendment.md) and
 [ADR 0013](adr/0013-dashboard-stack.md). Task branches separately track the
 contract, scaffold, client, shell, wallets, ledger, payment/reconciliation panels,
-acceptance tests, pipeline and user guide. Backend gaps remain acceptance
-blockers rather than mock success. Suggested owners rotate A/B/C/D.
+acceptance tests, pipeline and user guide. The closeout connects payouts,
+account history and webhook delivery to their new backend endpoints. See
+[real browser acceptance](../frontend/e2e/dashboard.spec.ts). Suggested owners
+rotate A/B/C/D.
 
 PENDING-HUMAN: Add EXT-9 issues, UI design notes and independent walkthrough
 of idempotency demonstrations, accessibility and safe credential handling.

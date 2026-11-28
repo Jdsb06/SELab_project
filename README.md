@@ -136,8 +136,11 @@ fees, and linked partial/full refunds. Enable them explicitly with
 Follow the [merchant guide](docs/user-guide-merchants.md) for local provisioning,
 CLI-only demo funding, payment/replay/refund examples, credential rotation and
 feature-off behavior. `make check` includes a real HTTP merchant workflow on a
-fresh database. Merchant prerequisites do not include the later dashboard,
-payouts, webhook delivery, statements or rate limiting.
+fresh database. Optional feature flags add
+[simulated payouts](docs/design/payout-settlement.md),
+[account statements](docs/design/account-statements.md),
+[webhook delivery](docs/design/webhook-delivery.md) and
+[extension observability](docs/api/contract.md).
 
 ## Merchant dashboard (EXT-9)
 
@@ -146,6 +149,7 @@ Run `make fe-setup` and `make fe-build`, then start the API with
 See the [annotated dashboard guide](docs/user-guide-dashboard.md) and
 [browser demo script](docs/demo-script.md). `make check` includes frontend
 lint, strict types, coverage, build and contract type drift. Use `make fe-e2e`
-for browser tests. The dashboard is off by default. History/statements,
-payout settlement and delivery/replay still require missing backend APIs;
-full EXT-9 acceptance remains pending for those capabilities.
+for browser tests. The dashboard and extension APIs default off. Enable the
+feature flags for the panels you want to use. The
+[Days 1–6 closeout](docs/reports/days-1-6-closeout.md) records verification
+and the remaining team acceptance work.

@@ -292,11 +292,11 @@ test("skip link focuses the current page without changing navigation", async () 
     request.mockImplementation(async () => new Response('{"status":"ok"}'));
     location.hash = "#Ledger";
     render(<App />);
-    click("Skip to content");
+    fireEvent.click(screen.getByRole("link", { name: "Skip to content" }));
     expect(screen.getByRole("main")).toHaveFocus();
     expect(location.hash).toBe("#Ledger");
     expect(
-        screen.getByRole("heading", { name: "Ledger", exact: true }),
+        screen.getByRole("heading", { name: /^Ledger$/ }),
     ).toBeInTheDocument();
     await waitFor(() => expect(request).toHaveBeenCalled());
     location.hash = "";

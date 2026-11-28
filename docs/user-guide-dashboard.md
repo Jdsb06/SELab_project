@@ -14,7 +14,7 @@ make fe-setup
 make fe-build
 export LEDGER_DATABASE="$(mktemp -d)/ledger.sqlite"
 export LEDGER_ENV=demo ALLOW_SEEDING=true
-export LEDGER_EXTENSIONS=merchants,payments,fees,refunds
+export LEDGER_EXTENSIONS=merchants,payments,fees,refunds,payouts,history
 export EXT_DASHBOARD=true
 make run
 ```
@@ -104,9 +104,8 @@ make build
 
 Playwright uses a dedicated fresh temporary database and test-only fixtures
 outside the shipped app, runs Chromium and Firefox, and captures screenshots.
-Local Firefox currently fails before test execution because its profile cannot
-be opened; the CI project is enabled and unskipped. Do not treat that as passing
-browser acceptance. Backend and frontend coverage gates remain unchanged.
+Chromium and Firefox verification results are recorded in the [closeout](reports/days-1-6-closeout.md).
+
 
 Restart with `EXT_DASHBOARD=false` to get 404 for `/app` and every asset; core
 API routes remain available. With the flag true, a built bundle is required.
