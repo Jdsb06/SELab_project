@@ -30,7 +30,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Financial Ledger and Digital Wallet API",
-    version="0.2.0",
+    version="1.0.0",
     description="Release 1.0 core wallets, transfers, reversals, and reconciliation.",
     lifespan=lifespan,
     docs_url=None,

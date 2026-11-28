@@ -28,3 +28,4 @@
 - [2026-11-25-02-test-core-http-acceptance.md](2026-11-25-02-test-core-http-acceptance.md)
 - [2026-11-25-03-ci-docker-coverage-gate.md](2026-11-25-03-ci-docker-coverage-gate.md)
 - [2026-11-27-01-docs-day-five-handoff.md](2026-11-27-01-docs-day-five-handoff.md)
+- [2026-11-28-01-cd-core-release-version.md](2026-11-28-01-cd-core-release-version.md)
