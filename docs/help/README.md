@@ -57,3 +57,4 @@
 - [2026-11-28-09-docs-days-one-through-six-closeout.md](2026-11-28-09-docs-days-one-through-six-closeout.md)
 - [2026-11-28-10-fix-public-transaction-boundary.md](2026-11-28-10-fix-public-transaction-boundary.md)
 - [2026-11-28-11-fix-image-verification-helpers.md](2026-11-28-11-fix-image-verification-helpers.md)
+- [2026-11-28-12-fix-runtime-image-packages.md](2026-11-28-12-fix-runtime-image-packages.md)
