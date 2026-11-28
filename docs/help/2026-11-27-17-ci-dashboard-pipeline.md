@@ -4,6 +4,8 @@
 
 Added named frontend lint/types/unit/build/audit/drift jobs and Chromium/Firefox e2e artifact collection. Added a 350000-byte bundle budget, frontend gates in make check and a Node-builder/Python-runtime Dockerfile with an updated restrictive build context.
 
+Changed paths: `.dockerignore`, `.github/workflows/frontend.yml`, `Dockerfile`, `Makefile`, `frontend/budget.mjs`, `frontend/package.json`, `frontend/types-check.mjs`.
+
 ## 2. Why
 
 EXT-9 makes the frozen FR-1 through FR-5 observable through documented HTTP operations. The change keeps integer minor units, provider boundaries and CLI-only seed funding. Inventing successful financial data or persisting credentials was rejected because it would misrepresent ledger correctness.
@@ -28,7 +30,7 @@ Revert this task commit while retaining the preceding dependency branch. Disable
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | Task branch pending human review | actionlint passed after verified binary checksum; make check passed all backend and frontend gates; bundle 243488 bytes; npm audit zero vulnerabilities. Docker runtime contains no Node stage. Local Docker daemon is unavailable; hosted builds remain required. | local-check | PENDING-HUMAN: Distill dashboard-pipeline decisions and record the AI session. |
+| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | [PR #85](https://github.com/Jdsb06/SELab_project/pull/85) | actionlint passed after verified binary checksum; make check passed all backend and frontend gates; bundle 243488 bytes; npm audit zero vulnerabilities. Docker runtime contains no Node stage. Local Docker daemon is unavailable; hosted builds remain required. | local-check | PENDING-HUMAN: Distill dashboard-pipeline decisions and record the AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

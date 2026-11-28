@@ -4,6 +4,8 @@
 
 Added pinned Vite React strict TypeScript, ESLint/Prettier, Vitest/Testing Library, Playwright/axe and Make targets. The committed lockfile resolves the browser toolchain; TypeScript 5.9.3 satisfies the generator and lint peer contracts.
 
+Changed paths: `Makefile`, `frontend/.prettierignore`, `frontend/eslint.config.js`, `frontend/index.html`, `frontend/package-lock.json`, `frontend/package.json`, `frontend/src/main.tsx`, `frontend/src/scaffold.test.ts`, `frontend/src/setup.ts`, `frontend/tsconfig.json`, `frontend/vite.config.ts`.
+
 ## 2. Why
 
 EXT-9 makes the frozen FR-1 through FR-5 observable through documented HTTP operations. The change keeps integer minor units, provider boundaries and CLI-only seed funding. Inventing successful financial data or persisting credentials was rejected because it would misrepresent ledger correctness.
@@ -28,7 +30,7 @@ Revert this task commit while retaining the preceding dependency branch. Disable
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | Task branch pending human review | npm run lint, npm run typecheck, npm test and npm run build passed in frontend; npm audit reported zero vulnerabilities. | local-check | PENDING-HUMAN: Distill dashboard-scaffold decisions and record the AI session. |
+| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | [PR #78](https://github.com/Jdsb06/SELab_project/pull/78) | npm run lint, npm run typecheck, npm test and npm run build passed in frontend; npm audit reported zero vulnerabilities. | local-check | PENDING-HUMAN: Distill dashboard-scaffold decisions and record the AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

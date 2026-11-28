@@ -4,6 +4,8 @@
 
 Generated OpenAPI types and added the request-ID fetch client with lossless JSON numbers, problem errors and Retry-After metadata. Added checked BigInt parsing and exact minor-unit formatting.
 
+Changed paths: `frontend/src/api.test.ts`, `frontend/src/api.ts`, `frontend/src/generated.ts`, `frontend/src/money.test.ts`, `frontend/src/money.ts`.
+
 ## 2. Why
 
 EXT-9 makes the frozen FR-1 through FR-5 observable through documented HTTP operations. The change keeps integer minor units, provider boundaries and CLI-only seed funding. Inventing successful financial data or persisting credentials was rejected because it would misrepresent ledger correctness.
@@ -28,7 +30,7 @@ Revert this task commit while retaining the preceding dependency branch. Disable
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | Task branch pending human review | Vitest passed boundary, invalid amount, lossless parsing, network failure and 429 tests; strict types and build passed. The amount test first failed because the utility was absent. | local-check | PENDING-HUMAN: Distill dashboard-client decisions and record the AI session. |
+| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | [PR #79](https://github.com/Jdsb06/SELab_project/pull/79) | Vitest passed boundary, invalid amount, lossless parsing, network failure and 429 tests; strict types and build passed. The amount test first failed because the utility was absent. | local-check | PENDING-HUMAN: Distill dashboard-client decisions and record the AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

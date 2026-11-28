@@ -4,6 +4,8 @@
 
 Amended SRS v1.2 for pages, accessibility, memory-only credentials, safe amounts and feature-off serving. Added ADR 0013 and traceability with pending human citations. This commit changes documentation only.
 
+Changed paths: `docs/adr/0013-dashboard-stack.md`, `docs/srs/SRS-1.2-amendment.md`, `docs/traceability.md`.
+
 ## 2. Why
 
 EXT-9 makes the frozen FR-1 through FR-5 observable through documented HTTP operations. The change keeps integer minor units, provider boundaries and CLI-only seed funding. Inventing successful financial data or persisting credentials was rejected because it would misrepresent ledger correctness.
@@ -28,7 +30,7 @@ Revert this task commit while retaining the preceding dependency branch. Disable
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | Task branch pending human review | Baseline core checks passed on d68b98d; documentation links and help structure are validated by repository tools. | local-check | PENDING-HUMAN: Distill dashboard-ext9 decisions and record the AI session. |
+| EXT-9, FR-1–FR-5, SE-7 | PENDING-HUMAN: Open EXT-9 issue | [PR #77](https://github.com/Jdsb06/SELab_project/pull/77) | Baseline core checks passed on d68b98d; documentation links and help structure are validated by repository tools. | local-check | PENDING-HUMAN: Distill dashboard-ext9 decisions and record the AI session. |
 
 ## 8. Suggested owner and Conventional Commit message
 

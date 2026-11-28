@@ -116,3 +116,34 @@ test("real replay, conflict, concurrent demo, reversal rejection and corrupt rec
     await expect(page.getByText("FAIL · discrepancies found")).toBeVisible();
     await expect(page.getByText("PASS · ledger reconciles")).toHaveCount(0);
 });
+
+test("401, Retry-After and server failures never appear as pass", async ({
+    page,
+}) => {
+    await page.goto("/app#Reconciliation");
+    await page
+        .getByRole("button", { name: "Run reconciliation", exact: true })
+        .click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    for (const status of [429, 500]) {
+        await page.route("**/v1/admin/reconciliation", (route) =>
+            route.fulfill({
+                status,
+                contentType: "application/problem+json",
+                headers: status === 429 ? { "Retry-After": "2" } : {},
+                body: JSON.stringify({
+                    detail: status === 429 ? "Slow down" : "Scan failed",
+                    request_id: "req_fixture",
+                }),
+            }),
+        );
+        await page
+            .getByRole("button", { name: "Run reconciliation", exact: true })
+            .click();
+        await expect(page.getByRole("alert")).toContainText(
+            status === 429 ? "Retry after 2" : "Scan failed",
+        );
+        await expect(page.getByText("PASS · ledger reconciles")).toHaveCount(0);
+        await page.unroute("**/v1/admin/reconciliation");
+    }
+});

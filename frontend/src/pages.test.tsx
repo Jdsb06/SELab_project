@@ -146,6 +146,9 @@ test("reconciliation errors replace prior pass and failures stay failures", asyn
     );
     click("Run reconciliation");
     await screen.findByText("FAIL · discrepancies found");
+    expect(
+        screen.getByRole("table", { name: "Discrepancies" }),
+    ).toBeInTheDocument();
 });
 test("payment lifecycle and balance use actual operation endpoints", async () => {
     request.mockResolvedValue(
