@@ -2,7 +2,7 @@
 name: local-check
 description: Build, test, start and smoke-check the local ledger service for stage verification.
 metadata:
-  version: "1.0"
+  version: "2.0"
 ---
 
 # local-check
@@ -11,7 +11,8 @@ Trigger: Build, test, start and smoke-check the local ledger service for stage v
 
 1. Run scripts/run.py from this skill with the repository Python environment.
 2. Require PASS for build, tests, server readiness and authenticated empty-state reconciliation.
-3. Record the result in testing evidence; a human records the run in brain/log.md.
+3. For dashboard scope, install the frontend lockfile and pass `--dashboard` to also build and fetch the protected static bundle.
+4. Record the result in testing evidence; a human records the run in brain/log.md.
 
 Expected output: PASS/FAIL per step with server process cleaned up.
 

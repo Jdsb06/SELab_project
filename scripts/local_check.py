@@ -57,7 +57,7 @@ def stop_server(process: subprocess.Popen[bytes]) -> None:
         process.wait(timeout=3)
 
 
-def run() -> int:
+def run(*, dashboard: bool = False) -> int:
     if not command_step("build", [sys.executable, "-m", "build", "--wheel"]):
         for step in ("tests", "server", "fetch"):
             print(f"FAIL {step}: build prerequisite failed")
@@ -65,6 +65,10 @@ def run() -> int:
     if not command_step("tests", [sys.executable, "-m", "pytest", "-q"]):
         for step in ("server", "fetch"):
             print(f"FAIL {step}: tests prerequisite failed")
+        return 1
+    if dashboard and not command_step(
+        "dashboard build", ["npm", "--prefix", "frontend", "run", "build"]
+    ):
         return 1
     port = free_port()
     # This key is generated here, never printed or passed on the command line.
@@ -74,6 +78,8 @@ def run() -> int:
             **os.environ,
             "LEDGER_ADMIN_KEY": key,
             "LEDGER_DATABASE": str(Path(directory) / "check.sqlite"),
+            "LEDGER_EXTENSIONS": "",
+            "EXT_DASHBOARD": "true" if dashboard else "false",
         }
         process = None
         server_ready = False
@@ -107,6 +113,16 @@ def run() -> int:
                 if body.get("account_count") != 0 or body.get("transaction_count") != 0:
                     raise RuntimeError("expected disposable empty state")
             print("PASS fetch (empty ledger reconciliation)", flush=True)
+            if dashboard:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/app", timeout=3) as response:
+                    csp = response.headers.get("Content-Security-Policy", "")
+                    if (
+                        response.status != 200
+                        or "script-src 'self'" not in csp
+                        or b'id="root"' not in response.read()
+                    ):
+                        raise RuntimeError("dashboard smoke failed")
+                print("PASS dashboard fetch (bundle and CSP)", flush=True)
             return 0
         except (OSError, RuntimeError, ValueError) as exc:
             if not server_ready:
@@ -119,8 +135,11 @@ def run() -> int:
 
 
 def main() -> int:
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    return run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--dashboard", action="store_true", help="Build and smoke-check the dashboard bundle."
+    )
+    return run(dashboard=parser.parse_args().dashboard)
 
 
 if __name__ == "__main__":

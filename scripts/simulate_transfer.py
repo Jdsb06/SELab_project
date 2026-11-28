@@ -24,7 +24,7 @@ PARALLEL = (150, 100)
 
 
 @contextmanager
-def demo_server() -> Iterator[tuple[str, dict[str, str]]]:
+def demo_server(*, merchant: bool = False) -> Iterator[tuple[str, dict[str, str]]]:
     port = free_port()
     with TemporaryDirectory(prefix="simulate-transfer-") as directory:
         env = {
@@ -33,6 +33,10 @@ def demo_server() -> Iterator[tuple[str, dict[str, str]]]:
             "LEDGER_ADMIN_KEY": secrets.token_urlsafe(32),
             "LEDGER_ENV": "demo",
             "ALLOW_SEEDING": "true",
+            "LEDGER_EXTENSIONS": "merchants,payments,fees,refunds,payouts" if merchant else "",
+            "LEDGER_PLATFORM_FEE_BPS": "250",
+            "LEDGER_MERCHANT_KEY": "mk_" + secrets.token_urlsafe(32),
+            "EXT_DASHBOARD": "false",
         }
         process = subprocess.Popen(
             [
@@ -172,11 +176,105 @@ def simulate(server: str, env: dict[str, str]) -> None:
     print(f"PASS reconciliation: four transactions, debits=credits={total['INR']} minor units")
 
 
+def simulate_merchant(server: str, env: dict[str, str]) -> None:
+    provision = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "app.merchant_cli",
+            "provision",
+            "--name",
+            "Skill shop",
+            "--currency",
+            "INR",
+        ],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=TIMEOUT,
+    )
+    merchant = json.loads(provision.stdout)
+    account = merchant["account_id"]
+    _, wallet = request(server, "/v1/wallets", body={"currency": "INR"}, status=201)
+    payer = str(wallet["id"])
+    subprocess.run(
+        [sys.executable, "-m", "app.cli", "seed", "--wallet", payer, "--amount", str(OPENING)],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        check=True,
+        timeout=TIMEOUT,
+    )
+    auth = {"X-API-Key": env["LEDGER_MERCHANT_KEY"]}
+
+    def post(path: str, key: str, body: dict[str, object]) -> tuple[bytes, dict[str, Any]]:
+        return request(
+            server, path, body=body, headers={**auth, "Idempotency-Key": key}, status=201
+        )
+
+    _, intent = post(
+        "/v1/payment-intents",
+        "create",
+        {
+            "merchant_account_id": account,
+            "currency": "INR",
+            "amount_minor": 600,
+        },
+    )
+    path = "/v1/payment-intents/" + intent["id"]
+    _, confirmed = post(path + "/confirm", "confirm", {"payer_account_id": payer})
+    require(confirmed["status"] == "AUTHORIZED", "merchant authorization did not reserve funds")
+    raw, capture = post(path + "/capture", "capture", {})
+    replay, _ = post(path + "/capture", "capture", {})
+    require(capture["type"] == "CAPTURE" and replay == raw, "merchant capture did not replay")
+    print("PASS merchant capture: authorization and exact replay")
+
+    _, refund = post(path + "/refunds", "refund", {"amount_minor": 100})
+    require(refund["type"] == "REFUND", "merchant refund was not posted")
+    _, payout = post(
+        "/v1/payouts",
+        "payout",
+        {
+            "merchant_account_id": account,
+            "currency": "INR",
+            "amount_minor": 125,
+        },
+    )
+    require(payout["status"] == "SETTLED", "simulated payout did not settle")
+    _, profile = request(server, "/v1/merchants/" + merchant["merchant_id"], headers=auth)
+    _, refreshed = request(server, "/v1/wallets/" + payer)
+    require(
+        profile["accounts"][0]["balance"] == 360 and refreshed["balance"] == 500,
+        "merchant fee, refund or payout balance did not match",
+    )
+    _, report = request(
+        server, "/v1/admin/reconciliation", headers={"X-Admin-Key": env["LEDGER_ADMIN_KEY"]}
+    )
+    require(
+        report["status"] == "ok"
+        and not report["mismatches"]
+        and report["debit_totals"] == report["credit_totals"] == {"INR": 1825},
+        "merchant reconciliation did not pass",
+    )
+    print("PASS merchant refund, payout and reconciliation: debits=credits=1825 minor units")
+
+
 def main(argv: list[str] | None = None) -> int:
-    argparse.ArgumentParser(description=__doc__).parse_args(argv)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--stripe-simulated",
+        action="store_true",
+        help="Verify the local merchant payment lifecycle.",
+    )
+    args = parser.parse_args(argv)
     try:
-        with demo_server() as (server, env):
-            simulate(server, env)
+        with demo_server(merchant=args.stripe_simulated) as (server, env):
+            if args.stripe_simulated:
+                simulate_merchant(server, env)
+            else:
+                simulate(server, env)
     except RuntimeError as error:
         print(f"FAIL simulate-transfer: {error}")
         return 1
