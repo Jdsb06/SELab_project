@@ -106,7 +106,6 @@ Playwright uses a dedicated fresh temporary database and test-only fixtures
 outside the shipped app, runs Chromium and Firefox, and captures screenshots.
 Chromium and Firefox verification results are recorded in the [closeout](reports/days-1-6-closeout.md).
 
-
 Restart with `EXT_DASHBOARD=false` to get 404 for `/app` and every asset; core
 API routes remain available. With the flag true, a built bundle is required.
 Docker builds it in a Node stage and serves it from the Python-only runtime.

@@ -4,7 +4,8 @@
 runtime schema independently and `tests/integration/test_contract.py` compares
 full parsed structures; CI must fail on drift. Edit the contract and DTO/routes
 in the same reviewed change. Never override app.openapi to read the YAML or
-regenerate the file inside the test. The release 1.0 core routes are implemented. The proposed extension routes retain their Stage 2 responses.
+regenerate the file inside the test. The frozen core requirements govern the
+release 1.0 routes. Extension routes use separately documented feature flags.
 
 ## SRS §3.3 mapping
 
@@ -30,31 +31,17 @@ entries and reversal_of/reversed_by links. Each mutation is atomic.
 
 ## Extension API
 
-See the [EXT-6 webhook contract](../design/webhook-delivery.md) for event and delivery endpoints. The older inventory below is design history. See the [EXT-7 account statement contract](../design/account-statements.md) for the current history endpoints. For EXT-1 through EXT-4 use
-[the prerequisite contract](../design/merchant-prerequisites.md) and the current
-OpenAPI snapshot. In particular provisioning/rotation are local, authorization
-holds precede capture, and fees are posted atomically with capture.
-
-The supplied SRS v1.1 has no EXT identifiers/endpoints. The following is the task's
-explicit extension contract, separately traceable from FR-1..5; human Stage 2
-review confirms scope. All paths below are relative to /v1.
-
-| Proposed ID | Endpoints | Auth |
+| Requirement | Contract | Access |
 | --- | --- | --- |
-| EXT-1 | GET /wallets/{wallet_id}/transactions (cursor, limit 1..100) | Public |
-| EXT-2 | POST /admin/api-keys; DELETE /admin/api-keys/{key_id} | AdminKey |
-| EXT-3 | POST /payment-intents; GET /payment-intents/{intent_id}; POST /payment-intents/{intent_id}/capture; POST /payment-intents/{intent_id}/cancel | MerchantKey |
-| EXT-4 | POST /payment-intents/{intent_id}/refunds | MerchantKey |
-| EXT-5 | [Simulated payout creation and inspection](../design/payout-settlement.md) | MerchantKey |
-| EXT-6 | POST /admin/fees | AdminKey |
-| EXT-7 | POST /webhook-endpoints; DELETE /webhook-endpoints/{endpoint_id}; GET /events | MerchantKey |
+| EXT-1–EXT-4 | [Merchant credentials, payments, fees and refunds](../design/merchant-prerequisites.md) | Merchant key, admin key for credential metadata, and local provisioning |
+| EXT-5 | [Simulated payout creation and inspection](../design/payout-settlement.md) | Merchant key |
+| EXT-6 | [Events, subscriptions, deliveries and replay](../design/webhook-delivery.md) | Merchant key |
+| EXT-7 | [Wallet history and merchant statements](../design/account-statements.md) | Admin key for wallets and owner key for merchant accounts |
 
-AdminKey is header X-Admin-Key; MerchantKey is X-API-Key. The Day 3 merchant
-adapter verifies hashed keys, revocation and ownership, never trusts an owner in
-the request. Stub auth header presence is not credential verification for these
-unimplemented routes. The core reconciliation routes require the configured
-admin key. Idempotency-Key is required for extension mutations; do not use
-API keys as idempotency keys. Public wallet creation is not required to be keyed.
+The merchant credential is sent in `X-API-Key`. The server verifies its live
+hash, revocation and resource ownership. The admin credential uses
+`X-Admin-Key`. The API requires an `Idempotency-Key` for each extension mutation.
+Use a separate opaque key for idempotency. Public wallet creation is unkeyed.
 
 A successful keyed retry returns the original status and JSON body, including
 IDs/timestamps. Payload hash mismatch is 409. A concurrent same-key request waits

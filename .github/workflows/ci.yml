@@ -171,7 +171,10 @@ jobs:
       - name: Run the complete end-to-end suite in the built image
         shell: bash
         run: |
-          docker run --rm --volume "$PWD/tests:/srv/ledger/tests:ro" --entrypoint /bin/sh financial-ledger:ci -ec '
+          docker run --rm \
+            --volume "$PWD/tests:/srv/ledger/tests:ro" \
+            --volume "$PWD/scripts:/srv/ledger/scripts:ro" \
+            --entrypoint /bin/sh financial-ledger:ci -ec '
             python -m venv --system-site-packages /tmp/ledger-e2e
             /tmp/ledger-e2e/bin/python -m pip install --no-cache-dir "pytest>=8.3,<10" "httpx>=0.28,<1"
             /tmp/ledger-e2e/bin/python -m pytest -p no:cacheprovider tests/e2e

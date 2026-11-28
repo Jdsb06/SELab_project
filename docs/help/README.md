@@ -56,3 +56,4 @@
 - [2026-11-28-08-test-reconciliation-properties.md](2026-11-28-08-test-reconciliation-properties.md)
 - [2026-11-28-09-docs-days-one-through-six-closeout.md](2026-11-28-09-docs-days-one-through-six-closeout.md)
 - [2026-11-28-10-fix-public-transaction-boundary.md](2026-11-28-10-fix-public-transaction-boundary.md)
+- [2026-11-28-11-fix-image-verification-helpers.md](2026-11-28-11-fix-image-verification-helpers.md)
