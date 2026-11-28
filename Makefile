@@ -30,7 +30,7 @@ run:
 build:
 	$(PY) -m build --wheel
 
-check: lint type cov
+check: lint type cov fe-lint fe-type fe-test fe-build fe-types
 
 help-new:
 	$(PY) -m tools.new_help $(HELP_ARGS)
@@ -42,8 +42,11 @@ fe-lint:
 fe-type:
 	cd frontend && npm run typecheck
 fe-test:
-	cd frontend && npm test
+	cd frontend && npm run coverage
 fe-build:
 	cd frontend && npm run build
 fe-e2e:
 	cd frontend && npm run e2e
+
+fe-types:
+	cd frontend && npm run types:check

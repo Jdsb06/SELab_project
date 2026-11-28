@@ -38,6 +38,7 @@
         "dev": "vite --host 127.0.0.1",
         "e2e": "playwright test",
         "types": "openapi-typescript ../openapi.yaml -o src/generated.ts",
-        "types:check": "npm run types && git diff --exit-code -- src/generated.ts"
+        "types:check": "node types-check.mjs",
+        "budget": "node budget.mjs"
     }
 }

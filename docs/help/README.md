@@ -41,3 +41,4 @@
 - [2026-11-27-14-feat-dashboard-ledger.md](2026-11-27-14-feat-dashboard-ledger.md)
 - [2026-11-27-15-feat-dashboard-panels.md](2026-11-27-15-feat-dashboard-panels.md)
 - [2026-11-27-16-test-dashboard-acceptance.md](2026-11-27-16-test-dashboard-acceptance.md)
+- [2026-11-27-17-ci-dashboard-pipeline.md](2026-11-27-17-ci-dashboard-pipeline.md)
