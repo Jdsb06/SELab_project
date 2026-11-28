@@ -1,3 +1,4 @@
+import { Reconciliation, Payments, Unavailable } from "./Panels";
 import { Ledger } from "./Ledger";
 import { Wallets } from "./Wallets";
 import { Transfers } from "./Transfers";
@@ -151,11 +152,12 @@ export default function App() {
                                     <Transfers />
                                 ) : page === "Ledger" ? (
                                     <Ledger />
+                                ) : page === "Reconciliation" ? (
+                                    <Reconciliation />
+                                ) : page === "Payments" ? (
+                                    <Payments />
                                 ) : (
-                                    <p>
-                                        Choose an operation to inspect committed
-                                        ledger state.
-                                    </p>
+                                    <Unavailable page={page} />
                                 )}
                             </div>
                         </Boundary>
