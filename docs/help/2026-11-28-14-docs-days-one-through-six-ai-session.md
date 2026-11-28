@@ -26,7 +26,7 @@ Open the Days 1–6 closeout session from the vault index. Follow the links to P
 
 ## 5. Risks, edge cases, and what could break
 
-The log attributes the wording and repository verification to Codex. The note cites recorded CI evidence and leaves manual dashboard acceptance and release sign-off with the team.
+Jdsb06 confirmed a manual review of the evidence in PR #88. The session note cites recorded CI results for PR #87. Manual dashboard acceptance and release sign-off remain separate team checks.
 
 ## 6. Rollback / how to revert safely
 
