@@ -29,7 +29,7 @@ an independent teammate.
 | PR | Review |
 | --- | --- |
 | [#70](https://github.com/Jdsb06/SELab_project/pull/70) | Reviewed the hold-aware amendment, ledger boundary, and the existing webhook ADR. Documented the additive contracts before implementation. |
-| [#71](https://github.com/Jdsb06/SELab_project/pull/71) | Checked local provisioning, digest-only persistence, rotation, revocation and merchant isolation. Found public transaction inspection exposed committed merchant postings. Restricted the public route to core types and added a regression. |
+| [#71](https://github.com/Jdsb06/SELab_project/pull/71) | Checked local provisioning, digest-only persistence, rotation, revocation and merchant isolation. Found public transaction inspection exposed committed merchant postings. Restricted public inspection and reversal access to core types and added regressions. |
 | [#72](https://github.com/Jdsb06/SELab_project/pull/72) | Checked single capture, active hold expiry, concurrent spending, and core spending after feature disable. The simulated payment contract authorizes a payer wallet ID within the local demo. |
 | [#73](https://github.com/Jdsb06/SELab_project/pull/73) | Checked integer fee bounds, atomic accounting, and balanced capture with fees. The merchant simulation reconciles the fee with the expected balance. |
 | [#74](https://github.com/Jdsb06/SELab_project/pull/74) | Checked cumulative and concurrent refund limits, exact replay, and retained-fee semantics. |

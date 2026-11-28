@@ -40,7 +40,12 @@ def test_merchant_transaction_is_outside_public_lookup(
 ) -> None:
     _, capture, _ = prepare(tmp_path, monkeypatch, "merchants,payments")
     with TestClient(app) as client:
-        assert client.get(f"/v1/transactions/{capture}").status_code == 404
+        path = f"/v1/transactions/{capture}"
+        assert client.get(path).status_code == 404
+        assert (
+            client.post(path + "/reversal", headers={"Idempotency-Key": "public"}).status_code
+            == 404
+        )
     monkeypatch.setenv("LEDGER_EXTENSIONS", "")
     with TestClient(app) as client:
         assert client.get(f"/v1/transactions/{capture}").status_code == 404
