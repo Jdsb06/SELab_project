@@ -33,5 +33,5 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+[[resources/transfer-idempotency]] records the reasoning behind exact replay,
+changed-payload conflicts, and atomic rollback of the transfer and its saved response.
