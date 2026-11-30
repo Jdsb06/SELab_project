@@ -22,7 +22,8 @@ test:
 	$(PY) -m pytest
 
 cov:
-	$(PY) -m pytest --cov --cov-report=term-missing --cov-report=xml --junitxml=dist/tests.xml
+	$(PY) -m pytest --cov --cov-report=term-missing --cov-report=xml --cov-report=json:dist/coverage.json --junitxml=dist/tests.xml
+	$(PY) -m tools.check_quality branches dist/coverage.json
 
 run:
 	$(PY) -m uvicorn app.main:app --host 127.0.0.1 --port 8000

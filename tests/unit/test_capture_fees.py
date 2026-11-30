@@ -55,3 +55,13 @@ def test_rounding_sweep_conserves_gross_and_matches_euclidean_quotient() -> None
             remainder = gross * bps - fee * 10000
             assert 0 <= remainder < 10000
             assert 0 <= net <= gross and fee + net == gross
+
+
+def test_fee_argument_errors_distinguish_capture_amount_and_rate() -> None:
+    with pytest.raises(ValueError, match="^Capture amount must be positive$"):
+        basis_point_fee(0, "USD", 250)
+    with pytest.raises(
+        ValueError, match="^Fee basis points must be an integer from 0 through 10000$"
+    ):
+        basis_point_fee(99, "INR", 10001)
+    assert basis_point_fee(1000, "USD", 250).currency == "USD"

@@ -35,7 +35,7 @@ packages = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["stateful: generated ledger operation sequences"]
+markers = ["stateful: generated ledger operation sequences", "performance: local endpoint p95 budgets"]
 
 [tool.ruff]
 target-version = "py312"
@@ -56,3 +56,9 @@ source = ["app", "tools", "scripts"]
 [tool.coverage.report]
 fail_under = 92
 show_missing = true
+
+[tool.mutmut]
+source_paths = ["app/domain"]
+also_copy = ["app/extensions", "app/__init__.py", "tools"]
+pytest_add_cli_args = ["--noconftest", "--hypothesis-seed=710"]
+pytest_add_cli_args_test_selection = ["tests/unit/test_capture_fees.py", "tests/unit/test_ledger_rules.py"]

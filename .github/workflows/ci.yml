@@ -67,7 +67,9 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: coverage-python-${{ matrix.python-version }}
-          path: coverage.xml
+          path: |
+            coverage.xml
+            dist/coverage.json
           if-no-files-found: error
           retention-days: 14
 
