@@ -14,7 +14,7 @@ Coverage is scoped to the disposable demo and the published application contract
 | API7 Server-side request forgery | [HTTPS transport policy checks](../../tests/unit/test_webhook_transport.py). |
 | API8 Configuration | [Default-off dashboard and security headers](../../tests/integration/test_dashboard.py), plus [structured log redaction](../../tests/security/test_day7_boundaries.py). |
 | API9 Inventory | [OpenAPI validation and route equality](../../tests/integration/test_contract.py). |
-| API10 External API consumption | [Webhook signature and retry integration](../../tests/integration/test_webhook_closeout.py) and [delivery lease recovery](../../tests/integration/test_day7_recovery.py). Verification of sender output is covered. A recipient-side freshness policy remains unverified. |
+| API10 External API consumption | [Webhook signature and retry integration](../../tests/integration/test_webhook_closeout.py) and [delivery lease recovery](../../tests/integration/test_day7_recovery.py). The disposable receiver accepted the emitted signature, rejected changed bodies and timestamps, and enforced the inclusive 300-second freshness window. |
 
 The workflow scans reachable Git refs using the checksum-pinned Gitleaks binary
 with redacted output. Automated API fuzzing, container scanning with ZAP and

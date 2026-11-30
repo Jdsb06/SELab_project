@@ -53,10 +53,9 @@ A separate loopback Uvicorn rehearsal killed the serving process immediately bef
 Ruff, mypy, actionlint, documentation link validation, six Mermaid renders and the non-strict repo validators passed. The Python and frontend dependency audits returned zero known vulnerabilities at execution. Docker Compose configuration validation passed. The Docker daemon was
 unavailable, so the image build, container demo, image scan and container ZAP
 run remain unverified. Schemathesis and brute-force testing have no results.
-Webhook sender signing and lease/replay behavior passed. Recipient signature
-tampering and replay-window behavior remain unverified. Hosted CI for the
-candidate, strict human validators, live Brain skill logs and release approval
-are pending.
+Webhook signing, lease recovery and replay passed. The review candidate also
+passed recipient signature and freshness checks in the disposable receiver.
+Hosted CI, live Brain skill logs and release approval are pending.
 
 ## Reproduction
 
@@ -74,3 +73,20 @@ bash scripts/rehearse-release.sh
 The soak requires pytest-randomly and pytest-xdist. The browser run requires
 Playwright browser binaries. The Compose demonstration uses
 `bash scripts/demo-headless.sh` on a Docker runner.
+
+
+## Review candidate follow-up
+
+The review branch includes current GitHub main at `68b0dcf`. On this branch,
+`make check` passed with 387 backend tests and 17 frontend tests. Overall
+branch coverage reached 92.52%, domain branch coverage reached 100%, and
+combined coverage reached 95.77%. Both strict validators passed. The three
+Brain launchers completed read-only preflight with the existing SQLite source
+and `BEGIN IMMEDIATE` query. A human still performs the source review, writes
+any vault changes, and records the actual run and review.
+
+The [webhook integration test](../../tests/integration/test_webhook_closeout.py)
+exercised the emitted signature against the documented receiver checks.
+The unmodified delivery passed at both 300-second boundaries. Changed payload
+bytes, a changed signed timestamp and both 301-second offsets were rejected.
+This evidence covers the local receiver fixture.

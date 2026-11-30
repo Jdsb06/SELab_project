@@ -75,3 +75,12 @@ git push origin refs/tags/v1.0.0
 
 The next release check assumes a reviewed merge, a Docker runner, an available
 Playwright runtime and a disposable ledger for all demonstrations.
+
+
+## Review candidate follow-up
+
+The review branch combines the existing Day 7 stack with GitHub main at
+`68b0dcf`. It passes both strict validators and the full local test suite.
+The webhook fixture now verifies the documented signature and freshness rules.
+Hosted and human acceptance work stays tracked in the
+[final requirement table](../testing/final-requirement-coverage.md).

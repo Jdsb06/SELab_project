@@ -28,6 +28,17 @@ class Receiver(WebhookTransport):
         return self.result
 
 
+def receiver_accepts_signature(
+    body: bytes, headers: dict[str, str], secret: str, received_at: int
+) -> bool:
+    """Apply the documented signature and freshness checks in the test receiver."""
+    timestamp = headers["X-Webhook-Timestamp"]
+    if abs(received_at - int(timestamp)) > 300:
+        return False
+    digest = hmac.new(secret.encode(), timestamp.encode() + b"." + body, hashlib.sha256)
+    return hmac.compare_digest(headers["X-Webhook-Signature"], "v1=" + digest.hexdigest())
+
+
 class FixedClock(Clock):
     def __init__(self) -> None:
         self.value = datetime.now(UTC) + timedelta(seconds=1)
@@ -102,10 +113,15 @@ def test_delivery_signature_replay_and_owner_scope(
         assert delivered["status"] == "DELIVERED"
         assert delivered["attempt_log"][0]["result"] == "DELIVERED"
         body, signed = receiver.received[0]
-        expected = hmac.new(
-            secret.encode(), signed["X-Webhook-Timestamp"].encode() + b"." + body, hashlib.sha256
-        ).hexdigest()
-        assert signed["X-Webhook-Signature"] == "v1=" + expected
+        timestamp = int(signed["X-Webhook-Timestamp"])
+        assert receiver_accepts_signature(body, signed, secret, int(datetime.now(UTC).timestamp()))
+        for offset in (-300, 0, 300):
+            assert receiver_accepts_signature(body, signed, secret, timestamp + offset)
+        for offset in (-301, 301):
+            assert not receiver_accepts_signature(body, signed, secret, timestamp + offset)
+        assert not receiver_accepts_signature(body + b" ", signed, secret, timestamp)
+        changed_timestamp = {**signed, "X-Webhook-Timestamp": str(timestamp + 1)}
+        assert not receiver_accepts_signature(body, changed_timestamp, secret, timestamp)
         assert signed["X-Webhook-Id"] == listing[0]["event_id"]
         replay_headers = {**headers, "Idempotency-Key": "replay"}
         replay = client.post(path + "/replay", headers=replay_headers)

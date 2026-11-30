@@ -14,7 +14,7 @@ links individual requirements to issues, tests, skills and available notes.
 | FR-5 | Done | Consistent reconciliation, mismatch reporting and no false pass on errors. |
 | NFR-1 | Done | Bounded process workload, durations, timeouts, throughput and endpoint p95. |
 | NFR-2 | Done | Write faults, crash rollback, nonnegative wallets and int64 limits. |
-| NFR-3 | Partial | Defensive API tests, redaction and secret scan passed. Automated scanning and recipient freshness evidence are incomplete. |
+| NFR-3 | Partial | Defensive API, redaction, secret scan and local webhook recipient checks passed. Automated scan evidence is incomplete. |
 | NFR-4 | Done | Process recovery, restart replay and restoration from a SQLite backup. |
 | NFR-5 | Done | Provider interfaces, disposable storage and runtime versus migration privileges. |
 | NFR-6 | Done | Clean-clone and dashboard local-check evidence in the test report. |
@@ -49,7 +49,7 @@ links individual requirements to issues, tests, skills and available notes.
 | EXT-3 | Done | Atomic fees, int64 bounds and 120,000 rate/amount cases. |
 | EXT-4 | Done | Refund limits, immutable links, concurrency and replay. |
 | EXT-5 | Done | Idempotent payout settlement and funds check. |
-| EXT-6 | Partial | Signed delivery, retry, stable IDs and crash recovery passed. Recipient freshness verification is unverified. |
+| EXT-6 | Done | Signed delivery, retry, stable IDs, crash recovery and the disposable receiver’s tamper and freshness checks passed. |
 | EXT-7 | Done | Scoped statements, cursor and exact running balances. |
 | EXT-8 | Done | Rate-limit boundaries, redacted logs and rejected-request accounting. |
 | EXT-9 | Partial | Chromium, Firefox and WebKit passed locally. Container acceptance and two human rehearsals are pending. |
