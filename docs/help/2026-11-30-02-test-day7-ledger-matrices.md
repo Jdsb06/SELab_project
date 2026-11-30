@@ -15,7 +15,7 @@ Exercise the Day 7 acceptance criteria for FR-2, FR-4, NFR-2, NFR-4 and EXT-2/4.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. All 36 parameter combinations passed, including conflicts, restart, failed-first keys, races and owner-only merchant correction semantics.
+Compare the committed response and full logical snapshot around each retry or reversal. Race the requests with a bounded barrier.
 
 ## 4. How it was verified
 
@@ -23,7 +23,7 @@ All 36 parameter combinations passed, including conflicts, restart, failed-first
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+Either valid first writer may win an amount or destination race. A currency mismatch can fail before another payload claims the key.
 
 ## 6. Rollback / how to revert safely
 

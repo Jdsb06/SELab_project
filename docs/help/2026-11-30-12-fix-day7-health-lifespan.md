@@ -15,7 +15,7 @@ Exercise the Day 7 acceptance criteria for NFR-5/6, TQ-5 and TQ-8.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. Both health tests failed when run first at seed 7009. The original status and body assertions now pass in separate xdist workers with the disposable lifespan fixture.
+Use the existing fixture that starts and stops FastAPI with a new database for each test. Keep the original positive and read-only method assertions.
 
 ## 4. How it was verified
 
@@ -23,7 +23,7 @@ Both health tests failed when run first at seed 7009. The original status and bo
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+This fixes the test startup lifecycle. Running the health tests alone should continue to exercise the same HTTP contract.
 
 ## 6. Rollback / how to revert safely
 

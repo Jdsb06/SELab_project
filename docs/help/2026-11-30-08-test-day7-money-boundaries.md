@@ -17,7 +17,7 @@ Exercise the Day 7 acceptance criteria for NFR-2, TQ-6 and EXT-3/9.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. Thirty backend cases passed, including raw JSON tokens and 120,000 fee input pairs. Frontend unit tests exercise signed int64 display and safe-number submission.
+Submit raw JSON to preserve the original numeric token syntax. Exercise exact int64 transfer amounts, integer fee quotients and BigInt formatting.
 
 ## 4. How it was verified
 
@@ -25,7 +25,7 @@ Thirty backend cases passed, including raw JSON tokens and 120,000 fee input pai
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+Backend amounts can reach the signed 64-bit limit. The frontend limits submitted JSON numbers to the JavaScript safe integer range.
 
 ## 6. Rollback / how to revert safely
 

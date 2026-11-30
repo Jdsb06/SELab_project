@@ -17,7 +17,7 @@ Exercise the Day 7 acceptance criteria for FR-1/2/3/4/5, NFR-1/2, EXT-2/3/4/5.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. The fixed-seed nightly-equivalent run passed 1,000 sequences at up to 24 steps each. The CI workflow uses 100 examples for pull requests.
+Generate ledger and merchant transitions with Hypothesis. Read committed rows after each step and independently verify account totals and earlier entry records.
 
 ## 4. How it was verified
 
@@ -25,7 +25,7 @@ The fixed-seed nightly-equivalent run passed 1,000 sequences at up to 24 steps e
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+The fixed seed aids reproducibility. The selected sequences sample the rules and their transitions.
 
 ## 6. Rollback / how to revert safely
 

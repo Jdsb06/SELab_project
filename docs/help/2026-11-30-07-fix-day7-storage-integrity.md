@@ -16,7 +16,7 @@ Exercise the Day 7 acceptance criteria for FR-4, NFR-2/4/5 and TQ-8.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. A scratch DDL regression failed before the new authorizer. Then 153 provider and recovery tests passed, including runtime append-only guards, online backups and migrated fixture restoration.
+Install the SQL authorizer after runtime connection setup. Restore a backup into a fresh SQLite file and validate migrated records, replay and reconciliation.
 
 ## 4. How it was verified
 
@@ -24,7 +24,7 @@ A scratch DDL regression failed before the new authorizer. Then 153 provider and
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+New runtime SQL may need an explicit review of the allowlist. Migration and maintenance use their existing connections.
 
 ## 6. Rollback / how to revert safely
 

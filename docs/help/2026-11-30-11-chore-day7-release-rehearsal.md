@@ -18,7 +18,7 @@ Exercise the Day 7 acceptance criteria for NFR-6, SK-1/2 and SE-7.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. Shell syntax, actionlint and release version consistency passed. The clean-clone script runs the complete check target, both simulations, dashboard local-check and the release dry run.
+Clone the selected revision into a temporary directory, install dependencies, run the combined checks and execute the release dry run.
 
 ## 4. How it was verified
 
@@ -26,7 +26,7 @@ Shell syntax, actionlint and release version consistency passed. The clean-clone
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+The install requires dependency-registry access. Actual release preparation also needs the container runner and a reviewed tag.
 
 ## 6. Rollback / how to revert safely
 

@@ -21,7 +21,7 @@ Exercise the Day 7 acceptance criteria for SE-5 and FR/NFR/SK/TQ/EXT.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. The audit found 16 gaps at the baseline and passed after the update. Four targeted pytest cases, mypy and the documentation link check passed.
+Extract requirement IDs from the frozen PDF and Markdown amendment. Parse the Test column and reject missing, duplicate or stale evidence.
 
 ## 4. How it was verified
 
@@ -29,7 +29,7 @@ The audit found 16 gaps at the baseline and passed after the update. Four target
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+The link check needs Poppler. A reviewer still assesses the assertions in each linked test.
 
 ## 6. Rollback / how to revert safely
 

@@ -29,7 +29,7 @@ Exercise the Day 7 acceptance criteria for NFR-1, NFR-2 and TQ-1/4/6.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. The 387-test backend suite reached 92.37 percent overall and 100 percent domain branch coverage. Mutation triage killed 106 of 107 and all four local endpoint budgets passed.
+Read branch counts from the coverage JSON, count all generated mutants, and enforce endpoint p95 on a disposable ledger. CI uploads the underlying artifacts.
 
 ## 4. How it was verified
 
@@ -37,7 +37,7 @@ The 387-test backend suite reached 92.37 percent overall and 100 percent domain 
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+Endpoint latencies depend on the runner and workload. The thresholds apply to the configured local workload.
 
 ## 6. Rollback / how to revert safely
 

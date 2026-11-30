@@ -17,7 +17,7 @@ Exercise the Day 7 acceptance criteria for NFR-3, EXT-1/6/8 and TQ-4.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. The defensive API suite passed 36 tests. The OWASP evidence matrix documents exercised controls and gaps, and CI scans reachable refs with a redacted report.
+Assert that the admin key check calls the constant-time comparison primitive. Inspect the captured structured log records for synthetic identity and credential values.
 
 ## 4. How it was verified
 
@@ -25,7 +25,7 @@ The defensive API suite passed 36 tests. The OWASP evidence matrix documents exe
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+The tests cover deterministic defensive behavior. The checklist records unverified scanning and recipient-side evidence.
 
 ## 6. Rollback / how to revert safely
 

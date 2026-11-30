@@ -19,7 +19,7 @@ Exercise the Day 7 acceptance criteria for EXT-9, TQ-3 and NFR-6.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. Playwright discovers all three engines, type checking and actionlint passed, and the container rehearsal is wired to a clean CI checkout. See the evidence report for observed local runs.
+Launch Playwright against the local fixture server or a supplied loopback base URL. The Compose job starts both the built image and a disposable dashboard fixture.
 
 ## 4. How it was verified
 
@@ -27,7 +27,7 @@ Playwright discovers all three engines, type checking and actionlint passed, and
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+The Compose route needs a Docker daemon. Any failure in browser runs should retain traces and video for triage.
 
 ## 6. Rollback / how to revert safely
 

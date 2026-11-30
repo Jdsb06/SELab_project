@@ -19,7 +19,7 @@ Exercise the Day 7 acceptance criteria for FR-3, NFR-1 and TQ-4.
 
 ## 3. How it works
 
-The file list above identifies the affected entry points. The 20-run stress command recorded 23,040 calls and no timeouts. Reconciliation, expected balances and SQLite integrity passed each run.
+Spawn independent processes against one WAL database. Interleave shared and unique keys, reversals and payment writes, then validate the resulting ledger and SQLite file.
 
 ## 4. How it was verified
 
@@ -27,7 +27,7 @@ The 20-run stress command recorded 23,040 calls and no timeouts. Reconciliation,
 
 ## 5. Risks, edge cases, and what could break
 
-Use a disposable SQLite file for ledger verification. See the Day 7 test report for environment limits.
+The reported timings describe this machine and workload. Any worker timeout or incorrect effect makes the run fail.
 
 ## 6. Rollback / how to revert safely
 
