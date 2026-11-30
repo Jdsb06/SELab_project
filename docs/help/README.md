@@ -66,3 +66,4 @@
 - [2026-11-30-02-ci-dependabot-codeql-analyze.md](2026-11-30-02-ci-dependabot-codeql-analyze.md)
 - [2026-11-30-03-ci-dependabot-codeql-init.md](2026-11-30-03-ci-dependabot-codeql-init.md)
 - [2026-11-30-04-chore-dependabot-bootstrap-pip.md](2026-11-30-04-chore-dependabot-bootstrap-pip.md)
+- [2026-11-30-05-ci-dependabot-setup-node.md](2026-11-30-05-ci-dependabot-setup-node.md)
