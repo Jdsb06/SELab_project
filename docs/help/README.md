@@ -63,3 +63,4 @@
 - [2026-11-28-15-docs-day3-manual-review.md](2026-11-28-15-docs-day3-manual-review.md)
 - [2026-11-29-01-docs-correct-closeout-help.md](2026-11-29-01-docs-correct-closeout-help.md)
 - [2026-11-30-01-build-dependabot-dashboard-node-image.md](2026-11-30-01-build-dependabot-dashboard-node-image.md)
+- [2026-11-30-02-ci-dependabot-codeql-analyze.md](2026-11-30-02-ci-dependabot-codeql-analyze.md)
