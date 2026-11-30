@@ -59,3 +59,4 @@
 - [2026-11-28-11-fix-image-verification-helpers.md](2026-11-28-11-fix-image-verification-helpers.md)
 - [2026-11-28-12-fix-runtime-image-packages.md](2026-11-28-12-fix-runtime-image-packages.md)
 - [2026-11-30-01-test-day7-traceability.md](2026-11-30-01-test-day7-traceability.md)
+- [2026-11-30-02-test-day7-ledger-matrices.md](2026-11-30-02-test-day7-ledger-matrices.md)
