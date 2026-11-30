@@ -9,6 +9,7 @@ sources:
   - "docs/testing/defect-log.md"
   - "docs/reports/day-3-r10.md"
   - "https://github.com/Jdsb06/SELab_project/pull/64"
+  - "https://github.com/Jdsb06/SELab_project/pull/64#pullrequestreview-6045140626"
   - "https://github.com/Jdsb06/SELab_project/actions/runs/45450945343"
   - "https://github.com/Jdsb06/SELab_project/actions/runs/45455439742"
   - "https://github.com/Jdsb06/SELab_project/issues/59"
@@ -42,4 +43,4 @@ In the recorded curl walkthrough, the reversal restored balances to 1,000 and 0 
 
 ## Review evidence
 
-The recorded hosted result covers the Day 3 closeout code. Record independent teammate approval and post-merge CI when they are available. [Day 3 closeout PR](https://github.com/Jdsb06/SELab_project/pull/64)
+Kanav (`KINGKK-007`) approved Day 3 closeout PR #64 on 24 November 2026 at head `755b594`. GitHub records `767c90e` as the merge commit. The later successful hosted smoke run recorded above used `6a85333`. [Independent approval](https://github.com/Jdsb06/SELab_project/pull/64#pullrequestreview-6045140626) · [Day 3 closeout PR](https://github.com/Jdsb06/SELab_project/pull/64) · [Hosted smoke run](https://github.com/Jdsb06/SELab_project/actions/runs/45455439742)
