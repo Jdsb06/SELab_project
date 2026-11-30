@@ -189,13 +189,14 @@ fetch passed. Pytest reported one Starlette deprecation warning.
 
 Command: `.venv/bin/python skills/brain-ingest/scripts/run.py --source https://www.sqlite.org/lang_transaction.html`
 
-Result: Preflight passed.  did source review and check for any missing thing, but everthing was in place , so note was not updated 
+Result: Preflight passed.  did source review and check for any missing thing, but everthing was in place , so note was not updated
+like i checked the sqlite website , under the transaction thing , like why we have to use BEGIN IMMIDIATE , and also checked [[resources/sqlite-concurrency]].
 
 ### brain-refine
 
 Command: `.venv/bin/python skills/brain-refine/scripts/run.py`
 
-Result: Preflight passed. followed the link in `brain/index.md`, and all the links works as they should , nothing changed 
+Result: Preflight passed. followed the link in `brain/index.md`, and all the links works as they should , nothing changed
 
 ### brain-query
 

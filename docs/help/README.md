@@ -76,4 +76,5 @@
 - [2026-11-30-12-fix-day7-health-lifespan.md](2026-11-30-12-fix-day7-health-lifespan.md)
 - [2026-11-30-13-docs-day7-evidence.md](2026-11-30-13-docs-day7-evidence.md)
 - [2026-11-30-14-docs-day7-brain-log.md](2026-11-30-14-docs-day7-brain-log.md)
+- [2026-11-30-15-docs-day7-brain-format.md](2026-11-30-15-docs-day7-brain-format.md)
 - [2026-12-01-01-test-day7-webhook-recipient.md](2026-12-01-01-test-day7-webhook-recipient.md)
