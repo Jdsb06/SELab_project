@@ -64,3 +64,4 @@
 - [2026-11-30-04-test-day7-crash-recovery.md](2026-11-30-04-test-day7-crash-recovery.md)
 - [2026-11-30-05-test-day7-process-stress.md](2026-11-30-05-test-day7-process-stress.md)
 - [2026-11-30-06-test-day7-security-evidence.md](2026-11-30-06-test-day7-security-evidence.md)
+- [2026-11-30-07-fix-day7-storage-integrity.md](2026-11-30-07-fix-day7-storage-integrity.md)
