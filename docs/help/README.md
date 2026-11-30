@@ -68,3 +68,4 @@
 - [2026-11-30-08-test-day7-money-boundaries.md](2026-11-30-08-test-day7-money-boundaries.md)
 - [2026-11-30-09-test-day7-browser-demo.md](2026-11-30-09-test-day7-browser-demo.md)
 - [2026-11-30-10-test-day7-quality-gates.md](2026-11-30-10-test-day7-quality-gates.md)
+- [2026-11-30-11-chore-day7-release-rehearsal.md](2026-11-30-11-chore-day7-release-rehearsal.md)
