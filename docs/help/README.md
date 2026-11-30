@@ -62,3 +62,4 @@
 - [2026-11-30-02-test-day7-ledger-matrices.md](2026-11-30-02-test-day7-ledger-matrices.md)
 - [2026-11-30-03-test-day7-stateful-ledger.md](2026-11-30-03-test-day7-stateful-ledger.md)
 - [2026-11-30-04-test-day7-crash-recovery.md](2026-11-30-04-test-day7-crash-recovery.md)
+- [2026-11-30-05-test-day7-process-stress.md](2026-11-30-05-test-day7-process-stress.md)
