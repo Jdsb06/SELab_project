@@ -66,3 +66,4 @@
 - [2026-11-30-06-test-day7-security-evidence.md](2026-11-30-06-test-day7-security-evidence.md)
 - [2026-11-30-07-fix-day7-storage-integrity.md](2026-11-30-07-fix-day7-storage-integrity.md)
 - [2026-11-30-08-test-day7-money-boundaries.md](2026-11-30-08-test-day7-money-boundaries.md)
+- [2026-11-30-09-test-day7-browser-demo.md](2026-11-30-09-test-day7-browser-demo.md)

@@ -1,0 +1,26 @@
+services:
+  ledger:
+    image: financial-ledger:day7-demo
+    build:
+      context: ../..
+    ports:
+      - "127.0.0.1:18000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  dashboard-fixture:
+    image: financial-ledger:day7-demo
+    entrypoint: ["python", "/srv/ledger/test-fixtures/dashboard_server.py"]
+    environment:
+      LEDGER_FIXTURE_BIND: "0.0.0.0"
+    ports:
+      - "127.0.0.1:18011:8011"
+    volumes:
+      - "./dashboard_server.py:/srv/ledger/test-fixtures/dashboard_server.py:ro"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8011/health', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
