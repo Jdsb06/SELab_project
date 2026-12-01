@@ -62,3 +62,4 @@
 - [2026-11-28-14-docs-days-one-through-six-ai-session.md](2026-11-28-14-docs-days-one-through-six-ai-session.md)
 - [2026-11-28-15-docs-day3-manual-review.md](2026-11-28-15-docs-day3-manual-review.md)
 - [2026-11-29-01-docs-correct-closeout-help.md](2026-11-29-01-docs-correct-closeout-help.md)
+- [2026-12-01-01-fix-rendered-doc-links.md](2026-12-01-01-fix-rendered-doc-links.md)
