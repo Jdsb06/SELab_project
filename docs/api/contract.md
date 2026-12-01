@@ -48,6 +48,8 @@ IDs/timestamps. Payload hash mismatch is 409. A concurrent same-key request wait
 for the writer up to 5 seconds then replays or receives 503 database_busy with
 Retry-After 1. Unexpected persistent claims return 409 in_flight. Keys are scoped
 by operation/version/principal/resource and retained for ledger lifetime.
+See [idempotency and retries](idempotency-and-retries.md) for client behavior
+after timeouts, duplicate requests, and rate limits.
 
 With `observability` enabled, extension requests share a per-client budget of
 `LEDGER_EXTENSION_REQUESTS_PER_MINUTE` (default 120, range 1–10000) in each API
