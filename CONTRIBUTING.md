@@ -45,7 +45,33 @@ checks are registered and can be required.
 
 ## Release
 
-From a clean reviewed revision, verify `bash scripts/release.sh --dry-run v0.1.0`.
-A protected version tag on `main` that matches `pyproject.toml` starts CI and
-builds the wheel, changelog and smoke-tested image. The workflow publishes
-release files to GitHub and sends the image to GHCR.
+Run the dry run from a clean, reviewed revision of `main` after its required
+checks pass. Use the tag that matches the `[project]` version in
+`pyproject.toml`. For release 1.0.0:
+
+```sh
+bash scripts/release.sh --dry-run v1.0.0
+```
+
+The dry run prints the changelog and planned artifact paths. It does not
+build or publish artifacts. Check the version and changelog, confirm the
+reviewed commit and hosted release evidence, and verify that the tag is
+available. Only the human release owner creates and pushes the protected tag:
+
+```sh
+git fetch origin main --tags
+git rev-parse HEAD origin/main
+git ls-remote --tags origin refs/tags/v1.0.0
+git tag -a v1.0.0 -m "Release v1.0.0" HEAD
+git push origin refs/tags/v1.0.0
+```
+
+Before tagging, confirm both printed commit IDs match the reviewed release
+commit and the remote tag lookup returned no match. An existing tag needs
+release-owner review before proceeding.
+
+The [release workflow](.github/workflows/release.yml) verifies that the tagged
+commit is on `main`, runs the required checks, builds and smoke-tests the
+image, pushes it to GHCR, and attaches the wheel and changelog to the GitHub
+release. Record the workflow result, attached filenames and image digest for
+the exact tag.
