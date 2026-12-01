@@ -85,9 +85,9 @@ per transaction and currency, reports overall totals by currency, and compares
 every account balance with its postings. `wallet_comparisons` lists user
 wallets. An `account_balance_mismatch` identifies a non-wallet account in the
 existing `wallet_id` discrepancy field. Discrepancies produce `status: mismatch`.
-A failed scan returns `500 reconciliation_failed`. Error responses use
-`application/problem+json` and request IDs. Retry transient failures and uncertain
-commits with the original key and payload.
+A failed scan returns `500 reconciliation_failed`. See the
+[error catalog](errors.md) for problem responses and request IDs.
+Retry transient failures and uncertain commits with the original key and payload.
 
 ## Demo seed CLI
 
