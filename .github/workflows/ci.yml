@@ -28,7 +28,9 @@ jobs:
         shell: bash
         run: |
           archive=actionlint_1.7.11_linux_amd64.tar.gz
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors \
+            --connect-timeout 10 --max-time 30 --retry-max-time 120 \
+            --output "$RUNNER_TEMP/$archive" \
             "https://github.com/rhysd/actionlint/releases/download/v1.7.11/$archive"
           printf '%s  %s\n' 900919a84f2229bac68ca9cd4103ea297abc35e9689ebb842c6e34a3d1b01b0a "$RUNNER_TEMP/$archive" |
             sha256sum --check
@@ -224,7 +226,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-python
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
           cache: npm
