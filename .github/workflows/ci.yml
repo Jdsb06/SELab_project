@@ -28,7 +28,9 @@ jobs:
         shell: bash
         run: |
           archive=actionlint_1.7.11_linux_amd64.tar.gz
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors \
+            --connect-timeout 10 --max-time 30 --retry-max-time 120 \
+            --output "$RUNNER_TEMP/$archive" \
             "https://github.com/rhysd/actionlint/releases/download/v1.7.11/$archive"
           printf '%s  %s\n' 900919a84f2229bac68ca9cd4103ea297abc35e9689ebb842c6e34a3d1b01b0a "$RUNNER_TEMP/$archive" |
             sha256sum --check
@@ -67,9 +69,21 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: coverage-python-${{ matrix.python-version }}
-          path: coverage.xml
+          path: |
+            coverage.xml
+            dist/coverage.json
           if-no-files-found: error
           retention-days: 14
+
+  traceability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python3 -m tools.check_traceability
 
   secret-scan:
     runs-on: ubuntu-24.04
@@ -88,7 +102,7 @@ jobs:
           printf '%s  %s\n' 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e "$RUNNER_TEMP/$archive" |
             sha256sum --check
           tar --extract --gzip --file "$RUNNER_TEMP/$archive" --directory "$RUNNER_TEMP" gitleaks
-          "$RUNNER_TEMP/gitleaks" git --log-opts=HEAD --redact
+          "$RUNNER_TEMP/gitleaks" git --log-opts=--all --redact
 
   dependency-audit:
     runs-on: ubuntu-24.04
@@ -212,7 +226,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-python
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
           cache: npm

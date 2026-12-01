@@ -13,9 +13,9 @@ from tools.check_domain_money import violations
 def test_exact_minor_units_and_no_float_arithmetic() -> None:
     assert 0.1 + 0.2 != 0.3
     assert Money(10, "USD") + Money(20, "USD") == Money(30, "USD")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^Money requires integer minor units in INR or USD$"):
         Money(0.1, "USD")  # type: ignore[arg-type]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^Money requires integer minor units in INR or USD$"):
         Money(True, "INR")
     assert violations(Path("app/domain")) == []
 
@@ -44,15 +44,15 @@ def test_checked_commutativity_and_subtraction(left: int, right: int) -> None:
 
 
 def test_currency_and_signed_range_are_required() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^Money requires integer minor units in INR or USD$"):
         Money(1, "EUR")  # type: ignore[arg-type]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^Cannot combine different currencies$"):
         Money(1, "USD") + Money(1, "INR")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^Cannot combine different currencies$"):
         Money(1, "USD") - Money(1, "INR")
-    with pytest.raises(OverflowError):
+    with pytest.raises(OverflowError, match="^Amount outside signed 64-bit range$"):
         Money(INT64_MAX + 1, "USD")
-    with pytest.raises(OverflowError):
+    with pytest.raises(OverflowError, match="^Amount outside signed 64-bit range$"):
         Money(INT64_MIN - 1, "USD")
 
 
@@ -68,17 +68,20 @@ def test_balanced_postings_conserve_value(balance: int, amount: int) -> None:
 
 def test_reject_invalid_postings() -> None:
     debit = Entry("e_a", "wal_a", "DEBIT", Money(20, "INR"))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^Posting requires a positive debit or credit$"):
         Entry("e", "wal_b", "CREDIT", Money(0, "INR"))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^Posting requires a positive debit or credit$"):
         Entry("e", "wal_b", "SIDEWAYS", Money(1, "INR"))  # type: ignore[arg-type]
-    for entries in (
-        (),
-        (debit,),
-        (debit, Entry("e_b", "wal_b", "CREDIT", Money(19, "INR"))),
-        (debit, Entry("e_b", "wal_b", "CREDIT", Money(20, "USD"))),
+    same_currency = "^Postings must use the transaction currency$"
+    balanced = "^Transaction debits and credits must balance$"
+    for entries, message in (
+        ((), same_currency),
+        ((debit,), balanced),
+        ((debit, Entry("e_b", "wal_b", "CREDIT", Money(19, "INR"))), balanced),
+        ((debit, Entry("e_b", "wal_b", "CREDIT", Money(20, "USD"))), same_currency),
+        ((debit, Entry("e_c", "wal_b", "CREDIT", Money(21, "INR"))), balanced),
     ):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=message):
             Transaction("txn_test", "TRANSFER", "INR", entries, "timestamp")
 
 

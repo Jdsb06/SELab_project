@@ -105,6 +105,34 @@ def immediate(connection: sqlite3.Connection) -> Iterator[None]:
         raise
 
 
+_RUNTIME_SQL = frozenset(
+    {
+        sqlite3.SQLITE_SELECT,
+        sqlite3.SQLITE_READ,
+        sqlite3.SQLITE_INSERT,
+        sqlite3.SQLITE_UPDATE,
+        sqlite3.SQLITE_DELETE,
+        sqlite3.SQLITE_FUNCTION,
+        sqlite3.SQLITE_TRANSACTION,
+        sqlite3.SQLITE_RECURSIVE,
+    }
+)
+
+
+def _authorize_runtime_sql(
+    action: int, name: str | None, value: str | None, database: str | None, source: str | None
+) -> int:
+    if action == sqlite3.SQLITE_PRAGMA:
+        if name in {"busy_timeout", "foreign_key_check", "integrity_check"} or (
+            name == "query_only" and value in (None, "ON")
+        ):
+            return sqlite3.SQLITE_OK
+        return sqlite3.SQLITE_DENY
+    if action in _RUNTIME_SQL:
+        return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY
+
+
 class SQLiteProvider:
     def __init__(
         self, database: str, *, busy_timeout_ms: int = 5000, deliver_webhooks: bool = False
@@ -141,6 +169,8 @@ class SQLiteProvider:
     def _connection(self, *, read_only: bool = False) -> Iterator[sqlite3.Connection]:
         try:
             with closing(self.connect(read_only=read_only)) as connection:
+                connection.execute("PRAGMA recursive_triggers=ON")
+                connection.set_authorizer(_authorize_runtime_sql)
                 yield connection
         except sqlite3.Error as error:
             if _is_busy(error):
