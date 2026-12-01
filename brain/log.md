@@ -162,3 +162,53 @@ The preflights and validators cover the documented checks. I manually reviewed b
 ## 2026-11-29 — Days 1–6 closeout session note
 
 Jdsb06 provided a first-person account of how they finished the remaining Days 1–6 engineering work. Codex edited the account and checked it against PR #87 and the hosted results for the merge commit. The note is linked from [[index]]. [[projects/days-1-6-closeout-ai-session]]
+
+
+## 2026-12-01 — Jdsb06 — Day 7 skill runs
+
+Branch `chore/day7-review-ready`, commit `81b44b6`, project Python 3.12.
+
+### simulate-transfer
+
+Command: `.venv/bin/python skills/simulate-transfer/scripts/run.py`
+
+Result: PASS. Replaying the transfer returned the same response and moved
+money only once. After the concurrent transfers, the wallets held 550 and
+450 paise. Reconciliation showed four transactions and equal debit and
+credit totals of 1,450 paise.
+
+### local-check
+
+Command: `.venv/bin/python skills/local-check/scripts/run.py --dashboard`
+
+Result: PASS. The wheel built, 387 Python tests passed, the dashboard built,
+the server started, and both the empty-ledger reconciliation and dashboard
+fetch passed. Pytest reported one Starlette deprecation warning.
+
+### brain-ingest
+
+Command: `.venv/bin/python skills/brain-ingest/scripts/run.py --source https://www.sqlite.org/lang_transaction.html`
+
+Result: Preflight passed.  did source review and check for any missing thing, but everthing was in place , so note was not updated
+like i checked the sqlite website , under the transaction thing , like why we have to use BEGIN IMMIDIATE , and also checked [[resources/sqlite-concurrency]].
+
+### brain-refine
+
+Command: `.venv/bin/python skills/brain-refine/scripts/run.py`
+
+Result: Preflight passed. followed the link in `brain/index.md`, and all the links works as they should , nothing changed
+
+### brain-query
+
+Command: `.venv/bin/python skills/brain-query/scripts/run.py --query "BEGIN IMMEDIATE"`
+
+Result: The query found matches, including [[resources/sqlite-concurrency]].
+
+**My answer** -  The ledger uses `BEGIN IMMEDIATE` to get SQLite’s write slot
+before it reads the wallet balance. If two ₹500 transfers try to spend from
+a wallet with ₹800, the first can succeed and leave ₹300. When the second
+gets its turn, it checks the updated balance and is rejected for insufficient
+funds. [[resources/sqlite-concurrency]]
+
+Strict validation: `tools.validate_brain --strict` and `tools.validate_skills --strict` both passed.
+Peer review: Pending.
