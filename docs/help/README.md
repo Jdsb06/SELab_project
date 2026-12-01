@@ -64,3 +64,4 @@
 - [2026-11-29-01-docs-correct-closeout-help.md](2026-11-29-01-docs-correct-closeout-help.md)
 - [2026-12-01-01-fix-rendered-doc-links.md](2026-12-01-01-fix-rendered-doc-links.md)
 - [2026-12-01-02-docs-verification-setup.md](2026-12-01-02-docs-verification-setup.md)
+- [2026-12-01-03-docs-sqlite-backup-restore.md](2026-12-01-03-docs-sqlite-backup-restore.md)

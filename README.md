@@ -100,6 +100,8 @@ start with `make run`, then fetch `/admin/reconciliation` using `X-Admin-Key`.
 A local run defaults to `ledger.sqlite`. The Docker image uses
 `/var/lib/ledger/ledger.sqlite`, writable by the non-root container user. Mount
 a writable directory there when the database should outlive its container.
+Use the [backup and restore runbook](docs/sqlite-backup-restore.md) for a
+consistent snapshot and verified recovery.
 Migration infrastructure (disposable file):
 
 ```sh
