@@ -69,3 +69,4 @@
 - [2026-11-30-05-ci-dependabot-setup-node.md](2026-11-30-05-ci-dependabot-setup-node.md)
 - [2026-12-01-01-fix-frontend-cross-spawn.md](2026-12-01-01-fix-frontend-cross-spawn.md)
 - [2026-12-01-02-fix-retry-actionlint-download.md](2026-12-01-02-fix-retry-actionlint-download.md)
+- [2026-12-02-01-docs-days-one-through-six-release-verification.md](2026-12-02-01-docs-days-one-through-six-release-verification.md)
