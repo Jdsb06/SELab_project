@@ -45,3 +45,23 @@ def test_fee_config_rejects_invalid_values(value: str) -> None:
 def test_disabled_fee_is_zero() -> None:
     assert ExtensionConfig.parse("merchants,payments", "500").fee_bps == 0
     assert ExtensionConfig.parse("merchants,payments,fees", "500").fee_bps == 500
+
+
+def test_rounding_sweep_conserves_gross_and_matches_euclidean_quotient() -> None:
+    for bps in (0, 1, 125, 250, 9999, 10000):
+        for gross in range(1, 20_001):
+            fee = basis_point_fee(gross, "INR", bps).amount_minor
+            net = gross - fee
+            remainder = gross * bps - fee * 10000
+            assert 0 <= remainder < 10000
+            assert 0 <= net <= gross and fee + net == gross
+
+
+def test_fee_argument_errors_distinguish_capture_amount_and_rate() -> None:
+    with pytest.raises(ValueError, match="^Capture amount must be positive$"):
+        basis_point_fee(0, "USD", 250)
+    with pytest.raises(
+        ValueError, match="^Fee basis points must be an integer from 0 through 10000$"
+    ):
+        basis_point_fee(99, "INR", 10001)
+    assert basis_point_fee(1000, "USD", 250).currency == "USD"

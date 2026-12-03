@@ -58,3 +58,47 @@ def test_server_cleanup(mode: str) -> None:
     process.terminate.assert_called_once()
     if mode == "kill":
         process.kill.assert_called_once()
+
+
+@pytest.mark.parametrize("mode", ["ok", "nonempty", "dashboard", "dashboard-fail", "bundle-fail"])
+def test_dashboard_smoke_and_empty_ledger_invariant(mode: str) -> None:
+    report = MagicMock()
+    report.status = 200
+    count = int(mode == "nonempty")
+    report.read.return_value = (
+        f'{{"status":"ok","mismatches":[],"account_count":{count},"transaction_count":0}}'
+    )
+    dashboard = MagicMock()
+    dashboard.status = 200
+    dashboard.headers = {"Content-Security-Policy": "script-src 'self'"}
+    dashboard.read.return_value = b'<div id="root"></div>' if mode == "dashboard" else b""
+    fetch = MagicMock()
+    fetch.__enter__.return_value = report
+    serve = MagicMock()
+    serve.__enter__.return_value = dashboard
+    with (
+        patch.object(local_check, "command_step", side_effect=[True, True, mode != "bundle-fail"]),
+        patch.object(local_check, "free_port", return_value=8150),
+        patch.object(local_check, "wait_for_health"),
+        patch.object(subprocess, "Popen") as server,
+        patch.object(urllib.request, "urlopen", side_effect=[fetch, serve]),
+    ):
+        assert local_check.run(dashboard=mode != "ok") == (0 if mode in {"ok", "dashboard"} else 1)
+    if mode == "bundle-fail":
+        server.assert_not_called()
+    else:
+        server.return_value.terminate.assert_called_once()
+
+
+def test_wait_for_health_handles_pending_and_malformed_responses() -> None:
+    ready = MagicMock()
+    ready.__enter__.return_value = io.StringIO('{"status":"starting"}')
+    process = MagicMock()
+    process.poll.return_value = None
+    with (
+        patch.object(urllib.request, "urlopen", side_effect=[TimeoutError(), ready]),
+        patch.object(time, "sleep") as sleep,
+        pytest.raises(RuntimeError, match="unexpected health response"),
+    ):
+        local_check.wait_for_health(process, 8150)
+    sleep.assert_called_once_with(0.1)

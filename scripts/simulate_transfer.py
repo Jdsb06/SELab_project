@@ -265,6 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--stripe-simulated",
+        "--stripe-flow",
         action="store_true",
         help="Verify the local merchant payment lifecycle.",
     )
