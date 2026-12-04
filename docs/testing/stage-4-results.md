@@ -52,7 +52,7 @@ The [main CI run](https://github.com/Jdsb06/SELab_project/actions/runs/466621428
 
 - PENDING-HUMAN: Kanav Kumar leads the Stage 4 session, reruns the live checks and records attendees, revision, actual outcomes and changes requested in `brain/projects/stage-4-review.md` and the vault log.
 - PENDING-HUMAN: Kanav writes and indexes sourced notes on rollback fault injection and immutable reversals, and records the AI-assisted rehearsal in an AI-session note. The two research citations support NFR-2/TQ-2 and FR-4 respectively.
-- PENDING-HUMAN: Dayal Gupta independently reviews the evidence PR. Link the results and reviewed note in #59. Ayush Patel records the final checked revision and release tag after team sign-off.
+- Dayal Gupta's review is recorded for the follow-up report: [approval of #102](https://github.com/Jdsb06/SELab_project/pull/102#pullrequestreview-6192900524) on `ed3ffa73fe25d15e017afea2c09bf7f3784f78a9`. This approves the AI-assisted report; the human-led live session and Stage 4 review note above remain pending. Ayush Patel records the final checked revision and release tag after team sign-off.
 
 ## Verification rerun on 4 December 2026
 
@@ -71,3 +71,9 @@ AI-assisted verification used [`105cec465606f8142507d1efbf78a809b756c742`](https
 Pytest reported one Starlette TestClient deprecation warning. Hosted backend, Docker and frontend runs passed on the tested revision. [Backend CI](https://github.com/Jdsb06/SELab_project/actions/runs/47372959325) · [Docker smoke and image tests](https://github.com/Jdsb06/SELab_project/actions/runs/47372959325/job/145180635145) · [Frontend CI](https://github.com/Jdsb06/SELab_project/actions/runs/47372959227)
 
 The live session, review note and author-logged skill runs are pending under [#59](https://github.com/Jdsb06/SELab_project/issues/59). [#33](https://github.com/Jdsb06/SELab_project/issues/33) still needs the human Stage 1 review. The repository and the [open Stage 1 research draft](https://github.com/Jdsb06/SELab_project/pull/101) had no reviewed Stage 1 note to link.
+
+## Evidence-link check — 4 December 2026
+
+Codex checked the current records for Dayal's evidence draft. [#59's follow-up comment](https://github.com/Jdsb06/SELab_project/issues/59#issuecomment-7417648199) links the tested application SHA `105cec465606f8142507d1efbf78a809b756c742`, #102 and its CI evidence. Dayal's approval above covers the report head `ed3ffa73fe25d15e017afea2c09bf7f3784f78a9`; #102 merged as `d165c7f845e71131c7cdf2993407fc103c571e88`. No human-led live results or `brain/projects/stage-4-review.md` were present. Keep #59 open for those items.
+
+Correction to the historical status above: #101 is now merged and its three resources are reviewed; it still does not supply the missing Stage 1 review note. [Dayal's ingest status](stage-1-skill-evaluation.md#4-december-2026--dayal-ingest-evidence-draft) and [citation gap handoff](../reports/dayal-evidence-2026-12-04.md#human-tasks-and-unresolved-citations) track the remaining work without claiming stage completion.
