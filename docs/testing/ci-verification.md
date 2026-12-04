@@ -39,9 +39,31 @@ the Stage 1 skill evaluation.
 | endpoint-budgets | PR, nightly and manual | Assert exact status and p95 budgets for health, wallet, transfer and reconciliation. |
 | fe-e2e | Frontend push and PR | Playwright on Chromium, Firefox and WebKit, with video and trace on failure. |
 | compose-demo | Frontend push and PR | Start the image and disposable dashboard fixture, run both skill commands, and exercise the full dashboard. |
-| release-rehearsal | PR, nightly and manual | Clone candidate into a temporary checkout, install dependencies, run gates and exercise the release dry run. |
+| release-rehearsal | PR, nightly and manual | Clone the candidate, check its tag-triggered commit history, and run the tests, skills and release dry run. |
 
 The [test report](test-report.md) lists evidence from equivalent local
 commands. On the hosted candidate, check each required job by commit and review
 failure artifacts before approval. Compose and container gates need a Docker
 runner. The final tag and release publishing remain human actions.
+
+## Release tag history
+
+A release tag checks commit history from the first indexed help file. The two
+December 4 web edits recorded in [PR #106](https://github.com/Jdsb06/SELab_project/pull/106)
+have immutable subjects and no help file in their original commits. For the
+tag's full-history audit, the validators log those two exact SHAs as historical
+exceptions. The current index and every other commit in the audit still have
+to pass. PR checks, branch push checks and local commit hooks use the standard
+rules.
+
+To verify the candidate locally before tagging, use the
+[clean-clone release rehearsal](../../scripts/rehearse-release.sh). For the
+history checks alone, run the following from a candidate checkout after
+`make setup`.
+
+```sh
+revision=$(GITHUB_REF=refs/tags/v1.0.0 PR_BASE_SHA= PR_HEAD_SHA= bash scripts/ci-revision.sh)
+.venv/bin/python -m tools.check_help --revision "$revision" --release-history
+.venv/bin/python -m tools.new_help --check-index
+.venv/bin/python -m tools.commitlint --revision "$revision" --release-history
+```

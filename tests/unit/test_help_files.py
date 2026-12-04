@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tools import check_help, new_help
+from tools import check_help, commit_history, commitlint, new_help
 from tools.help_format import SECTIONS
 
 
@@ -129,3 +129,22 @@ def test_ci_revision_separates_topic_history_from_main(
     revision = subprocess.check_output(["bash", script], cwd=repository, text=True).strip()
     subjects = check_help.git_text("log", "--no-merges", "--format=%s", revision).splitlines()
     assert subjects == expected_subjects
+
+
+def test_release_history_excludes_only_recorded_commits(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    git("commit", "-qm", "Legacy web edit")
+    historical_sha = check_help.git_text("rev-parse", "HEAD").strip()
+    checks = (check_help.main, commitlint.main)
+    for check in checks:
+        assert check(["--revision", "HEAD"]) == 1
+
+    monkeypatch.setattr(commit_history, "RELEASE_EXCEPTIONS", frozenset({historical_sha}))
+    for check in checks:
+        assert check(["--revision", "HEAD", "--release-history"]) == 0
+        assert check(["--revision", "HEAD"]) == 1
+
+    git("commit", "--allow-empty", "-qm", "Another invalid web edit")
+    for check in checks:
+        assert check(["--revision", "HEAD", "--release-history"]) == 1
