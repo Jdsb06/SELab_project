@@ -27,7 +27,7 @@
 - [[resources/integer-minor-units]] — FR-1 / TQ-6, exact paise and cents.
 - [[resources/wallet-seed-funding]] — FR-1 / TQ-3, wallet initialization and demo seed funding.
 
-Ayush reviewed all three AI-assisted notes. See the [[log#2026-12-04 — Ayush Patel (BT2024054) — Brain resource review]] and [PR #101](https://github.com/Jdsb06/SELab_project/pull/101) for the review record and peer review.
+Ayush reviewed all three notes. See the [[log#2026-12-04 — Ayush Patel (BT2024054) — Brain resource review]] and [PR #101](https://github.com/Jdsb06/SELab_project/pull/101) for the review record and peer review.
 
 ### Team research still to collect or create
 

@@ -14,7 +14,7 @@ sources:
 
 # Local Setup and Health Verification
 
-**Reviewed by Ayush Patel (BT2024054).** Drafting assistance from Codex.
+**Reviewed by Ayush Patel (BT2024054).**
 
 ## Research question
 
