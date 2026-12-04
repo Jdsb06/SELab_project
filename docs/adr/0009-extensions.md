@@ -33,5 +33,6 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+[[resources/local-setup-health]] ([Stage 4 project evidence](../../brain/resources/local-setup-health.md#project-evidence-and-limits)) links the local baseline run with extensions disabled.
+
+PENDING-HUMAN: Distill registry composition, extension isolation and activation behavior.

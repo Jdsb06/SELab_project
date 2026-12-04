@@ -33,5 +33,6 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+[[resources/transfer-idempotency]] ([transfer retry behavior](../../brain/resources/transfer-idempotency.md)) distinguishes the 409 key conflict from the retryable 503 writer timeout.
+
+PENDING-HUMAN: Distill the common problem response, redaction, and error mappings beyond transfer retries.

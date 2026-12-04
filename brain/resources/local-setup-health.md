@@ -1,11 +1,12 @@
 ---
-title: Local Setup and Health Verification — Draft
+title: Local Setup and Health Verification
 type: research
 created: 2026-12-04
 requirements: [NFR-6, TQ-3]
 sources:
   - "../../README.md#setup"
   - "../../README.md#verification"
+  - "../../docs/adr/0001-stack.md"
   - "../../app/main.py#L211"
   - "../../tests/integration/test_health.py"
   - "../../docs/testing/stage-4-results.md"
@@ -13,7 +14,7 @@ sources:
 
 # Local Setup and Health Verification
 
-> **Draft for Ayush’s review.** This AI-assisted draft is not a human-authored or team-reviewed Brain note. Please check the wording and sources before submitting it.
+**Reviewed by Ayush Patel (BT2024054).** Drafting assistance from Codex.
 
 ## Research question
 
@@ -45,11 +46,6 @@ Expected health body: `{"status":"ok"}`. Stop the server with Ctrl+C. This check
 
 - [NFR-6 — clean-clone verification](https://github.com/Jdsb06/SELab_project/issues/11)
 - [TQ-3 — core HTTP acceptance](https://github.com/Jdsb06/SELab_project/issues/19)
+- [ADR 0001 — Python runtime and API stack](../../docs/adr/0001-stack.md)
 - [Health integration test](../../tests/integration/test_health.py)
 - [Local-check skill](../../skills/local-check/SKILL.md)
-
-## Review questions
-
-- Confirm that NFR-6 and TQ-3 are the best requirement links for this note.
-- Add the exact local command output and environment only if you personally rerun the check.
-- After review, remove the draft label and link the reviewed note from the relevant ADR or skill.

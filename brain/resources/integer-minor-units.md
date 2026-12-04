@@ -1,5 +1,5 @@
 ---
-title: Integer Paise and Cents — Draft
+title: Integer Paise and Cents
 type: research
 created: 2026-12-04
 requirements: [FR-1, TQ-6]
@@ -14,7 +14,7 @@ sources:
 
 # Integer Paise and Cents
 
-> **Draft for Ayush’s review.** This AI-assisted draft is not a human-authored or team-reviewed Brain note. Please check the wording and sources before submitting it.
+**Reviewed by Ayush Patel (BT2024054).** Drafting assistance from Codex.
 
 ## Research question
 
@@ -45,9 +45,3 @@ For an INR wallet, a transfer of ₹2.50 is `amount_minor: 250` with `currency: 
 - [Ledger money rules](../../app/domain/ledger.py)
 - [Money unit tests](../../tests/unit/test_ledger_rules.py)
 - [Money integration tests](../../tests/integration/test_day7_money.py)
-
-## Review questions
-
-- Verify the cited SRS section and confirm the INR/USD scale is stated there.
-- Decide whether the browser input discussion belongs here or in a separate UI note.
-- After review, add a stable heading link from ADR 0003 and remove the draft label.

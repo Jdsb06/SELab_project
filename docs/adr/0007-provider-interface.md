@@ -33,5 +33,6 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+[[resources/wallet-seed-funding]] ([demo seed workflow](../../brain/resources/wallet-seed-funding.md)) shows the CLI reaching the ledger through the application service and links the CLI implementation.
+
+PENDING-HUMAN: Distill the provider interfaces, their composition and the shared unit of work.

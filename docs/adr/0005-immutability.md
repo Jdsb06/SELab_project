@@ -33,5 +33,6 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+[[resources/wallet-seed-funding]] ([seed posting and rollback](../../brain/resources/wallet-seed-funding.md#project-evidence-and-limits)) covers the atomic seed write and rollback.
+
+PENDING-HUMAN: Distill the append-only triggers, replacement guards and schema-owner boundary.

@@ -64,9 +64,9 @@ notes, index/log entries, and help file; no database or runtime state changes.
 
 | Requirement | Issue | PR | Test | Skill | Brain note |
 | --- | --- | --- | --- | --- | --- |
-| NFR-6, TQ-3 | [#11](https://github.com/Jdsb06/SELab_project/issues/11), [#19](https://github.com/Jdsb06/SELab_project/issues/19) | [Draft branch review](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Acodex%2Fbrain-note-drafts) | `tests/integration/test_health.py` | `local-check` | [[resources/local-setup-health-draft]] |
-| FR-1, TQ-6 | [#1](https://github.com/Jdsb06/SELab_project/issues/1), [#22](https://github.com/Jdsb06/SELab_project/issues/22) | [Draft branch review](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Acodex%2Fbrain-note-drafts) | `tests/unit/test_ledger_rules.py`, `tests/integration/test_day7_money.py` | `brain-ingest` | [[resources/integer-minor-units-draft]] |
-| FR-1, TQ-3 | [#1](https://github.com/Jdsb06/SELab_project/issues/1), [#19](https://github.com/Jdsb06/SELab_project/issues/19) | [Draft branch review](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Acodex%2Fbrain-note-drafts) | `tests/integration/test_seed.py`, `tests/e2e/test_wallet_workflows.py` | `brain-ingest` | [[resources/wallet-seed-funding-draft]] |
+| NFR-6, TQ-3 | [#11](https://github.com/Jdsb06/SELab_project/issues/11), [#19](https://github.com/Jdsb06/SELab_project/issues/19) | [Draft branch review](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Acodex%2Fbrain-note-drafts) | `tests/integration/test_health.py` | `local-check` | [[resources/local-setup-health]] |
+| FR-1, TQ-6 | [#1](https://github.com/Jdsb06/SELab_project/issues/1), [#22](https://github.com/Jdsb06/SELab_project/issues/22) | [Draft branch review](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Acodex%2Fbrain-note-drafts) | `tests/unit/test_ledger_rules.py`, `tests/integration/test_day7_money.py` | `brain-ingest` | [[resources/integer-minor-units]] |
+| FR-1, TQ-3 | [#1](https://github.com/Jdsb06/SELab_project/issues/1), [#19](https://github.com/Jdsb06/SELab_project/issues/19) | [Draft branch review](https://github.com/Jdsb06/SELab_project/pulls?q=is%3Apr+head%3Acodex%2Fbrain-note-drafts) | `tests/integration/test_seed.py`, `tests/e2e/test_wallet_workflows.py` | `brain-ingest` | [[resources/wallet-seed-funding]] |
 
 ## 8. Suggested owner and Conventional Commit message
 

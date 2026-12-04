@@ -26,5 +26,7 @@ Use Vitest, Testing Library, Playwright and axe against disposable storage.
 Retain the backend coverage threshold and add frontend coverage >=85%.
 Verify the final container needs no Node executable.
 
-PENDING-HUMAN: Distill dashboard stack, same-origin serving, memory-only keys,
-amount safety and accessible correctness demonstrations; record AI-session review.
+[[resources/integer-minor-units]] ([browser amount handling](../../brain/resources/integer-minor-units.md#decision-and-reasoning)) covers BigInt input parsing and the precision limit of JavaScript numbers.
+
+PENDING-HUMAN: Distill the dashboard stack, same-origin serving, memory-only keys,
+and accessible correctness demonstrations. Record AI-session review.

@@ -1,5 +1,5 @@
 ---
-title: Wallet Creation and Seed Funding — Draft
+title: Wallet Creation and Seed Funding
 type: research
 created: 2026-12-04
 requirements: [FR-1, TQ-3]
@@ -15,7 +15,7 @@ sources:
 
 # Wallet Creation and Seed Funding
 
-> **Draft for Ayush’s review.** This AI-assisted draft is not a human-authored or team-reviewed Brain note. Please check the wording and sources before submitting it.
+**Reviewed by Ayush Patel (BT2024054).** Drafting assistance from Codex.
 
 ## Research question
 
@@ -50,9 +50,3 @@ Use the README’s full workflow for exact commands and cleanup. Never point the
 - [Seed integration tests](../../tests/integration/test_seed.py)
 - [Wallet workflow e2e tests](../../tests/e2e/test_wallet_workflows.py)
 - [Stage 4 rehearsal evidence](../../docs/testing/stage-4-results.md)
-
-## Review questions
-
-- Verify that the temporary-directory restriction and env flags match the current implementation.
-- Add the exact environment and observed output only if you personally rerun the seed workflow.
-- After review, remove the draft label and link the note from FR-1 or the seed CLI documentation.
