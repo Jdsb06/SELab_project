@@ -30,6 +30,28 @@ This log also labels AI-executed checks explicitly when recording an authorized 
 
 **Observed result:** All three commands printed `PASS preflight; human source review, vault edits, links and log still required`. These commands were run by Codex during draft preparation. Ayush’s reported work for this entry is his review of the notes.
 
+## 2026-12-04 — Ayush Patel (BT2024054) — Engineering and Brain contributions
+
+*GitHub records 14 merged PRs opened under my account, `Ayush-patel9`. Here are the main changes and where a reviewer can verify them.
+
+### Project setup and quality checks
+
+- I opened the service scaffold and local quality gate PRs, then added the numbered commit help workflow and validators for the project skills and Brain vault. The help generator and vault validator commits are `fd1d307` and `5c84644`. [Scaffold #46](https://github.com/Jdsb06/SELab_project/pull/46) · [Local checks #47](https://github.com/Jdsb06/SELab_project/pull/47) · [Commit help #48](https://github.com/Jdsb06/SELab_project/pull/48) · [Vault validators #49](https://github.com/Jdsb06/SELab_project/pull/49)
+- I opened the PRs for push and PR checks, security automation and review templates, release artifact automation, and Stage 1 requirements. The CI gate and release workflow commits are `4e82890` and `6fa492e`. [CI #50](https://github.com/Jdsb06/SELab_project/pull/50) · [Security and review #51](https://github.com/Jdsb06/SELab_project/pull/51) · [Release automation #52](https://github.com/Jdsb06/SELab_project/pull/52) · [Stage 1 #53](https://github.com/Jdsb06/SELab_project/pull/53)
+- My Python bootstrap fix upgraded pip and closed the tracked issue. The fix is `9f54fa5`. [Issue #54](https://github.com/Jdsb06/SELab_project/issues/54) · [Merged PR #55](https://github.com/Jdsb06/SELab_project/pull/55)
+
+### Operator guides, release evidence, and dashboard
+
+- I opened the Day 5 handoff and the operator guide PR. The guides cover checking a fresh clone, backing up and restoring SQLite, retrying keyed requests, looking up API errors, and checking the release tag. The backup and retry commits are `0d2b20a` and `4783ade`. [Day 5 #69](https://github.com/Jdsb06/SELab_project/pull/69) · [Operator guides #97](https://github.com/Jdsb06/SELab_project/pull/97)
+- I opened the release evidence PR, which records the tested commit, hosted CI, the image scan findings, and the items still awaiting team review. The report commit is `edbd050`. [Release evidence #98](https://github.com/Jdsb06/SELab_project/pull/98)
+- I opened the dashboard PR covering theme and keyboard access improvements. The change is `529740d`. [Dashboard #100](https://github.com/Jdsb06/SELab_project/pull/100)
+
+### Brain review and what I can explain
+
+I reviewed the three resource notes. The setup note explains what the health endpoint checks. The money note explains why the ledger keeps integer paise or cents together with the currency. The seed note traces a zero balance wallet through the demo CLI and explains why an unused wallet can only be seeded once. [[resources/local-setup-health]] · [[resources/integer-minor-units]] · [[resources/wallet-seed-funding]]
+
+The Brain PR links the notes to requirements, tests, and ADRs. Dayal Gupta approved it, and GitHub records the merge as `0ed8540`. [Brain review #101](https://github.com/Jdsb06/SELab_project/pull/101)
+
 ## 2026-11-24 — Jdsb06 — SQLite concurrency research (documentation)
 
 **Activity type:** Human research and note editing — **not yet a recorded script execution**.
