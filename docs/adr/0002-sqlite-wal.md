@@ -42,3 +42,5 @@ It also identifies important limitations: SQLite allows only
 one writer, database busy errors require bounded handling,
 and application-level balance and idempotency checks are
 still necessary.
+
+[[resources/reconciliation]] ([snapshot and drift checks](../../brain/resources/reconciliation.md#what-the-check-verifies)) explains why accounts, transactions and postings must come from one committed read snapshot. This new Dayal draft awaits author and peer review.

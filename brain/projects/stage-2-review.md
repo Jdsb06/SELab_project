@@ -71,3 +71,7 @@ The merchant features belong to the additive v1.2 amendment and are disabled by 
 2. Add the disposable-demo seed CLI and linked reversals. Exercise duplicate seeds, reversal races, and insufficient funds after a seed has been partly spent.
 3. Replace the reconciliation stub with a read-snapshot scan that reports mismatches and returns an error when the scan fails.
 4. Run the FR-1 through FR-5 workflows end to end. Use a file-backed WAL database for competing debits, concurrent credits, and mixed transfers. Inject failures mid-write to check rollback and reopen the database to check replay after restart. [Development plan](../../docs/design/dev-plan.md) · [Test plan](../../docs/testing/test-plan.md)
+
+## 4 December evidence follow-up — Dayal draft
+
+[[resources/reconciliation]] now explains the implemented committed-snapshot scan and its balanced, drift and failed-scan regressions. [[resources/para-evidence-conventions]] explains how to preserve the requirement/issue/ADR/code/test/run trail. Both are AI-assisted drafts prepared for Dayal Gupta (BT2024167), awaiting his confirmation and independent peer review. This addition preserves the original Stage 2 observations above rather than rewriting historical stub behavior as a current result. [Current citation gaps and suggested owners](../../docs/reports/dayal-evidence-2026-12-04.md#human-tasks-and-unresolved-citations)
