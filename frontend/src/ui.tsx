@@ -57,7 +57,7 @@ export function Result({ task }: { task: ReturnType<typeof useTask> }) {
                 </p>
             )}
             {task.data !== null && (
-                <pre>{JSON.stringify(task.data, null, 2)}</pre>
+                <pre tabIndex={0}>{JSON.stringify(task.data, null, 2)}</pre>
             )}
         </div>
     );

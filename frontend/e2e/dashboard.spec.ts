@@ -1,5 +1,47 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+test("dark theme uses readable surfaces without inverting the dashboard", async ({
+    page,
+}) => {
+    await page.goto("/app");
+    await page.getByRole("button", { name: "Dark theme" }).click();
+    const theme = await page.locator(".layout").evaluate((layout) => {
+        const panel = layout.querySelector(".panel");
+        return {
+            filter: getComputedStyle(layout).filter,
+            background: getComputedStyle(layout).backgroundColor,
+            panelBackground: panel
+                ? getComputedStyle(panel).backgroundColor
+                : "",
+        };
+    });
+    expect(theme.filter).toBe("none");
+    expect(theme.background).not.toBe("rgba(0, 0, 0, 0)");
+    expect(theme.panelBackground).not.toBe("rgb(255, 255, 255)");
+});
+
+test("mobile navigation scrolls without widening the page", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/app");
+    const navigation = page.getByRole("navigation", { name: "Dashboard" });
+    const dimensions = await navigation.evaluate((element) => ({
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        pageWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+    }));
+    expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
+    expect(dimensions.pageWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
+    await expect(
+        page.getByRole("button", { name: "Dark theme" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Webhooks" }).scrollIntoViewIfNeeded();
+    await page.getByRole("link", { name: "Webhooks" }).click();
+    await expect(page.getByRole("heading", { name: "Webhooks" })).toBeVisible();
+});
+
 test("core pages are accessible and create real wallets", async ({ page }) => {
     await page.goto("/app");
     await expect(
