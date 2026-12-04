@@ -77,3 +77,38 @@ The live session, review note and author-logged skill runs are pending under [#5
 Codex checked the current records for Dayal's evidence draft. [#59's follow-up comment](https://github.com/Jdsb06/SELab_project/issues/59#issuecomment-7417648199) links the tested application SHA `105cec465606f8142507d1efbf78a809b756c742`, #102 and its CI evidence. Dayal's approval above covers the report head `ed3ffa73fe25d15e017afea2c09bf7f3784f78a9`; #102 merged as `d165c7f845e71131c7cdf2993407fc103c571e88`. No human-led live results or `brain/projects/stage-4-review.md` were present. Keep #59 open for those items.
 
 Correction to the historical status above: #101 is now merged and its three resources are reviewed; it still does not supply the missing Stage 1 review note. [Dayal's ingest status](stage-1-skill-evaluation.md#4-december-2026--dayal-ingest-evidence-draft) and [citation gap handoff](../reports/dayal-evidence-2026-12-04.md#human-tasks-and-unresolved-citations) track the remaining work without claiming stage completion.
+
+## Submission follow-up — 5 December 2026
+
+[PR #108](https://github.com/Jdsb06/SELab_project/pull/108) added Kanav's
+[written rehearsal review](../../brain/projects/stage-4-review.md) and
+research notes on [rollback](../../brain/resources/atomic-rollback-tests.md)
+and [reversals](../../brain/resources/immutable-reversal-behavior.md).
+[Dayal's approval](https://github.com/Jdsb06/SELab_project/pull/108#pullrequestreview-6194222209)
+covers that PR. The live walkthrough remains open in
+[#59](https://github.com/Jdsb06/SELab_project/issues/59).
+
+| Owner | Remaining evidence |
+| --- | --- |
+| Kanav | Run the [core demo](../../README.md#run-the-full-core-workflow) with extensions off. Show exact transfer replay, competing debits, reversal and reconciliation. Run `simulate-transfer`, `local-check` and `brain-query` live. Add the date, attendees, tested SHA and actual results to the stage review and vault log. Review the rollback and reversal sources. |
+| Dayal | Review Kanav's live record, confirm the reconciliation and PARA notes, and record the manual [dashboard acceptance](dashboard-manual-acceptance.md). Link the accepted evidence in #59 and #104. |
+| Ayush | Complete the Stage 1 review with the team, verify the final merged SHA and record the team's decisions on that image's scan findings. After sign-off, publish the release and link the workflow, assets and image digest in #59. |
+
+The 5 December command-line rehearsal ran with extensions and the dashboard
+disabled on `f0806f8`. `simulate-transfer` passed and finished with balances
+of 550 and 450 paise. Reconciliation reported four transactions and 1,450
+paise on each side. `local-check` built the wheel, passed 391 tests, started
+the server and read an empty-ledger reconciliation. `brain-query` found
+[the SQLite concurrency note](../../brain/resources/sqlite-concurrency.md).
+These are automated rehearsal results.
+
+The [Brain index](../../brain/index.md) lists ten research files. Kanav and
+Dayal each have two files awaiting source review. Record each review and
+ingest run under the person who performed it, then link the Stage 1 review
+and accepted notes in the [ingest evidence](stage-1-skill-evaluation.md).
+
+Run the live walkthrough against disposable data. The [rehearsal](#verification-rerun-on-4-december-2026)
+gives the expected behavior and the [concurrency trail](#traceability-example-for-the-live-walkthrough)
+provides the note-to-ADR-to-code-to-test example. Keep each run attributed
+to the person who performed it, and list any remaining question in the
+review record.

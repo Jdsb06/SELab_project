@@ -35,4 +35,10 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 [[resources/wallet-seed-funding]] ([wallet and seed evidence](../../brain/resources/wallet-seed-funding.md#project-evidence-and-limits)) documents the original seed posting and links the wallet lifecycle tests that exercise seed reversals.
 
-PENDING-HUMAN: Distill reversal eligibility, compensating entries, and how current funds affect a reversal.
+[Kanav's reversal note](../../brain/resources/immutable-reversal-behavior.md)
+covers the compensating entries, exact retries and the once-only rule. Source
+review is pending. The [reversal regressions](../../tests/integration/test_reversals.py)
+provide the current-funds and underfunded-seed examples.
+
+PENDING-HUMAN: Review the reversal note and add distilled evidence for
+eligibility and the current-funds check.

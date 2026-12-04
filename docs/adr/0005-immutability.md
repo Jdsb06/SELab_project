@@ -35,6 +35,12 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 [[resources/wallet-seed-funding]] ([seed posting and rollback](../../brain/resources/wallet-seed-funding.md#project-evidence-and-limits)) covers the atomic seed write and rollback.
 
-PENDING-HUMAN: Distill the append-only triggers, replacement guards and schema-owner boundary.
+[Kanav's reversal note](../../brain/resources/immutable-reversal-behavior.md)
+covers the linked compensation and original-entry preservation. Source review
+is pending. The [provider regressions](../../tests/providers/test_day7_integrity.py)
+cover the runtime schema boundary and immutable history.
+
+PENDING-HUMAN: Distill the append-only triggers, replacement guards and
+schema-owner boundary.
 
 [[resources/reconciliation]] ([drift without repair](../../brain/resources/reconciliation.md#how-drift-is-reported)) supports the consequence that mutable cached balances need independent checking. It does not replace the pending trigger and replacement-guard research assigned to Kanav.
