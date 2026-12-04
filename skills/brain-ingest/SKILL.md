@@ -20,7 +20,7 @@ Pass/fail: Fail on missing prerequisites, unresolved evidence or incomplete huma
 
 Brain citation: [[log#brain-ingest — connect the SQLite source to FR-3]]
 
-Evidence conventions: [[resources/para-evidence-conventions#Ingest, refine and query evidence]] explains note metadata, source review and why preflight is separate from human completion. The new note is a Dayal review draft.
+Evidence conventions: [[resources/para-evidence-conventions#Ingest, refine and query evidence]] explains note metadata, source review and why preflight is separate from human completion.
 
 Use [the launcher](scripts/run.py) from the repository environment. Evaluate with
 [the expected cases](evals/cases.yaml). Scripts never author brain notes or run logs.

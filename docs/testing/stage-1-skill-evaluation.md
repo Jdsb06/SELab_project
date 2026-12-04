@@ -20,6 +20,30 @@ All ten assigned notes are now in the [Brain index](../../brain/index.md).
 The team reported in-person sign-off on Kanav's rollback and reversal
 notes and Dayal's reconciliation and PARA notes. The
 [vault log](../../brain/log.md#2026-12-05--team-research-review-and-adr-citations)
-records the review status. Add the team ingest run evidence and link the
-Stage 1 review under [#14](https://github.com/Jdsb06/SELab_project/issues/14)
+records the review status. The [Stage 1 review](../../brain/projects/stage-1-review.md)
+covers the findings under [#14](https://github.com/Jdsb06/SELab_project/issues/14)
 and [#33](https://github.com/Jdsb06/SELab_project/issues/33).
+
+## Closeout ingest check
+
+On `b4cd02e`, all ten commands passed using the form
+`.venv/bin/python skills/brain-ingest/scripts/run.py --source '<source label>'`.
+Both strict validators passed too. The results were recorded in
+[PR #109](https://github.com/Jdsb06/SELab_project/pull/109).
+
+| Topic | Source label |
+| --- | --- |
+| Setup and health | `README.md — local setup and health` |
+| Integer money | `docs/adr/0003-minor-units.md — integer money` |
+| Wallet and seed | `docs/api/contract.md — wallet and seed funding` |
+| SQLite concurrency | `app/providers/sqlite/__init__.py — SQLite concurrency` |
+| Transfer retries | `tests/e2e/test_wallet_workflows.py — transfer idempotency` |
+| Protected branches | `CONTRIBUTING.md — protected branches and release evidence` |
+| Atomic rollback | `tests/integration/test_atomic_transfer.py — atomic rollback` |
+| Reversal | `tests/integration/test_reversals.py — reversal` |
+| Reconciliation | `app/application/reconciliation.py — reconciliation` |
+| PARA conventions | `tools/brain_schema.yaml — PARA conventions` |
+
+The preflights verify the vault and its links. The source-review record
+in the [vault log](../../brain/log.md) credits the people who reviewed
+the notes.

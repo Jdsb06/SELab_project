@@ -327,3 +327,12 @@ The revised resources and supplemental sources are indexed in [[index]] and link
 from the corresponding ADRs. Review of the exact revised files belongs in the
 GitHub PR. Record live Stage 4 attendance, commands and outcomes in the
 separate [[projects/stage-4-review]] record.
+
+## 2026-12-05 — Stage 1 review and ingest results
+
+Jashandeep Singh Bedi approved [[projects/stage-1-review]] for the team.
+The recorded ingest check ran on `b4cd02e` for all ten assigned topics.
+Each command used `skills/brain-ingest/scripts/run.py --source` with the
+source label listed in the [ingest evaluation](../docs/testing/stage-1-skill-evaluation.md).
+All ten preflights and both strict validators passed. The in-person source
+review and research owners are recorded in the previous entry.
