@@ -10,7 +10,7 @@ The frozen SRS and additive amendment remain unchanged. Dayal authorized documen
 
 ## Commits, suggested owners and PR
 
-One coherent documentation commit with one generated eight-section help file; proposed subject `docs(brain): draft Dayal research and acceptance evidence`. Suggested owner: B / Dayal Gupta. A / Ayush reviews Stage 1 and release evidence; C / Jashandeep can independently check provider/outbox citations; D / Kanav supplies the live Stage 4 and rollback/reversal evidence. These are suggested responsibilities, not invented authorship or approvals. One PR targets `main`; no direct push or merge to `main` is part of this work.
+The initial documentation commit has one generated eight-section help file and subject `docs(brain): draft Dayal research and acceptance evidence`. A wording follow-up simplifies the two research notes and has its own generated help file; merge commits preserve the main-branch updates. Suggested owner: B / Dayal Gupta. A / Ayush reviews Stage 1 and release evidence; C / Jashandeep can independently check provider/outbox citations; D / Kanav supplies the live Stage 4 and rollback/reversal evidence. These are suggested responsibilities, not invented authorship or approvals. One PR targets `main`; no direct push or merge to `main` is part of this work.
 
 ## Verification commands and observed outcomes
 
@@ -46,3 +46,7 @@ Dayal's [approval of #102](https://github.com/Jdsb06/SELab_project/pull/102#pull
 ## Risks and next-day assumptions
 
 Do not remove remaining citation markers just because a related note exists. Partial citations above identify what they support. Strict validation verifies schema/links, not authorship, full source coverage or live attendance. Final release/tag authority remains with Ayush after human sign-off. No tag, issue closure or approval is manufactured by this draft.
+
+## Research wording follow-up
+
+At Dayal’s request, Codex simplified the two research notes into conversational English while keeping the technical evidence, sources, linked headings and AI-assistance attribution. Strict Brain/skill validation and documentation/link checks passed. This is a prose change; the earlier application test results remain attributed to their recorded runs. Suggested owner: B / Dayal; independent review remains required.

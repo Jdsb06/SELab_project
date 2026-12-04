@@ -101,3 +101,4 @@
 - [2026-12-04-05-docs-restore-sorted-help-index.md](2026-12-04-05-docs-restore-sorted-help-index.md)
 - [2026-12-04-06-docs-dayal-brain-evidence.md](2026-12-04-06-docs-dayal-brain-evidence.md)
 - [2026-12-04-06-docs-record-ayush-contribution-log.md](2026-12-04-06-docs-record-ayush-contribution-log.md)
+- [2026-12-04-07-docs-simplify-dayal-research.md](2026-12-04-07-docs-simplify-dayal-research.md)
