@@ -91,3 +91,5 @@
 - [2026-12-01-04-docs-idempotent-client-retries.md](2026-12-01-04-docs-idempotent-client-retries.md)
 - [2026-12-01-05-docs-api-error-catalog.md](2026-12-01-05-docs-api-error-catalog.md)
 - [2026-12-01-06-docs-release-tag-checklist.md](2026-12-01-06-docs-release-tag-checklist.md)
+- [2026-12-02-01-docs-days-one-through-six-release-verification.md](2026-12-02-01-docs-days-one-through-six-release-verification.md)
+- [2026-12-03-01-docs-stage-4-walkthrough.md](2026-12-03-01-docs-stage-4-walkthrough.md)
