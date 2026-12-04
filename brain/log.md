@@ -32,7 +32,7 @@ This log also labels AI-executed checks explicitly when recording an authorized 
 
 ## 2026-12-04 — Ayush Patel (BT2024054) — Engineering and Brain contributions
 
-*GitHub records 14 merged PRs opened under my account, `Ayush-patel9`. Here are the main changes and where a reviewer can verify them.
+GitHub records 14 merged PRs opened under my account, `Ayush-patel9`. Here are the main changes and where a reviewer can verify them.
 
 ### Project setup and quality checks
 
