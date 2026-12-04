@@ -305,3 +305,14 @@ GitHub records Dayal's [#101 approval](https://github.com/Jdsb06/SELab_project/p
 ## 2026-12-04 — Dayal Gupta (BT2024167) — Research wording follow-up
 
 At Dayal's request, Codex rewrote [[resources/reconciliation]] and [[resources/para-evidence-conventions]] in simpler, more conversational English for review. The explanations, test names, sources and linked headings were preserved. The notes retain their AI-assisted draft attribution and do not add claims that Dayal personally ran the recorded checks. Both strict validators and the documentation/link check passed after this wording edit; no application behavior changed.
+
+## 2026-12-04 — Stage 4 assisted runs for Kanav Kumar
+
+The automated rerun used `105cec465606f8142507d1efbf78a809b756c742`. The live human run is pending.
+
+- `.venv/bin/python skills/simulate-transfer/scripts/run.py` exited 0. Balances ended at 550 and 450 paise. Reconciliation found 1,450 paise on each side.
+- `.venv/bin/python skills/local-check/scripts/run.py` exited 0. The wheel built, 388 tests passed, the server started, and empty-ledger reconciliation passed.
+- `.venv/bin/python skills/brain-query/scripts/run.py --query 'BEGIN IMMEDIATE'` found [[resources/sqlite-concurrency]].
+- `.venv/bin/python skills/brain-ingest/scripts/run.py --source 'Transfer rollback test and SQLite ABORT'` and `.venv/bin/python skills/brain-ingest/scripts/run.py --source 'ADR 0005, ADR 0006 and reversal regression tests'` both passed preflight. Kanav's source review remains pending.
+
+[[resources/atomic-rollback-tests]] · [[resources/immutable-reversal-behavior]] · [[projects/stage-4-review]] · [[projects/day-4-ai-session]] · [Rerun evidence](https://github.com/Jdsb06/SELab_project/pull/102)

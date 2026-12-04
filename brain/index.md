@@ -31,9 +31,14 @@
 
 Ayush reviewed all three notes. See the [[log#2026-12-04 — Ayush Patel (BT2024054) — Brain resource review]] and [PR #101](https://github.com/Jdsb06/SELab_project/pull/101) for the review record and peer review.
 
+### Kanav's drafts awaiting source review
+
+- [[resources/atomic-rollback-tests]] — FR-2 / NFR-2 / TQ-2, injected failure and same-key retry.
+- [[resources/immutable-reversal-behavior]] — FR-4 / TQ-4, linked compensation and once-only reversal.
+
 ### Team research still to collect or create
 
-The final SRS requires **at least ten distinct, sourced, human-authored research notes across the team**. The following topics are **not linked** until their actual notes exist in this vault:
+The final SRS requires **at least ten distinct, sourced, human-authored research notes across the team**. The following topics still need human-authored evidence:
 
 - [ ] Atomic rollback tests (Kanav)
 - [ ] Immutable reversal behavior (Kanav)
@@ -50,6 +55,9 @@ Assignments are the original plan; document any changes to authorship honestly i
 - [[projects/stage-3-review]] — Core ledger verification, Docker fix, and Day 4 handoff.
 - [[projects/day-3-ai-session]] — My local runs and what I learned about retries and Docker.
 - [[projects/days-1-6-closeout-ai-session]] — Jdsb06’s work on PR #87, the checks recorded for the merge, and the follow-up items.
+
+- [[projects/stage-4-review]] — rehearsal results and the pending live walkthrough record.
+- [[projects/day-4-ai-session]] — scope and outcome of the assisted rehearsals.
 
 ## Engineering documents (outside this vault)
 

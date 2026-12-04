@@ -101,6 +101,8 @@
 - [2026-12-04-05-docs-restore-sorted-help-index.md](2026-12-04-05-docs-restore-sorted-help-index.md)
 - [2026-12-04-06-docs-dayal-brain-evidence.md](2026-12-04-06-docs-dayal-brain-evidence.md)
 - [2026-12-04-06-docs-record-ayush-contribution-log.md](2026-12-04-06-docs-record-ayush-contribution-log.md)
+- [2026-12-04-07-docs-kanav-stage-4-vault-drafts.md](2026-12-04-07-docs-kanav-stage-4-vault-drafts.md)
 - [2026-12-04-07-docs-simplify-dayal-research.md](2026-12-04-07-docs-simplify-dayal-research.md)
 - [2026-12-04-07-fix-constrain-opentelemetry-api.md](2026-12-04-07-fix-constrain-opentelemetry-api.md)
 - [2026-12-04-08-fix-lint-topic-branch-history.md](2026-12-04-08-fix-lint-topic-branch-history.md)
+- [2026-12-04-09-docs-complete-stage-4-written-review.md](2026-12-04-09-docs-complete-stage-4-written-review.md)
