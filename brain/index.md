@@ -21,6 +21,14 @@
 - [[resources/transfer-idempotency]] — FR-2 transfer replay and rollback evidence.
 - [[resources/protected-branches-release-evidence]] — SE-5 / SB-5 review, CI, and release evidence.
 
+### Drafts for Ayush’s review — not yet human-authored
+
+- [[resources/local-setup-health-draft]] — NFR-6 / TQ-3; setup and the limits of `/health`.
+- [[resources/integer-minor-units-draft]] — FR-1 / TQ-6; exact paise/cents representation.
+- [[resources/wallet-seed-funding-draft]] — FR-1 / TQ-3; wallet initialization and demo-only seed funding.
+
+These are AI-assisted drafts prepared at Ayush’s request. They do not count as completed human research until Ayush has reviewed, edited, and attested to the notes. Keep the team research checklist below open until that review is done.
+
 ### Team research to collect or create
 
 The final SRS requires **at least ten distinct, sourced, human-authored research notes across the team**. The following topics are **not linked** until their actual notes exist in this vault:

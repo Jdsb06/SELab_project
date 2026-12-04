@@ -4,6 +4,24 @@
 >
 > **Logging rule:** Separate *research/document editing* from *skill execution*. Do not record `PASS`, CI success, human approval, or a completed citation unless you observed it. Do not copy another person's work under your own name.
 
+## 2026-12-04 — AI-assisted Brain note drafts for Ayush’s review
+
+**Activity type:** Draft preparation and automated ingest preflight. Human source review, editing, and approval have not happened yet.
+
+**Drafts:** [[resources/local-setup-health-draft]], [[resources/integer-minor-units-draft]], and [[resources/wallet-seed-funding-draft]]. They are linked from [[index]] and remain excluded from the completed human research count.
+
+**Sources inspected:** `README.md` and `tests/integration/test_health.py`; SRS v1.1 §2.7, ADR 0003, `app/domain/ledger.py`, `frontend/src/money.ts`, and money tests; SRS v1.1 §§3.3 and 4.1, `docs/api/contract.md`, `app/cli.py`, seed/e2e tests, and the Stage 4 results report.
+
+**Preflight commands run by Codex:**
+
+```sh
+.venv/bin/python skills/brain-ingest/scripts/run.py --source 'README.md: local setup and health verification'
+.venv/bin/python skills/brain-ingest/scripts/run.py --source 'docs/adr/0003-minor-units.md: integer paise and cents'
+.venv/bin/python skills/brain-ingest/scripts/run.py --source 'docs/api/contract.md: wallet creation and demo seed funding'
+```
+
+**Observed result:** All three commands printed `PASS preflight; human source review, vault edits, links and log still required`. This confirms only the automated preflight. Ayush still needs to review source accuracy, revise the drafts in his own words, and confirm the applicable requirement links before these count as completed notes or are submitted for peer review.
+
 ## 2026-11-24 — Jdsb06 — SQLite concurrency research (documentation)
 
 **Activity type:** Human research and note editing — **not yet a recorded script execution**.
