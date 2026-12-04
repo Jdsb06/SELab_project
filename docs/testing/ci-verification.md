@@ -67,3 +67,8 @@ revision=$(GITHUB_REF=refs/tags/v1.0.0 PR_BASE_SHA= PR_HEAD_SHA= bash scripts/ci
 .venv/bin/python -m tools.new_help --check-index
 .venv/bin/python -m tools.commitlint --revision "$revision" --release-history
 ```
+
+After publication, a newer commit that still uses the released version
+continues to run tag-history checks, build, tests and skills. The rehearsal
+reports the existing tag and leaves its dry run to the tagged commit or a new
+version. It requires the published tag to be an ancestor of the candidate.
