@@ -4,6 +4,8 @@
 >
 > **Logging rule:** Separate *research/document editing* from *skill execution*. Do not record `PASS`, CI success, human approval, or a completed citation unless you observed it. Do not copy another person's work under your own name.
 
+This log also labels AI-executed checks explicitly when recording an authorized review draft; they are not relabelled as personal human runs.
+
 ## 2026-12-04 — Ayush Patel (BT2024054) — Brain resource review
 
 **Draft entry for Ayush to confirm.** Ayush Patel (BT2024054) reported reviewing all three resource notes and removed their draft banners in his working copy.
@@ -258,6 +260,51 @@ funds. [[resources/sqlite-concurrency]]
 
 Strict validation: `tools.validate_brain --strict` and `tools.validate_skills --strict` both passed.
 Peer review: Pending.
+
+## 2026-12-04 — Dayal Gupta (BT2024167) — Brain and dashboard evidence draft
+
+**Activity:** Work prepared for Dayal Gupta (BT2024167), with Codex assistance. Dayal reports reviewing the existing Brain resources. The two new notes, this entry and the session account are drafts for him to read/edit and confirm; independent peer review is pending. Commands below were executed by Codex, not claimed as Dayal's personal runs.
+
+**Work prepared:** [[resources/reconciliation]] explains committed snapshots, debit/credit and recorded-balance comparisons, discrepancy IDs/amounts, no repair, and balanced/mismatched/error tests. [[resources/para-evidence-conventions]] explains the team's research, stage-review, AI-session and skill-log locations and a requirement → issue → PR → ADR → code → test trail. Both are indexed under Dayal's name in [[index]]. Relevant ADR/skill backlinks and traceability rows were updated. [[projects/dayal-evidence-ai-session]] records assistance and limitations.
+
+**Sources actually inspected by Codex:** SRS v1.1 §§4.5 and 6.1–6.5, the v1.2 amendment, reconciliation implementation/provider/CLI/tests, Brain schema/index/log, skill contracts, existing stage reviews, ADRs, dashboard code and the current GitHub records. Dayal authorized documentation drafts from these sources and his supplied Days 1–6 plan because the original project brief and SDLC workflow PDFs were unavailable; neither is claimed as read.
+
+### Dayal evidence — ingest preflights
+
+```sh
+.venv/bin/python skills/brain-ingest/scripts/run.py --source 'SRS v1.1 section 4.5; reconciliation implementation and regressions'
+.venv/bin/python skills/brain-ingest/scripts/run.py --source 'SRS v1.1 sections 6.1 and 6.3; Brain index, schema and skill contracts'
+```
+
+Both printed `PASS preflight; human source review, vault edits, links and log still required`. These runs prepare [SK-3 #14](https://github.com/Jdsb06/SELab_project/issues/14); they do not establish ten accepted notes or completed human ingestion.
+
+### Dayal evidence — refinement, query and validation
+
+```sh
+.venv/bin/python skills/brain-refine/scripts/run.py
+.venv/bin/python skills/brain-query/scripts/run.py --query 'Reconciliation and Balance Drift'
+.venv/bin/python -m tools.validate_brain --strict
+.venv/bin/python -m tools.validate_skills --strict
+.venv/bin/python -m pytest -q tests/integration/test_reconciliation.py tests/integration/test_reconciliation_properties.py tests/unit/test_brain_workflow.py tests/unit/test_validators.py
+```
+
+Refine passed preflight and printed no duplicate candidates. Query found the new reconciliation note. Both strict validators exited 0 after the notes/navigation/citations were added. The focused suite passed **25 tests**, with one upstream Starlette TestClient deprecation warning. Structural validation does not certify human review.
+
+**Query answer for Dayal to review:** Reconciliation reads one committed snapshot, checks debit/credit equality per transaction/currency and compares stored balances with credits minus debits. A completed mismatch includes affected IDs and expected/actual amounts; an incomplete scan is a redacted error, not a pass. It never silently repairs the ledger. [[resources/reconciliation]]
+
+### Dayal evidence — dashboard and existing reviews
+
+Application baseline: `0ed8540c7c960ce5279ed7e1617008e45067d17a`, branch `codex/dayal-brain-evidence`, macOS 27.0.1 arm64 / Python 3.12.5 / SQLite 3.45.3 / Node 24.4.1. Codex built the frontend and ran `npx playwright test --project=chromium --repeat-each=2 --workers=1` from `frontend/`: **12 passed**. Two additional fresh production-app demo ledgers passed CLI funding, payment authorization/capture/partial-refund/cancel, payout replay, UTC statement date filters, credential clearing and feature-off checks. Each supplemental ledger reconciled four transactions at **1825 paise per side**. The [acceptance report](../docs/testing/dashboard-manual-acceptance.md) distinguishes the test server's injected receiver from blocked real HTTPS delivery and pending human acceptance. [EXT-9 #104](https://github.com/Jdsb06/SELab_project/issues/104)
+
+GitHub records Dayal's [#101 approval](https://github.com/Jdsb06/SELab_project/pull/101#pullrequestreview-6193174987) on `9ad7764799b921cbaa1b8717f7c3470fb02ba52b` and [#102 approval](https://github.com/Jdsb06/SELab_project/pull/102#pullrequestreview-6192900524) on `ed3ffa73fe25d15e017afea2c09bf7f3784f78a9`. #102's tested application SHA is `105cec465606f8142507d1efbf78a809b756c742`. [#59](https://github.com/Jdsb06/SELab_project/issues/59#issuecomment-7417648199) links the rehearsal, PR and tested revision; Kanav's human-led session and Stage 4 review note remain pending.
+
+**Next actions:** Dayal confirms these drafts and personal acceptance, an independent teammate reviews the PR, Kanav supplies his two research notes/live review, and Ayush supplies Stage 1 reflection. [#14](https://github.com/Jdsb06/SELab_project/issues/14), [#29](https://github.com/Jdsb06/SELab_project/issues/29) and [#34](https://github.com/Jdsb06/SELab_project/issues/34) remain open for their full acceptance. The [dated report](../docs/reports/dayal-evidence-2026-12-04.md#human-tasks-and-unresolved-citations) lists missing citations and suggested owners individually. No new human approval or final CI pass is claimed here.
+
+**Final local quality verification (Codex-executed):** `make check` and `make build` passed: 388 backend tests at 95.75% combined / 92.51% branch coverage, frontend lint/types and 17 tests, frontend build/type-drift and wheel build. Both strict validators, the 164-document renderer/link check, help-index check and the 33-requirement traceability audit passed. Final PR-head hosted CI and independent peer approval remain separate requirements.
+
+## 2026-12-04 — Dayal Gupta (BT2024167) — Research wording follow-up
+
+At Dayal's request, Codex rewrote [[resources/reconciliation]] and [[resources/para-evidence-conventions]] in simpler, more conversational English for review. The explanations, test names, sources and linked headings were preserved. The notes retain their AI-assisted draft attribution and do not add claims that Dayal personally ran the recorded checks. Both strict validators and the documentation/link check passed after this wording edit; no application behavior changed.
 
 ## 2026-12-04 — Stage 4 assisted runs for Kanav Kumar
 

@@ -20,6 +20,8 @@ Pass/fail: Any failed step or invariant returns nonzero. The runner uses a tempo
 
 Brain citation: [[resources/sqlite-concurrency]]
 
+Reconciliation interpretation: [[resources/reconciliation#Balanced and mismatched test evidence]] explains the clean report this skill expects and the separate discrepancy regressions. The new note is a Dayal review draft.
+
 Use [the launcher](scripts/run.py) and the [expected cases](evals/cases.yaml).
 
 For the additive merchant workflow, pass `--stripe-simulated`. This uses only

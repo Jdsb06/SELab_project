@@ -36,3 +36,5 @@ Day 3 must prove the described financial behavior before marking its issues done
 [[resources/transfer-idempotency]] ([transfer retry behavior](../../brain/resources/transfer-idempotency.md)) distinguishes the 409 key conflict from the retryable 503 writer timeout.
 
 PENDING-HUMAN: Distill the common problem response, redaction, and error mappings beyond transfer retries.
+
+[[resources/reconciliation]] ([scan errors and admin gating](../../brain/resources/reconciliation.md#how-drift-is-reported)) covers redacted `reconciliation_failed` responses, 401 authentication rejection, and the distinction between a completed mismatch report and an incomplete scan. Broader response-schema mappings still need the separate source review above.

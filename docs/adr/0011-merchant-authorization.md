@@ -37,3 +37,5 @@ fee boundary, refund-limit and reconciliation tests on disposable databases.
 
 PENDING-HUMAN: Cite distilled merchant credential, reserved-funds, integer fee
 rounding and retained-fee refund decisions; record significant AI-session review.
+
+[Dayal's AI-session draft](../../brain/projects/dayal-evidence-ai-session.md#merchant-and-dashboard-decisions-checked-against-sources) links the source contract and payment regressions and states the zero-fee browser-run limitation. This supplies session context; the full distilled research and personal review above remain pending.

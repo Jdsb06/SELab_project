@@ -20,6 +20,8 @@
 - [[resources/sqlite-concurrency]] — FR-3 / NFR-2; WAL, `BEGIN IMMEDIATE`, conflicting wallet writes, and planned tests. Skill runs are recorded in [[log]]. Peer review is pending.
 - [[resources/transfer-idempotency]] — FR-2 transfer replay and rollback evidence.
 - [[resources/protected-branches-release-evidence]] — SE-5 / SB-5 review, CI, and release evidence.
+- [[resources/reconciliation]] — FR-5; committed snapshots, drift reports, balanced and mismatched tests. Prepared for Dayal Gupta (BT2024167); AI-assisted draft awaiting his review and independent peer review.
+- [[resources/para-evidence-conventions]] — SK-3/4/5, SE-5 and SB evidence conventions. Prepared for Dayal Gupta (BT2024167); AI-assisted draft awaiting his review and independent peer review.
 
 ### Reviewed by Ayush Patel (BT2024054)
 
@@ -40,12 +42,13 @@ The final SRS requires **at least ten distinct, sourced, human-authored research
 
 - [ ] Atomic rollback tests (Kanav)
 - [ ] Immutable reversal behavior (Kanav)
-- [ ] Reconciliation evidence (Dayal)
-- [ ] PARA evidence conventions (Dayal)
+- [ ] Dayal reviews and finalizes the two linked reconciliation/PARA drafts; independent peer approval remains pending.
 
 Assignments are the original plan; document any changes to authorship honestly in the PR and [[log]]. A file that contains only prompts does **not** count as completed human research.
 
 ## Projects — stage evidence
+
+- [[projects/dayal-evidence-ai-session]] — Dayal Gupta (BT2024167): draft account of this Brain/ADR and dashboard evidence session; distinguishes Codex runs, Dayal's reported prior review and outstanding manual acceptance.
 
 - [[projects/stage-2-review]] — Dayal’s design walkthrough, local evidence, and Day 3 handoff. Human sign-off is pending.
 - [[projects/day-2-ai-session]] — What Codex contributed and which checks I ran myself.
