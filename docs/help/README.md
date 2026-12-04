@@ -85,4 +85,5 @@
 - [2026-12-01-01-fix-frontend-cross-spawn.md](2026-12-01-01-fix-frontend-cross-spawn.md)
 - [2026-12-01-01-test-day7-webhook-recipient.md](2026-12-01-01-test-day7-webhook-recipient.md)
 - [2026-12-01-02-fix-retry-actionlint-download.md](2026-12-01-02-fix-retry-actionlint-download.md)
+- [2026-12-02-01-docs-days-one-through-six-release-verification.md](2026-12-02-01-docs-days-one-through-six-release-verification.md)
 - [2026-12-03-01-docs-stage-4-walkthrough.md](2026-12-03-01-docs-stage-4-walkthrough.md)
