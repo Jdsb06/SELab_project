@@ -16,7 +16,9 @@ cd "$rehearsal/checkout"
 test -z "$(git status --porcelain)"
 printf 'Rehearsing commit %s\n' "$revision"
 make setup
-history=$(GITHUB_REF=refs/tags/v1.0.0 PR_BASE_SHA= PR_HEAD_SHA= bash scripts/ci-revision.sh)
+version=$(.venv/bin/python -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"])')
+tag="v$version"
+history=$(GITHUB_REF="refs/tags/$tag" PR_BASE_SHA= PR_HEAD_SHA= bash scripts/ci-revision.sh)
 .venv/bin/python -m tools.check_help --revision "$history" --release-history
 .venv/bin/python -m tools.new_help --check-index
 .venv/bin/python -m tools.commitlint --revision "$history" --release-history
@@ -26,6 +28,12 @@ make check
 .venv/bin/python skills/local-check/scripts/run.py --dashboard
 .venv/bin/python skills/simulate-transfer/scripts/run.py
 .venv/bin/python skills/simulate-transfer/scripts/run.py --stripe-flow
-bash scripts/release.sh --dry-run v1.0.0
+if published=$(git rev-parse --verify --quiet "refs/tags/${tag}^{commit}") &&
+  [[ $published != "$revision" ]]; then
+  git merge-base --is-ancestor "$published" "$revision"
+  printf '%s is already published from %s. The release dry run applies to a new version.\n' "$tag" "$published"
+else
+  bash scripts/release.sh --dry-run "$tag"
+fi
 test -z "$(git status --porcelain)"
-printf 'PASS v1.0.0 clean-clone rehearsal\n'
+printf 'PASS %s clean-clone rehearsal\n' "$tag"

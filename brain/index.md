@@ -34,12 +34,14 @@
 - [[resources/webhook-delivery-contract]] — transactional outbox and receiver expectations for ADR 0010.
 - [[resources/dashboard-serving-and-state]] — dashboard serving and UI state for ADR 0013.
 
-The ten assigned notes are present. Link the team's actual ingest runs and
-Stage 1 review in [#14](https://github.com/Jdsb06/SELab_project/issues/14).
+The ten assigned notes are present. The [[projects/stage-1-review]] links
+the research index and the recorded ingest checks for [#14](https://github.com/Jdsb06/SELab_project/issues/14).
 The [[log]] records the reported in-person review. GitHub PR review records
 approval of the exact revised files.
 
 ## Projects — stage evidence
+
+- [[projects/stage-1-review]] — requirements, research findings and what to improve for the next stage.
 
 - [[projects/dayal-evidence-ai-session]] — Dayal Gupta (BT2024167): draft account of this Brain/ADR and dashboard evidence session; distinguishes Codex runs, Dayal's reported prior review and outstanding manual acceptance.
 

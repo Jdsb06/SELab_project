@@ -20,7 +20,7 @@ Pass/fail: Every command and fetch must pass; any failure exits nonzero.
 
 Brain citation: [[projects/stage-2-review#Results of local verification]]
 
-Reconciliation interpretation: [[resources/reconciliation#How drift is reported]] distinguishes authenticated empty-state verification, accounting mismatch and failed scan. The new note is a Dayal review draft.
+Reconciliation interpretation: [[resources/reconciliation#How drift is reported]] distinguishes authenticated empty-state verification, accounting mismatch and failed scan.
 
 Use [the launcher](scripts/run.py) from the repository environment. Evaluate with
 [the expected cases](evals/cases.yaml). Scripts never author brain notes or run logs.

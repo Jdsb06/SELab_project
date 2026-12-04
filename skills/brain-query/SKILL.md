@@ -20,7 +20,7 @@ Pass/fail: Fail on missing prerequisites, unresolved evidence or incomplete huma
 
 Brain citation: [[log#brain-query — why use `BEGIN IMMEDIATE` for a transfer?]]
 
-Evidence conventions: [[resources/para-evidence-conventions#Example: requirement, issue, note, ADR, code and test]] provides a requirement-to-test trail and distinguishes tested, reviewed and merged revisions. The new note is a Dayal review draft.
+Evidence conventions: [[resources/para-evidence-conventions#Example: requirement, issue, note, ADR, code and test]] provides a requirement-to-test trail and distinguishes tested, reviewed and merged revisions.
 
 Use [the launcher](scripts/run.py) from the repository environment. Evaluate with
 [the expected cases](evals/cases.yaml). Scripts never author brain notes or run logs.

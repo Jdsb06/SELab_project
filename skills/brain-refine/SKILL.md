@@ -20,7 +20,7 @@ Pass/fail: Fail on missing prerequisites, unresolved evidence or incomplete huma
 
 Brain citation: [[log#brain-refine — check where the evidence lives]]
 
-Evidence conventions: [[resources/para-evidence-conventions#Where our evidence belongs]] explains the team's PARA destinations, navigation and provenance. The new note is a Dayal review draft.
+Evidence conventions: [[resources/para-evidence-conventions#Where our evidence belongs]] explains the team's PARA destinations, navigation and provenance.
 
 Use [the launcher](scripts/run.py) from the repository environment. Evaluate with
 [the expected cases](evals/cases.yaml). Scripts never author brain notes or run logs.
