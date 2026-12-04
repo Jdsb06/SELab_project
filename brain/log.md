@@ -316,3 +316,14 @@ The automated rerun used `105cec465606f8142507d1efbf78a809b756c742`. The live hu
 - `.venv/bin/python skills/brain-ingest/scripts/run.py --source 'Transfer rollback test and SQLite ABORT'` and `.venv/bin/python skills/brain-ingest/scripts/run.py --source 'ADR 0005, ADR 0006 and reversal regression tests'` both passed preflight. Kanav's source review remains pending.
 
 [[resources/atomic-rollback-tests]] · [[resources/immutable-reversal-behavior]] · [[projects/stage-4-review]] · [[projects/day-4-ai-session]] · [Rerun evidence](https://github.com/Jdsb06/SELab_project/pull/102)
+
+## 2026-12-05 — Team research review and ADR citations
+
+The team reported in-person source sign-off on Kanav Kumar's
+[[resources/atomic-rollback-tests]] and [[resources/immutable-reversal-behavior]]
+and Dayal Gupta's [[resources/reconciliation]] and [[resources/para-evidence-conventions]].
+Ayush Patel's three earlier reviews remain recorded in the December 4 review entry.
+The revised resources and supplemental sources are indexed in [[index]] and linked
+from the corresponding ADRs. Review of the exact revised files belongs in the
+GitHub PR. Record live Stage 4 attendance, commands and outcomes in the
+separate [[projects/stage-4-review]] record.

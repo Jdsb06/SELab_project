@@ -1,7 +1,6 @@
 # Project Submission 3 — Testing
 
-The Financial Ledger test suite uses an isolated SQLite database for each
-automated scenario. From the repository root, run `make setup`,
+The Financial Ledger integration and system tests use isolated SQLite databases. From the repository root, run `make setup`,
 `make fe-setup`, then `make check`.
 
 | Required evidence | Where to find it |

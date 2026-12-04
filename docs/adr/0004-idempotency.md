@@ -33,5 +33,6 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-[[resources/transfer-idempotency]] records the reasoning behind exact replay,
-changed-payload conflicts, and atomic rollback of the transfer and its saved response.
+[[resources/transfer-idempotency]] ([transfer research](../../brain/resources/transfer-idempotency.md))
+records the reasoning behind exact replay, changed-payload conflicts, and
+atomic rollback of the transfer and its saved response.

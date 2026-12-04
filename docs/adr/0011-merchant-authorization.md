@@ -35,7 +35,11 @@ review must explain hold protection, rounding and gross-refund funding.
 Retain core FR suites. Add credential, migration, concurrency, rollback, expiry,
 fee boundary, refund-limit and reconciliation tests on disposable databases.
 
-PENDING-HUMAN: Cite distilled merchant credential, reserved-funds, integer fee
-rounding and retained-fee refund decisions; record significant AI-session review.
+## Brain evidence
 
-[Dayal's AI-session draft](../../brain/projects/dayal-evidence-ai-session.md#merchant-and-dashboard-decisions-checked-against-sources) links the source contract and payment regressions and states the zero-fee browser-run limitation. This supplies session context; the full distilled research and personal review above remain pending.
+[[resources/merchant-extension-boundaries]] ([credentials, holds and posting](../../brain/resources/merchant-extension-boundaries.md#credentials-holds-and-posting))
+covers digest-only key storage, scoped access, hold expiry, capture fees,
+rounding and merchant-funded refunds. [[resources/integer-minor-units]]
+explains the integer representation used in the fee calculation.
+Dayal's [session account](../../brain/projects/dayal-evidence-ai-session.md#merchant-and-dashboard-decisions-checked-against-sources)
+records the browser run and its zero-fee limitation.

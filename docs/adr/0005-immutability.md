@@ -33,14 +33,9 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-[[resources/wallet-seed-funding]] ([seed posting and rollback](../../brain/resources/wallet-seed-funding.md#project-evidence-and-limits)) covers the atomic seed write and rollback.
-
-[Kanav's reversal note](../../brain/resources/immutable-reversal-behavior.md)
-covers the linked compensation and original-entry preservation. Source review
-is pending. The [provider regressions](../../tests/providers/test_day7_integrity.py)
-cover the runtime schema boundary and immutable history.
-
-PENDING-HUMAN: Distill the append-only triggers, replacement guards and
-schema-owner boundary.
-
-[[resources/reconciliation]] ([drift without repair](../../brain/resources/reconciliation.md#how-drift-is-reported)) supports the consequence that mutable cached balances need independent checking. It does not replace the pending trigger and replacement-guard research assigned to Kanav.
+[[resources/immutable-reversal-behavior]] ([storage protection](../../brain/resources/immutable-reversal-behavior.md#how-storage-protects-the-history))
+links Kanav's findings on immutable rows, replacement guards and the
+runtime-versus-migration connection boundary. The
+[provider regressions](../../tests/providers/test_day7_integrity.py) exercise
+those controls. [[resources/reconciliation]] explains why mutable balances
+still need an independent check.

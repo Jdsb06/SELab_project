@@ -33,14 +33,14 @@ links individual requirements to issues, tests, skills and available notes.
 | TQ-8 | Done | Red-green evidence for D7-01 and retained regressions. |
 | SE-1 | Done | Frozen SRS and additive EXT amendment audited against the matrix. |
 | SE-2 | Done | Baseline architecture, UML/ER artifacts and existing diagram checks. |
-| SE-3 | Partial | ADRs retained. Final distilled citations are human-owned. |
+| SE-3 | Partial | The ADRs link to distilled sources in the [Brain index](../../brain/index.md). Review the exact revised citations in the evidence PR. |
 | SE-4 | Done | Development plan and proposed Day 7 ownership recorded. |
 | SE-5 | Partial | The audited requirement rows have executable links. [Day 7 PR #95](https://github.com/Jdsb06/SELab_project/pull/95) and [EXT-9 #104](https://github.com/Jdsb06/SELab_project/issues/104) supply engineering links. Add the remaining reviewed Brain notes and live acceptance evidence. |
 | SE-6 | Done | Provider-owned persistence, clock and outbound transport boundaries. |
 | SE-7 | Done | User guides, checked-in OpenAPI and route equality. |
 | SB-1 | Human-owned | Complete note, requirement, issue and PR links. |
 | SB-2 | Partial | The [Stage 4 review](../../brain/projects/stage-4-review.md) covers the rehearsals. Record the live session and complete the Stage 1 review. |
-| SB-3 | Human-owned | Confirm a distilled note for every ADR and skill. |
+| SB-3 | Partial | Distilled citations are linked. Keep final GitHub review evidence for the notes and citations. |
 | SB-4 | Done | Root engineering and AI ownership rules exist. |
 | SB-5 | Human-owned | Independently review vault changes in PRs. |
 | SB-6 | Human-owned | Verify each member's attributed note commits. |

@@ -33,8 +33,8 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-[[resources/transfer-idempotency]] ([transfer retry behavior](../../brain/resources/transfer-idempotency.md)) distinguishes the 409 key conflict from the retryable 503 writer timeout.
-
-PENDING-HUMAN: Distill the common problem response, redaction, and error mappings beyond transfer retries.
-
-[[resources/reconciliation]] ([scan errors and admin gating](../../brain/resources/reconciliation.md#how-drift-is-reported)) covers redacted `reconciliation_failed` responses, 401 authentication rejection, and the distinction between a completed mismatch report and an incomplete scan. Broader response-schema mappings still need the separate source review above.
+[[resources/api-problem-responses]] ([response contract and retries](../../brain/resources/api-problem-responses.md))
+covers problem fields, stable codes, redaction and retry hints.
+[[resources/transfer-idempotency]] explains keyed replay, and
+[[resources/reconciliation]] explains completed mismatch reports and
+failed scans.

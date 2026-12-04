@@ -16,7 +16,7 @@ sources:
 
 # Reconciliation and Balance Drift
 
-**Dayal Gupta (BT2024167) — AI-assisted draft for review. Independent peer review pending.**
+**Research owner: Dayal Gupta.** The team reported in-person source sign-off on 5 December 2026.
 
 ## Research question
 
@@ -24,7 +24,7 @@ How do we know that the money recorded in the wallet is the same as the money sh
 
 ## What the check verifies
 
-My understanding of reconciliation is that it checks whether our recorded balances agree with the history behind them. It is not enough to look at the current wallet balance only. We also need to calculate that balance again from the entries. This is what FR-5 asks for. [SRS §4.5](../../docs/srs/Financial_Ledger_SRS_2.pdf)
+Reconciliation recalculates balances from the ledger entries and compares them with the stored values. That is the comparison required by FR-5. [SRS §4.5](../../docs/srs/Financial_Ledger_SRS_2.pdf)
 
 `reconcile(provider)` reads accounts, transaction currencies and postings using `LedgerProvider.read()`. They all come from one committed snapshot. Otherwise, a transfer could happen between two reads and we might compare an old balance with newer entries. The SQLite adapter handles this read transaction, so the reconciliation service does not open SQLite connections itself. [Implementation](../../app/application/reconciliation.py) · [Provider contract](../../app/providers/interfaces.py) · [SQLite adapter](../../app/providers/sqlite/ledger.py)
 
@@ -62,7 +62,7 @@ The test files show what is checked. The actual command and result are recorded 
 
 ## Requirement-to-test example
 
-The link I would use in a review is:
+Follow this trail to verify the mismatch behavior.
 
 [FR-5 / issue #5](https://github.com/Jdsb06/SELab_project/issues/5) → this note → [ADR 0002, read snapshot](../../docs/adr/0002-sqlite-wal.md) → [reconciliation code](../../app/application/reconciliation.py) → `test_reconciliation_reports_mismatches_without_repair` in [the test suite](../../tests/integration/test_reconciliation.py) → [core closeout PR #64](https://github.com/Jdsb06/SELab_project/pull/64).
 

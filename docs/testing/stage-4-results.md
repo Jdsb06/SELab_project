@@ -90,8 +90,8 @@ covers that PR. The live walkthrough remains open in
 
 | Owner | Remaining evidence |
 | --- | --- |
-| Kanav | Run the [core demo](../../README.md#run-the-full-core-workflow) with extensions off. Show exact transfer replay, competing debits, reversal and reconciliation. Run `simulate-transfer`, `local-check` and `brain-query` live. Add the date, attendees, tested SHA and actual results to the stage review and vault log. Review the rollback and reversal sources. |
-| Dayal | Review Kanav's live record, confirm the reconciliation and PARA notes, and record the manual [dashboard acceptance](dashboard-manual-acceptance.md). Link the accepted evidence in #59 and #104. |
+| Kanav | Run the [core demo](../../README.md#run-the-full-core-workflow) with extensions off. Show exact transfer replay, competing debits, reversal and reconciliation. Run `simulate-transfer`, `local-check` and `brain-query` live. Add the date, attendees, tested SHA and actual results to the stage review and vault log. |
+| Dayal | Review Kanav's live record and record the manual [dashboard acceptance](dashboard-manual-acceptance.md). Link the accepted evidence in #59 and #104. |
 | Ayush | Complete the Stage 1 review with the team, verify the final merged SHA and record the team's decisions on that image's scan findings. After sign-off, publish the release and link the workflow, assets and image digest in #59. |
 
 The 5 December command-line rehearsal ran with extensions and the dashboard
@@ -102,10 +102,10 @@ the server and read an empty-ledger reconciliation. `brain-query` found
 [the SQLite concurrency note](../../brain/resources/sqlite-concurrency.md).
 These are automated rehearsal results.
 
-The [Brain index](../../brain/index.md) lists ten research files. Kanav and
-Dayal each have two files awaiting source review. Record each review and
-ingest run under the person who performed it, then link the Stage 1 review
-and accepted notes in the [ingest evidence](stage-1-skill-evaluation.md).
+The [Brain index](../../brain/index.md) lists the ten assigned research
+notes. The team reported in-person sign-off on Kanav's and Dayal's notes.
+Record each ingest run under the person who performed it, then link the
+Stage 1 review and accepted notes in the [ingest evidence](stage-1-skill-evaluation.md).
 
 Run the live walkthrough against disposable data. The [rehearsal](#verification-rerun-on-4-december-2026)
 gives the expected behavior and the [concurrency trail](#traceability-example-for-the-live-walkthrough)
