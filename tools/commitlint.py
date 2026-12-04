@@ -5,6 +5,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from tools.commit_history import skip_release_exception
+
 SUBJECT = re.compile(
     r"(?:feat|fix|docs|style|refactor|perf|test|build|ci|cd|chore|revert)"
     r"(?:\([a-z0-9][a-z0-9._/-]*\))?!?: \S.*"
@@ -20,11 +22,19 @@ def main(argv: list[str] | None = None) -> int:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--message-file", type=Path)
     source.add_argument("--revision", help="Git revision or range")
+    parser.add_argument(
+        "--release-history",
+        action="store_true",
+        help="Apply the recorded exceptions for the release tag's history audit",
+    )
     args = parser.parse_args(argv)
+    if args.release_history and not args.revision:
+        parser.error("--release-history requires --revision")
     if args.message_file:
         lines = args.message_file.read_text(encoding="utf-8").splitlines()
         entries = [
             (
+                "",
                 "message",
                 next((line for line in lines if line.strip() and not line.startswith("#")), ""),
             )
@@ -35,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
                 "git",
                 "log",
                 "--no-merges",
-                "--format=%h %s",
+                "--format=%H %h %s",
                 "-z",
                 "--end-of-options",
                 args.revision,
@@ -45,15 +55,15 @@ def main(argv: list[str] | None = None) -> int:
             capture_output=True,
             text=True,
         )
-        entries = [
-            (entry.partition(" ")[0], entry.partition(" ")[2])
-            for entry in result.stdout.removesuffix("\0").split("\0")
-            if entry
-        ]
+        entries = []
+        for entry in result.stdout.removesuffix("\0").split("\0"):
+            if entry:
+                commit, location, subject = entry.split(" ", 2)
+                entries.append((commit, location, subject))
     failures = [
         f"{location}: invalid Conventional Commit subject: {subject!r}"
-        for location, subject in entries
-        if not is_conventional(subject)
+        for commit, location, subject in entries
+        if not skip_release_exception(commit, args.release_history) and not is_conventional(subject)
     ]
     for failure in failures:
         print(failure)

@@ -33,5 +33,7 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+[[resources/webhook-delivery-contract]] ([transactional outbox and receiver contract](../../brain/resources/webhook-delivery-contract.md))
+covers atomic event recording, leases, retries, signature verification and
+stable event IDs. [[resources/atomic-rollback-tests]] links the test that
+checks outbox counts after a failed financial write.

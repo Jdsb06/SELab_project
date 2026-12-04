@@ -16,6 +16,10 @@ cd "$rehearsal/checkout"
 test -z "$(git status --porcelain)"
 printf 'Rehearsing commit %s\n' "$revision"
 make setup
+history=$(GITHUB_REF=refs/tags/v1.0.0 PR_BASE_SHA= PR_HEAD_SHA= bash scripts/ci-revision.sh)
+.venv/bin/python -m tools.check_help --revision "$history" --release-history
+.venv/bin/python -m tools.new_help --check-index
+.venv/bin/python -m tools.commitlint --revision "$history" --release-history
 make fe-setup
 make check
 .venv/bin/python -m tools.check_traceability

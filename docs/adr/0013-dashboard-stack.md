@@ -26,9 +26,12 @@ Use Vitest, Testing Library, Playwright and axe against disposable storage.
 Retain the backend coverage threshold and add frontend coverage >=85%.
 Verify the final container needs no Node executable.
 
-[[resources/integer-minor-units]] ([browser amount handling](../../brain/resources/integer-minor-units.md#decision-and-reasoning)) covers BigInt input parsing and the precision limit of JavaScript numbers.
+## Brain evidence
 
-PENDING-HUMAN: Distill the dashboard stack, same-origin serving, memory-only keys,
-and accessible correctness demonstrations. Record AI-session review.
-
-[[resources/reconciliation]] ([drift and failed-scan handling](../../brain/resources/reconciliation.md#how-drift-is-reported)) supports the rule that reconciliation errors cannot display PASS. [Dayal's session draft](../../brain/projects/dayal-evidence-ai-session.md#merchant-and-dashboard-decisions-checked-against-sources) links the stack, credential-state and amount-safety source files; [two browser rehearsal records](../testing/dashboard-manual-acceptance.md) provide observed outcomes. These drafts do not replace the pending independent design/AI-session review.
+[[resources/dashboard-serving-and-state]] ([dashboard serving and state](../../brain/resources/dashboard-serving-and-state.md))
+covers the React bundle, same-origin serving, feature switch, in-memory
+credentials and browser verification. [[resources/integer-minor-units]]
+explains safe amount handling. [[resources/reconciliation]] explains why an
+error cannot appear as a successful reconciliation.
+[Manual acceptance](../testing/dashboard-manual-acceptance.md) tracks the
+team's dashboard walkthrough.

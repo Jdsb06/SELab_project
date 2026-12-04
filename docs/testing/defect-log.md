@@ -27,3 +27,16 @@ metadata, and the regression checks both row preservation and new inserts.
 The red run of the scratch-schema regression failed with “DID NOT RAISE
 DatabaseError.” The provider and recovery suites passed after the fix. Independent
 review and hosted CI evidence are pending.
+
+## Release tag history
+
+Release CI checks more history than a normal push to `main`. Two merged web
+edits, `e3c7ecf` and `08f7cd2`, caused both the help-file check and commit
+lint to fail in release mode. [PR #106](https://github.com/Jdsb06/SELab_project/pull/106)
+reconciled the current contribution log and help index. The tag audit now
+records those two exact historical exceptions and continues checking the
+rest of the history. The [regression test](../../tests/unit/test_help_files.py)
+proves that a different invalid commit still fails and that ordinary commit
+checks still reject the historical commit. The
+[release rehearsal](../../scripts/rehearse-release.sh) runs the tag checks
+before the remaining release tests.

@@ -151,7 +151,11 @@ jobs:
         shell: bash
         run: |
           revision=$(bash scripts/ci-revision.sh)
-          .venv/bin/python -m tools.check_help --revision "$revision"
+          options=(--revision "$revision")
+          if [[ $GITHUB_REF == refs/tags/* ]]; then
+            options+=(--release-history)
+          fi
+          .venv/bin/python -m tools.check_help "${options[@]}"
           .venv/bin/python -m tools.new_help --check-index
 
   commitlint:
@@ -171,7 +175,11 @@ jobs:
         shell: bash
         run: |
           revision=$(bash scripts/ci-revision.sh)
-          .venv/bin/python -m tools.commitlint --revision "$revision"
+          options=(--revision "$revision")
+          if [[ $GITHUB_REF == refs/tags/* ]]; then
+            options+=(--release-history)
+          fi
+          .venv/bin/python -m tools.commitlint "${options[@]}"
 
   docker-smoke:
     runs-on: ubuntu-24.04

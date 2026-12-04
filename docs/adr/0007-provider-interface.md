@@ -33,8 +33,8 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-[[resources/wallet-seed-funding]] ([demo seed workflow](../../brain/resources/wallet-seed-funding.md)) shows the CLI reaching the ledger through the application service and links the CLI implementation.
-
-PENDING-HUMAN: Distill the provider interfaces, their composition and the shared unit of work.
-
-[[resources/reconciliation]] ([read-provider example](../../brain/resources/reconciliation.md#what-the-check-verifies)) adds a concrete application-to-provider snapshot example. This draft supports the read boundary; the full write-unit/composition citation remains open.
+[[resources/atomic-rollback-tests]] ([shared write transaction](../../brain/resources/atomic-rollback-tests.md#the-shared-write-transaction))
+explains how the ledger service receives a provider and completes each
+transfer within one SQLite session. [[resources/reconciliation]] ([read snapshot](../../brain/resources/reconciliation.md#what-the-check-verifies))
+describes the corresponding read boundary.
+[The provider contract](../../app/providers/interfaces.py) defines both.

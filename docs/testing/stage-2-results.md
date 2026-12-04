@@ -103,3 +103,18 @@ Both pytest runs emitted one Starlette warning about the use of `httpx` with
 ## Hosted evidence PR check — 24 November 2026
 
 The [first PR #60 Actions run](https://github.com/Jdsb06/SELab_project/actions/runs/45410594886) failed in `make check`. The repository skill test expected four unresolved citations, but all four resolved after the evidence change. The test now checks that the four Stage 2 skills exist and that their citations resolve. The separate tests for pending and broken citations still cover both cases.
+
+## Stage 2 submission references
+
+- [Architecture and UML diagrams](../design/architecture.md),
+  [ER diagram and data model](../design/data-model.md), and
+  [development plan](../design/dev-plan.md)
+- Architecture decisions in `docs/adr/`, [brain-refine](../../skills/brain-refine/SKILL.md),
+  [brain-query](../../skills/brain-query/SKILL.md), and
+  [local-check](../../skills/local-check/SKILL.md)
+- [Vault index](../../brain/index.md), [vault log](../../brain/log.md), and
+  [Stage 2 review](../../brain/projects/stage-2-review.md)
+
+PENDING-HUMAN: Confirm the Stage 2 review and applicable skill runs. Record
+human sign-off and attach the remaining distilled design citations in
+[#34](https://github.com/Jdsb06/SELab_project/issues/34).

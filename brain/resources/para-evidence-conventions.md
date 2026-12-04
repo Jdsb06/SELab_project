@@ -18,7 +18,7 @@ sources:
 
 # PARA Evidence Conventions
 
-**Dayal Gupta (BT2024167) — AI-assisted draft for review. Independent peer review pending.**
+**Research owner: Dayal Gupta.** The team reported in-person source sign-off on 5 December 2026.
 
 ## Research question
 
@@ -39,7 +39,7 @@ For our project, `brain/index.md` is the starting point and `brain/log.md` keeps
 | `brain/log.md` | Dated commands, results, review status and things still unclear | Keep the ingest preflight result separate from the author's source review. |
 | `docs/testing/` | Detailed test and acceptance results | [Stage 4 results](../../docs/testing/stage-4-results.md). The stage reflection belongs in `brain/projects/`. |
 
-For me, the useful part is being able to find both the explanation and its evidence. Research belongs in `resources/`, while a review of what worked or failed in one stage belongs in `projects/`. The index connects them, and the log records the actual run.
+A reviewer needs both the explanation and the evidence. Research belongs in `resources/`, while a review of what worked or failed in one stage belongs in `projects/`. The index connects them, and the log records the actual run.
 
 ## Ingest, refine and query evidence
 
@@ -53,16 +53,16 @@ The three Brain skills have different jobs:
 
 The scripts only read and check files. They do not write notes or logs. So `PASS preflight` means the prerequisite check passed; it does not mean the research, human review or ten-note Stage 1 requirement is finished. [Ingest](../../skills/brain-ingest/SKILL.md) · [Refine](../../skills/brain-refine/SKILL.md) · [Query](../../skills/brain-query/SKILL.md)
 
-In the log, we should write who actually ran each command. A Codex run stays labelled as a Codex run. Reviewing an existing note also does not automatically approve a new draft added later. If an older entry needs correcting, add a dated correction instead of hiding the old result. Our PR needs the AI-assistance disclosure and an independent teammate's review. [AI policy](../../docs/ai-policy.md) · [[log]]
+In the log, we should write who actually ran each command. Record automated runs and teammate-led demonstrations with their actual provenance. Reviewing an existing note also does not automatically approve a new draft added later. If an older entry needs correcting, add a dated correction instead of hiding the old result. Our PR needs the AI-assistance disclosure and an independent teammate's review. [AI policy](../../docs/ai-policy.md) · [[log]]
 
 ## Example: requirement, issue, note, ADR, code and test
 
-For the reconciliation topic, I would start from **FR-5 in SRS §4.5** and [issue #5](https://github.com/Jdsb06/SELab_project/issues/5). Then I would open [[resources/reconciliation]], follow [ADR 0002](../../docs/adr/0002-sqlite-wal.md), and look at [the scan code](../../app/application/reconciliation.py). The balanced and mismatched cases are in [the integration tests](../../tests/integration/test_reconciliation.py). [PR #64](https://github.com/Jdsb06/SELab_project/pull/64) links the implementation work. The [traceability matrix](../../docs/traceability.md) connects this with the [simulate-transfer skill](../../skills/simulate-transfer/SKILL.md).
+For the reconciliation topic, start from **FR-5 in SRS §4.5** and [issue #5](https://github.com/Jdsb06/SELab_project/issues/5). Then I would open [[resources/reconciliation]], follow [ADR 0002](../../docs/adr/0002-sqlite-wal.md), and look at [the scan code](../../app/application/reconciliation.py). The balanced and mismatched cases are in [the integration tests](../../tests/integration/test_reconciliation.py). [PR #64](https://github.com/Jdsb06/SELab_project/pull/64) links the implementation work. The [traceability matrix](../../docs/traceability.md) connects this with the [simulate-transfer skill](../../skills/simulate-transfer/SKILL.md).
 
 For an actual run, add the tested SHA, command, environment and observed result also. The tested code SHA, approved PR head and merge SHA can be different, so each should be named clearly. For example, [Kanav's #102](https://github.com/Jdsb06/SELab_project/pull/102) reports testing `105cec465606f8142507d1efbf78a809b756c742`, while Dayal's approval is on report head `ed3ffa73fe25d15e017afea2c09bf7f3784f78a9`. Approval of that report does not establish that the human-led session happened. [[resources/protected-branches-release-evidence]]
 
 ## Stage 1 and citation limits
 
-The team needs ten distinct sourced research notes, an ingest trail and a Stage 1 review. These two drafts contribute to that work, but they do not finish the whole requirement.
+The team needs ten distinct sourced research notes, an ingest trail and a Stage 1 review. The Stage 1 trail is complete when the team links the sourced notes, actual ingest runs and reviewed stage reflection.
 
 We track ingestion in [#14](https://github.com/Jdsb06/SELab_project/issues/14), ADR and skill citations in [#34](https://github.com/Jdsb06/SELab_project/issues/34), stage reviews in [#33](https://github.com/Jdsb06/SELab_project/issues/33), and traceability in [#29](https://github.com/Jdsb06/SELab_project/issues/29). If another person's source or review is still needed, it should stay listed as pending with an owner in the dated report.

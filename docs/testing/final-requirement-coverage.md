@@ -27,20 +27,20 @@ links individual requirements to issues, tests, skills and available notes.
 | TQ-2 | Done | Rollback across transfer, seed, reversal and capture. |
 | TQ-3 | Done | Core HTTP acceptance and three real browser engines. |
 | TQ-4 | Done | Negative request, business-rule and process-race tests. |
-| TQ-5 | Partial | Disposable file isolation verified locally. Candidate hosted push checks are pending. |
+| TQ-5 | Done | Disposable file isolation is covered by [the CI isolation test](../../tests/integration/test_ci_isolation.py) and [hosted main CI](https://github.com/Jdsb06/SELab_project/actions/runs/47395641888). |
 | TQ-6 | Done | Raw JSON and signed int64 edges, rounding sweep, and BigInt display. |
 | TQ-7 | Partial | Product evaluations and Brain fixture preflight passed. Live Brain evaluations are human-owned. |
 | TQ-8 | Done | Red-green evidence for D7-01 and retained regressions. |
 | SE-1 | Done | Frozen SRS and additive EXT amendment audited against the matrix. |
 | SE-2 | Done | Baseline architecture, UML/ER artifacts and existing diagram checks. |
-| SE-3 | Partial | ADRs retained. Final distilled citations are human-owned. |
+| SE-3 | Partial | The ADRs link to distilled sources in the [Brain index](../../brain/index.md). Review the exact revised citations in the evidence PR. |
 | SE-4 | Done | Development plan and proposed Day 7 ownership recorded. |
-| SE-5 | Partial | All 33 audited IDs have executable links. Day 7 PRs, EXT-9 issue and remaining Brain notes need links. |
+| SE-5 | Partial | The audited requirement rows have executable links. [Day 7 PR #95](https://github.com/Jdsb06/SELab_project/pull/95) and [EXT-9 #104](https://github.com/Jdsb06/SELab_project/issues/104) supply engineering links. Add the remaining reviewed Brain notes and live acceptance evidence. |
 | SE-6 | Done | Provider-owned persistence, clock and outbound transport boundaries. |
 | SE-7 | Done | User guides, checked-in OpenAPI and route equality. |
 | SB-1 | Human-owned | Complete note, requirement, issue and PR links. |
-| SB-2 | Human-owned | Write the final stage review. |
-| SB-3 | Human-owned | Confirm a distilled note for every ADR and skill. |
+| SB-2 | Partial | The [Stage 4 review](../../brain/projects/stage-4-review.md) covers the rehearsals. Record the live session and complete the Stage 1 review. |
+| SB-3 | Partial | Distilled citations are linked. Keep final GitHub review evidence for the notes and citations. |
 | SB-4 | Done | Root engineering and AI ownership rules exist. |
 | SB-5 | Human-owned | Independently review vault changes in PRs. |
 | SB-6 | Human-owned | Verify each member's attributed note commits. |
@@ -52,4 +52,4 @@ links individual requirements to issues, tests, skills and available notes.
 | EXT-6 | Done | Signed delivery, retry, stable IDs, crash recovery and the disposable receiver’s tamper and freshness checks passed. |
 | EXT-7 | Done | Scoped statements, cursor and exact running balances. |
 | EXT-8 | Done | Rate-limit boundaries, redacted logs and rejected-request accounting. |
-| EXT-9 | Partial | Chromium, Firefox and WebKit passed locally. Container acceptance and two human rehearsals are pending. |
+| EXT-9 | Partial | [Hosted frontend and Compose checks](https://github.com/Jdsb06/SELab_project/actions/runs/47395641841) and [two browser rehearsals](dashboard-manual-acceptance.md) passed. Dayal's own walkthrough and approved HTTPS receiver evidence are pending under [#104](https://github.com/Jdsb06/SELab_project/issues/104). |

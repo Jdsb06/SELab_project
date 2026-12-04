@@ -13,3 +13,13 @@ PENDING-HUMAN: Record the first Stage 1 brain-ingest evaluation and link its sou
 Codex executed two ingest preflights for Dayal Gupta (BT2024167), using SRS v1.1 §4.5 plus the reconciliation implementation/tests, and SRS §§6.1/6.3 plus the Brain schema/skill contracts. Both returned `PASS preflight; human source review, vault edits, links and log still required`. [Exact commands and attribution](../../brain/log.md#dayal-evidence--ingest-preflights)
 
 The resulting sourced drafts are [reconciliation](../../brain/resources/reconciliation.md) and [PARA evidence conventions](../../brain/resources/para-evidence-conventions.md), linked from the index and relevant ADRs/skills. [Ayush's merged #101](https://github.com/Jdsb06/SELab_project/pull/101) supplies three existing reviewed resources. With Dayal's two drafts there are eight research files; this is not ten accepted human-authored notes. The strict structural validators passed, but author confirmation, independent peer review, Kanav's rollback/reversal notes and the human Stage 1 review remain outstanding under [#14](https://github.com/Jdsb06/SELab_project/issues/14), [#33](https://github.com/Jdsb06/SELab_project/issues/33) and [#34](https://github.com/Jdsb06/SELab_project/issues/34). The original pending team-run item above is not closed by these preflights.
+
+## 5 December 2026 — Research review update
+
+All ten assigned notes are now in the [Brain index](../../brain/index.md).
+The team reported in-person sign-off on Kanav's rollback and reversal
+notes and Dayal's reconciliation and PARA notes. The
+[vault log](../../brain/log.md#2026-12-05--team-research-review-and-adr-citations)
+records the review status. Add the team ingest run evidence and link the
+Stage 1 review under [#14](https://github.com/Jdsb06/SELab_project/issues/14)
+and [#33](https://github.com/Jdsb06/SELab_project/issues/33).

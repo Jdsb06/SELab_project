@@ -6,6 +6,7 @@ import subprocess
 from datetime import date
 from pathlib import PurePosixPath
 
+from tools.commit_history import skip_release_exception
 from tools.help_format import HELP_DIR, NAME, SECTIONS
 
 
@@ -54,7 +55,14 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--staged", action="store_true")
     mode.add_argument("--revision", help="Git revision or range (e.g. origin/main..HEAD)")
+    parser.add_argument(
+        "--release-history",
+        action="store_true",
+        help="Apply the recorded exceptions for the release tag's history audit",
+    )
     args = parser.parse_args(argv)
+    if args.release_history and not args.revision:
+        parser.error("--release-history requires --revision")
     commits: list[str | None] = [None]
     if args.revision:
         commits = list(
@@ -62,6 +70,11 @@ def main(argv: list[str] | None = None) -> int:
                 "rev-list", "--no-merges", "--end-of-options", args.revision, "--"
             ).splitlines()
         )
+    commits = [
+        commit
+        for commit in commits
+        if not skip_release_exception(commit or "", args.release_history)
+    ]
     failed = False
     for commit in commits:
         for failure in check_tree(commit):

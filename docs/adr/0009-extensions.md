@@ -33,6 +33,7 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-[[resources/local-setup-health]] ([Stage 4 project evidence](../../brain/resources/local-setup-health.md#project-evidence-and-limits)) links the local baseline run with extensions disabled.
-
-PENDING-HUMAN: Distill registry composition, extension isolation and activation behavior.
+[[resources/merchant-extension-boundaries]] ([activation and feature boundaries](../../brain/resources/merchant-extension-boundaries.md))
+covers the startup allowlist, service wiring, feature gating and preservation
+of committed balances and active holds. [[resources/local-setup-health]]
+records the extensions-disabled core setup.

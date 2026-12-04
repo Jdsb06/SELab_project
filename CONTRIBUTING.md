@@ -53,10 +53,12 @@ checks pass. Use the tag that matches the `[project]` version in
 bash scripts/release.sh --dry-run v1.0.0
 ```
 
-The dry run prints the changelog and planned artifact paths. It does not
-build or publish artifacts. Check the version and changelog, confirm the
-reviewed commit and hosted release evidence, and verify that the tag is
-available. Only the human release owner creates and pushes the protected tag:
+The dry run prints the changelog and planned artifact paths. Use the
+[release rehearsal](scripts/rehearse-release.sh) to check the tag's full
+commit history and run the tests and skills in a clean clone. Check the
+version and changelog, confirm the reviewed commit and hosted release
+evidence, and verify that the tag is available. The human release owner
+creates and pushes the protected tag.
 
 ```sh
 git fetch origin main --tags

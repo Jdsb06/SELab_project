@@ -106,3 +106,6 @@
 - [2026-12-04-07-fix-constrain-opentelemetry-api.md](2026-12-04-07-fix-constrain-opentelemetry-api.md)
 - [2026-12-04-08-fix-lint-topic-branch-history.md](2026-12-04-08-fix-lint-topic-branch-history.md)
 - [2026-12-04-09-docs-complete-stage-4-written-review.md](2026-12-04-09-docs-complete-stage-4-written-review.md)
+- [2026-12-05-01-fix-release-tag-history.md](2026-12-05-01-fix-release-tag-history.md)
+- [2026-12-05-02-docs-record-project-closeout.md](2026-12-05-02-docs-record-project-closeout.md)
+- [2026-12-05-03-docs-complete-brain-research-citations.md](2026-12-05-03-docs-complete-brain-research-citations.md)

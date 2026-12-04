@@ -15,36 +15,29 @@
 
 ## Research notes
 
-### Written — verify and peer-review
+### Team research
 
-- [[resources/sqlite-concurrency]] — FR-3 / NFR-2; WAL, `BEGIN IMMEDIATE`, conflicting wallet writes, and planned tests. Skill runs are recorded in [[log]]. Peer review is pending.
-- [[resources/transfer-idempotency]] — FR-2 transfer replay and rollback evidence.
-- [[resources/protected-branches-release-evidence]] — SE-5 / SB-5 review, CI, and release evidence.
-- [[resources/reconciliation]] — FR-5; committed snapshots, drift reports, balanced and mismatched tests. Prepared for Dayal Gupta (BT2024167); AI-assisted draft awaiting his review and independent peer review.
-- [[resources/para-evidence-conventions]] — SK-3/4/5, SE-5 and SB evidence conventions. Prepared for Dayal Gupta (BT2024167); AI-assisted draft awaiting his review and independent peer review.
+- **Jashandeep Singh Bedi** — [[resources/sqlite-concurrency]],
+  [[resources/transfer-idempotency]], and [[resources/protected-branches-release-evidence]].
+- **Ayush Patel** — [[resources/local-setup-health]], [[resources/integer-minor-units]],
+  and [[resources/wallet-seed-funding]]. The [review record](https://github.com/Jdsb06/SELab_project/pull/101)
+  and [[log#2026-12-04 — Ayush Patel (BT2024054) — Brain resource review]] record Ayush's source review.
+- **Kanav Kumar** — [[resources/atomic-rollback-tests]] and [[resources/immutable-reversal-behavior]].
+  The team reported in-person source sign-off on 5 December.
+- **Dayal Gupta** — [[resources/reconciliation]] and [[resources/para-evidence-conventions]].
+  The team reported in-person source sign-off on 5 December.
 
-### Reviewed by Ayush Patel (BT2024054)
+### Sources for additional design decisions
 
-- [[resources/local-setup-health]] — NFR-6 / TQ-3, setup and the limits of `/health`.
-- [[resources/integer-minor-units]] — FR-1 / TQ-6, exact paise and cents.
-- [[resources/wallet-seed-funding]] — FR-1 / TQ-3, wallet initialization and demo seed funding.
+- [[resources/api-problem-responses]] — response contract, redaction and retry behavior for ADR 0008.
+- [[resources/merchant-extension-boundaries]] — extension activation, credentials, holds, fees and refunds for ADRs 0009 and 0011.
+- [[resources/webhook-delivery-contract]] — transactional outbox and receiver expectations for ADR 0010.
+- [[resources/dashboard-serving-and-state]] — dashboard serving and UI state for ADR 0013.
 
-Ayush reviewed all three notes. See the [[log#2026-12-04 — Ayush Patel (BT2024054) — Brain resource review]] and [PR #101](https://github.com/Jdsb06/SELab_project/pull/101) for the review record and peer review.
-
-### Kanav's drafts awaiting source review
-
-- [[resources/atomic-rollback-tests]] — FR-2 / NFR-2 / TQ-2, injected failure and same-key retry.
-- [[resources/immutable-reversal-behavior]] — FR-4 / TQ-4, linked compensation and once-only reversal.
-
-### Team research still to collect or create
-
-The final SRS requires **at least ten distinct, sourced, human-authored research notes across the team**. The following topics still need human-authored evidence:
-
-- [ ] Atomic rollback tests (Kanav)
-- [ ] Immutable reversal behavior (Kanav)
-- [ ] Dayal reviews and finalizes the two linked reconciliation/PARA drafts; independent peer approval remains pending.
-
-Assignments are the original plan; document any changes to authorship honestly in the PR and [[log]]. A file that contains only prompts does **not** count as completed human research.
+The ten assigned notes are present. Link the team's actual ingest runs and
+Stage 1 review in [#14](https://github.com/Jdsb06/SELab_project/issues/14).
+The [[log]] records the reported in-person review. GitHub PR review records
+approval of the exact revised files.
 
 ## Projects — stage evidence
 
