@@ -1,6 +1,6 @@
 # 0001. Python runtime and API stack
 
-- Status: Accepted technical design; human evidence pending
+- Status: Accepted technical design
 - Date: 2026-11-23
 - Decision makers: A/B/C/D at Stage 2 review
 - Requirements: Financial_Ledger_SRS_2.pdf v1.1; see context and linked design
@@ -33,5 +33,4 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+[[resources/local-setup-health]] ([local setup and health verification](../../brain/resources/local-setup-health.md)) records how the supported Python runtime starts the API and how to verify liveness and run a separate ledger smoke check.

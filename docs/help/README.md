@@ -94,4 +94,8 @@
 - [2026-12-02-01-docs-days-one-through-six-release-verification.md](2026-12-02-01-docs-days-one-through-six-release-verification.md)
 - [2026-12-03-01-docs-stage-4-walkthrough.md](2026-12-03-01-docs-stage-4-walkthrough.md)
 - [2026-12-04-01-fix-dashboard-accessibility.md](2026-12-04-01-fix-dashboard-accessibility.md)
+- [2026-12-04-02-docs-brain-note-drafts.md](2026-12-04-02-docs-brain-note-drafts.md)
 - [2026-12-04-02-docs-stage-4-follow-up.md](2026-12-04-02-docs-stage-4-follow-up.md)
+- [2026-12-04-03-docs-brain-review-and-adr-citations.md](2026-12-04-03-docs-brain-review-and-adr-citations.md)
+- [2026-12-04-04-docs-reconcile-brain-review-edits.md](2026-12-04-04-docs-reconcile-brain-review-edits.md)
+- [2026-12-04-05-docs-restore-sorted-help-index.md](2026-12-04-05-docs-restore-sorted-help-index.md)

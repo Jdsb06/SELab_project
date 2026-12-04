@@ -33,5 +33,6 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+[[resources/wallet-seed-funding]] ([wallet and seed evidence](../../brain/resources/wallet-seed-funding.md#project-evidence-and-limits)) documents the original seed posting and links the wallet lifecycle tests that exercise seed reversals.
+
+PENDING-HUMAN: Distill reversal eligibility, compensating entries, and how current funds affect a reversal.

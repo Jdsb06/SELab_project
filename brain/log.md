@@ -4,6 +4,30 @@
 >
 > **Logging rule:** Separate *research/document editing* from *skill execution*. Do not record `PASS`, CI success, human approval, or a completed citation unless you observed it. Do not copy another person's work under your own name.
 
+## 2026-12-04 — Ayush Patel (BT2024054) — Brain resource review
+
+**Draft entry for Ayush to confirm.** Ayush Patel (BT2024054) reported reviewing all three resource notes and removed their draft banners in his working copy.
+
+**Resources reviewed:**
+
+- [[resources/local-setup-health]] explains how to start the local service and what a successful health check verifies.
+- [[resources/integer-minor-units]] explains why the ledger keeps exact paise and cents alongside the currency.
+- [[resources/wallet-seed-funding]] explains why wallets start at zero and how the CLI funds an unused wallet in a disposable ledger.
+
+**Review record:** The [[index]] attributes the review to Ayush. [PR #101](https://github.com/Jdsb06/SELab_project/pull/101) contains the notes and ADR links. Ayush can add the source sections he personally checked and any commands he ran when confirming this entry. Independent peer review is pending.
+
+**Project sources used during draft preparation:** `README.md` and `tests/integration/test_health.py`; SRS v1.1 §2.7, ADR 0003, `app/domain/ledger.py`, `frontend/src/money.ts`, and money tests; SRS v1.1 §§3.3 and 4.1, `docs/api/contract.md`, `app/cli.py`, seed/e2e tests, and the Stage 4 results report.
+
+**Preflight commands run by Codex:**
+
+```sh
+.venv/bin/python skills/brain-ingest/scripts/run.py --source 'README.md: local setup and health verification'
+.venv/bin/python skills/brain-ingest/scripts/run.py --source 'docs/adr/0003-minor-units.md: integer paise and cents'
+.venv/bin/python skills/brain-ingest/scripts/run.py --source 'docs/api/contract.md: wallet creation and demo seed funding'
+```
+
+**Observed result:** All three commands printed `PASS preflight; human source review, vault edits, links and log still required`. These commands were run by Codex during draft preparation. Ayush’s reported work for this entry is his review of the notes.
+
 ## 2026-11-24 — Jdsb06 — SQLite concurrency research (documentation)
 
 **Activity type:** Human research and note editing — **not yet a recorded script execution**.

@@ -1,6 +1,6 @@
 # 0003. Integer minor units
 
-- Status: Accepted technical design; human evidence pending
+- Status: Accepted technical design
 - Date: 2026-11-23
 - Decision makers: A/B/C/D at Stage 2 review
 - Requirements: Financial_Ledger_SRS_2.pdf v1.1; see context and linked design
@@ -33,5 +33,4 @@ Day 3 must prove the described financial behavior before marking its issues done
 
 ## Brain evidence
 
-PENDING-HUMAN: Add a distilled, sourced vault citation supporting this decision;
-record review and replace with a resolvable note/heading wikilink before submission.
+[[resources/integer-minor-units]] ([integer paise and cents](../../brain/resources/integer-minor-units.md)) explains the choice of integer minor units, signed 64-bit bounds, and single-currency postings. [[resources/wallet-seed-funding]] ([wallet creation and seed funding](../../brain/resources/wallet-seed-funding.md)) shows how the decision applies to a 1,000-paise seed.

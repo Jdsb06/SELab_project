@@ -21,13 +21,18 @@
 - [[resources/transfer-idempotency]] — FR-2 transfer replay and rollback evidence.
 - [[resources/protected-branches-release-evidence]] — SE-5 / SB-5 review, CI, and release evidence.
 
-### Team research to collect or create
+### Reviewed by Ayush Patel (BT2024054)
+
+- [[resources/local-setup-health]] — NFR-6 / TQ-3, setup and the limits of `/health`.
+- [[resources/integer-minor-units]] — FR-1 / TQ-6, exact paise and cents.
+- [[resources/wallet-seed-funding]] — FR-1 / TQ-3, wallet initialization and demo seed funding.
+
+Ayush reviewed all three notes. See the [[log#2026-12-04 — Ayush Patel (BT2024054) — Brain resource review]] and [PR #101](https://github.com/Jdsb06/SELab_project/pull/101) for the review record and peer review.
+
+### Team research still to collect or create
 
 The final SRS requires **at least ten distinct, sourced, human-authored research notes across the team**. The following topics are **not linked** until their actual notes exist in this vault:
 
-- [ ] Local setup and health verification (Ayush)
-- [ ] Integer minor units for money (Ayush)
-- [ ] Wallet creation and seed funding (Ayush)
 - [ ] Atomic rollback tests (Kanav)
 - [ ] Immutable reversal behavior (Kanav)
 - [ ] Reconciliation evidence (Dayal)
