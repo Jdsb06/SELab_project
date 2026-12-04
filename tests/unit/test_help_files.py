@@ -92,3 +92,40 @@ def test_rejects_bad_name_and_empty_sections(repository: Path) -> None:
     valid.write_text("# Missing headings\n", encoding="utf-8")
     git("add", str(valid))
     assert check_help.main(["--staged"]) == 1
+
+
+@pytest.mark.parametrize(
+    ("push_ref", "expected_subjects"),
+    [
+        ("refs/heads/topic", ["docs: topic contribution"]),
+        ("refs/heads/main", ["Update old documentation"]),
+    ],
+)
+def test_ci_revision_separates_topic_history_from_main(
+    repository: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    push_ref: str,
+    expected_subjects: list[str],
+) -> None:
+    script = Path(__file__).resolve().parents[2] / "scripts/ci-revision.sh"
+    git("commit", "-qm", "chore: initialize repository")
+    base = check_help.git_text("rev-parse", "HEAD").strip()
+    git("switch", "-qc", "mainline")
+    git("commit", "--allow-empty", "-qm", "Update old documentation")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+
+    if push_ref == "refs/heads/topic":
+        git("switch", "-qc", "topic", base)
+        git("commit", "--allow-empty", "-qm", "docs: topic contribution")
+        before = check_help.git_text("rev-parse", "HEAD").strip()
+        git("merge", "--no-ff", "-qm", "Merge main", "mainline")
+    else:
+        before = base
+
+    monkeypatch.setenv("GITHUB_REF", push_ref)
+    monkeypatch.setenv("PUSH_BEFORE_SHA", before)
+    monkeypatch.delenv("PR_BASE_SHA", raising=False)
+    monkeypatch.delenv("PR_HEAD_SHA", raising=False)
+    revision = subprocess.check_output(["bash", script], cwd=repository, text=True).strip()
+    subjects = check_help.git_text("log", "--no-merges", "--format=%s", revision).splitlines()
+    assert subjects == expected_subjects
