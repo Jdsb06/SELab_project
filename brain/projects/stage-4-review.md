@@ -11,7 +11,7 @@ sources:
 
 # Stage 4 review draft
 
-The 3 and 4 December 2026 rehearsals were AI-assisted. The 4 December run used `105cec465606f8142507d1efbf78a809b756c742` with extensions and the dashboard disabled. The live session date, attendees, tested revision and team feedback still need to be recorded by Kanav.
+This written review covers the 3 and 4 December 2026 rehearsals. The 4 December run used `105cec465606f8142507d1efbf78a809b756c742` with extensions and the dashboard disabled. The [session note](day-4-ai-session.md) records how the rehearsal and review were prepared.
 
 ## What worked in the rehearsal
 
@@ -22,12 +22,14 @@ The 3 and 4 December 2026 rehearsals were AI-assisted. The 4 December run used `
 - Admin reconciliation found four transactions, 2,000 paise on each side and no balance differences.
 - The transfer simulation passed, the local check passed all 388 tests and the query found [[resources/sqlite-concurrency]].
 
-## What to cover live
+## What the checks show
 
-Follow the concurrency note to ADR 0002, then show how the writer transaction protects the balance check and how the competing-transfer test verifies the outcome. [ADR 0002](../../docs/adr/0002-sqlite-wal.md) · [Writer transaction](../../app/providers/sqlite/__init__.py#L82) · [Competing-transfer test](../../tests/e2e/test_wallet_workflows.py#L107)
+The competing-debit result matches the design in [[resources/sqlite-concurrency]]. Each request checks the balance inside a write transaction. When the second request gets its turn, it sees the balance left by the first transfer and rejects the debit. [ADR 0002](../../docs/adr/0002-sqlite-wal.md) · [Writer transaction](../../app/providers/sqlite/__init__.py#L82) · [Competing-transfer test](../../tests/e2e/test_wallet_workflows.py#L107)
 
-## What to record after the session
+## What to improve
 
-Add the actual date, attendees, SHA and the result of each live check. Record any unexpected failures and a change requested by the team, if applicable. The automated rehearsal passed with one upstream test-client deprecation warning.
+The automated rehearsal passed with one upstream test-client deprecation warning. For the next rehearsal, keep the tested commit and its CI links beside the result. That makes it clear which app version the checks cover after more changes land.
+
+The written evidence is ready for review. Live acceptance remains open under [#59](https://github.com/Jdsb06/SELab_project/issues/59).
 
 [[log]] · [[projects/day-4-ai-session]] · [[resources/atomic-rollback-tests]] · [[resources/immutable-reversal-behavior]] · [Test report](../../docs/testing/stage-4-results.md)
