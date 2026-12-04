@@ -69,9 +69,21 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: coverage-python-${{ matrix.python-version }}
-          path: coverage.xml
+          path: |
+            coverage.xml
+            dist/coverage.json
           if-no-files-found: error
           retention-days: 14
+
+  traceability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python3 -m tools.check_traceability
 
   secret-scan:
     runs-on: ubuntu-24.04
@@ -90,7 +102,7 @@ jobs:
           printf '%s  %s\n' 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e "$RUNNER_TEMP/$archive" |
             sha256sum --check
           tar --extract --gzip --file "$RUNNER_TEMP/$archive" --directory "$RUNNER_TEMP" gitleaks
-          "$RUNNER_TEMP/gitleaks" git --log-opts=HEAD --redact
+          "$RUNNER_TEMP/gitleaks" git --log-opts=--all --redact
 
   dependency-audit:
     runs-on: ubuntu-24.04

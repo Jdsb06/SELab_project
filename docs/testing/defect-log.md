@@ -16,3 +16,14 @@ otherwise valid legacy inserts. The new
 that failure before restoring `DEFAULT CURRENT_TIMESTAMP` in migration 0002.
 The original migration checksum is unchanged, existing rows retain their
 metadata, and the regression checks both row preservation and new inserts.
+
+## Day 7 defects
+
+| ID | Severity and status | Root cause and observed failure | Fix | Retained regression |
+| --- | --- | --- | --- | --- |
+| D7-01 | Medium, fixed locally | Ledger sessions used a writable SQLite connection with no SQL authorizer. The scratch-schema test executed DDL where the runtime connection was expected to reject it. | `3ee4572` installs a SQLite authorizer for runtime sessions and enables recursive triggers. Migration and maintenance connections retain their explicit administrative scope. | [Runtime schema and committed-history tests](../../tests/providers/test_day7_integrity.py) check disallowed schema actions, immutable rows and unchanged reconciliation. |
+| D7-02 | Medium, fixed locally | At randomized seed 7009 with two xdist workers, the health tests ran before fixture-backed API tests. Their ASGI transport skipped startup and inherited app state only when another test had already populated it. Both failed in isolation with a missing `extension_limits` attribute. | `bc76839` uses the shared disposable lifespan fixture for each health test. The 200, JSON body and 405 assertions remain in force. | [Health tests](../../tests/integration/test_health.py) pass independently with `--randomly-seed=7009 -n 2`. The full soak reruns the same seed. |
+
+The red run of the scratch-schema regression failed with “DID NOT RAISE
+DatabaseError.” The provider and recovery suites passed after the fix. Independent
+review and hosted CI evidence are pending.

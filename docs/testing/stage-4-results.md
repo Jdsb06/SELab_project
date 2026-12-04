@@ -1,0 +1,55 @@
+# Stage 4 core walkthrough results
+
+3 December 2026 · Stage 4 issue [#59](https://github.com/Jdsb06/SELab_project/issues/59)
+
+Codex ran this rehearsal on [`0ebf0a94a6896ab497b2793df95a065a3364e919`](https://github.com/Jdsb06/SELab_project/commit/0ebf0a94a6896ab497b2793df95a065a3364e919), the `main` head observed for this run. The environment was macOS 27.2.1 arm64, Python 3.12.5, SQLite 3.45.3 and Node 24.4.1. The HTTP client connected to Uvicorn on loopback with a temporary SQLite WAL database, `LEDGER_EXTENSIONS=""`, `EXT_DASHBOARD=false`, and a generated administrator credential.
+
+The project brief §§2–4 defines the core workflows and rollback testing. The AI-Assisted SDLC workflow §7 and the [frozen SRS v1.1](../srs/Financial_Ledger_SRS_2.pdf) §6.5 require a live client demonstration, live skills and a note-to-test walkthrough. The [README core workflow](../../README.md#run-the-full-core-workflow) documents how to run the HTTP and CLI steps.
+
+## Observed HTTP and CLI results
+
+Balances are sender / recipient in integer paise. Each row passed in the same disposable ledger.
+
+| Requirement | Action | Observed result |
+| --- | --- | --- |
+| Extension-off baseline | Check health, dashboard, and merchant intent endpoint | Health returned `{"status":"ok"}`. `GET /app` and `POST /v1/payment-intents` returned 404. |
+| FR-1 | Create and read two INR wallets, then invoke `python -m app.cli seed --wallet … --amount 1000` | Wallet creation returned 201 and reads showed 0 / 0. The seed posted a 1000-paise debit and credit, yielding 1000 / 0. Repeat seeding exited 1 with the unused-wallet error. |
+| FR-2 | Transfer 200, replay the same request, then reuse the key with 201 paise | The transfer and exact retry returned HTTP 201 with byte-identical bodies. The changed payload returned 409 `idempotency_conflict`. Balances were 800 / 200. |
+| FR-3 | Submit two 600-paise debits against the same sender using distinct keys and a two-client-thread barrier | One returned 201 and one returned 409 `insufficient_funds`. Balances were 200 / 800. Both responses completed in 0.004 s in this run with an 8 s HTTP timeout, 5 s barrier timeout and 10 s future timeout. |
+| FR-4 | Read the original 200-paise transfer, reverse it, replay that reversal, and try a second reversal key | The reversal returned 201 with the original ID and two equal-amount entries in opposite directions. Lookup returned the original entries and the derived `reversed_by` link. Exact reversal replay returned the same response, and the second key returned 409 `already_reversed`. Balances were 400 / 600. |
+| FR-5 | Read reconciliation with and without the admin credential | The request without the credential returned 401. The authenticated response returned 200, status `ok`, four transactions, 2000 paise each in debits and credits, matching wallet comparisons, and no discrepancies. |
+
+## Skills and regression checks
+
+| Command | Observed result |
+| --- | --- |
+| `.venv/bin/python skills/simulate-transfer/scripts/run.py` | Exited 0. The separate skill ledger reached 550 / 450 after two affordable concurrent transfers and reconciled four transactions at 1450 paise on each side. |
+| `.venv/bin/python skills/local-check/scripts/run.py` | Exited 0. Wheel build, 253 tests, loopback readiness and the authenticated empty-ledger reconciliation fetch passed. |
+| `.venv/bin/python skills/brain-query/scripts/run.py --query 'BEGIN IMMEDIATE'` | Exited 0 and located the SQLite concurrency note. The human-reviewed explanation and vault run log are pending. |
+| `.venv/bin/python skills/brain-ingest/scripts/run.py --source <title>` | The rollback test and reversal ADRs both passed preflight. The assigned author reviews the sources and writes the notes. |
+| `LEDGER_EXTENSIONS='' EXT_DASHBOARD=false make check` | Exited 0. Backend lint, typing, and 253 tests passed with 94.10% coverage against the 92% gate. Frontend lint, typing, 16 tests, build, and generated type drift check passed. |
+| `.venv/bin/python -m pytest -q tests/integration/test_atomic_transfer.py tests/integration/test_reversals.py tests/integration/test_concurrency.py tests/integration/test_reconciliation.py tests/e2e/test_wallet_workflows.py` | 30 passed, including injected rollback, reversal replay and races, reconciliation discrepancy reporting, and the complete core workflow. |
+| `.venv/bin/python -m tools.validate_skills --strict` and `.venv/bin/python -m tools.validate_brain --strict` | Both exited 0 on the tested vault. |
+| `actionlint` and `.venv/bin/python -m tools.check_docs` | Both exited 0 on the tested baseline. |
+
+Pytest emitted one upstream Starlette TestClient deprecation warning. The HTTP walkthrough and all listed quality checks passed.
+
+## Rollback and reversal regression evidence
+
+- In `test_db_failure_after_entries_rolls_back_and_key_is_retryable`, a trigger aborts the account balance update after the transaction and entries have been inserted. `assert counts(database) == before` compares transactions, entries, idempotency keys and events. The next two assertions verify balances of 100 and 0. After the trigger is removed, the same key succeeds with HTTP 201. The provider rolls back the whole write transaction when the statement aborts. [Fault-injection test](../../tests/integration/test_atomic_transfer.py#L35) · [SQLite write context](../../app/providers/sqlite/__init__.py#L82)
+- The reversal regression checks both original entries, their opposite-direction counterparts, and the original and reversal links. The service checks for an existing reversal while holding the writer lock and the schema enforces a unique `reversal_of`. Exact replay returns the stored response, while a new key for the same original returns `409 already_reversed`. The concurrent reversal regression verifies one reversal transaction and one event. [ADR 0005](../adr/0005-immutability.md) · [ADR 0006](../adr/0006-reversals.md) · [Reversal regressions](../../tests/integration/test_reversals.py#L36)
+
+## Traceability example for the live walkthrough
+
+1. Start with the [SQLite concurrency note](https://github.com/Jdsb06/SELab_project/blob/0ebf0a94a6896ab497b2793df95a065a3364e919/brain/resources/sqlite-concurrency.md#why-our-team-chose-begin-immediate) and [FR-3 issue #3](https://github.com/Jdsb06/SELab_project/issues/3).
+2. Show [ADR 0002](https://github.com/Jdsb06/SELab_project/blob/0ebf0a94a6896ab497b2793df95a065a3364e919/docs/adr/0002-sqlite-wal.md#decision-outcome). It puts the balance check and all posting writes in one SQLite write transaction.
+3. Follow [`LedgerService.transfer`](https://github.com/Jdsb06/SELab_project/blob/0ebf0a94a6896ab497b2793df95a065a3364e919/app/application/ledger.py#L141) to [the provider's `BEGIN IMMEDIATE` context](https://github.com/Jdsb06/SELab_project/blob/0ebf0a94a6896ab497b2793df95a065a3364e919/app/providers/sqlite/__init__.py#L82). The second transfer checks available funds after the first commit.
+4. Show [the competing-transfer regression](https://github.com/Jdsb06/SELab_project/blob/0ebf0a94a6896ab497b2793df95a065a3364e919/tests/e2e/test_wallet_workflows.py#L107). Its independent keys yield one complete posting and exact balances after the rejected debit. The core implementation and later acceptance coverage landed through [#64](https://github.com/Jdsb06/SELab_project/pull/64) and [#87](https://github.com/Jdsb06/SELab_project/pull/87).
+
+## Hosted checks and acceptance
+
+The [main CI run](https://github.com/Jdsb06/SELab_project/actions/runs/46662142853) and [frontend run](https://github.com/Jdsb06/SELab_project/actions/runs/46662142062) succeeded for the tested SHA. The [Docker job](https://github.com/Jdsb06/SELab_project/actions/runs/46662142853/job/142694305436) built and smoke-tested the image, ran its end-to-end suite, and published scan and SBOM evidence. The [conditional CodeQL run](https://github.com/Jdsb06/SELab_project/actions/runs/46662142226) was skipped.
+
+- PENDING-HUMAN: Kanav Kumar leads the Stage 4 session, reruns the live checks and records attendees, revision, actual outcomes and changes requested in `brain/projects/stage-4-review.md` and the vault log.
+- PENDING-HUMAN: Kanav writes and indexes sourced notes on rollback fault injection and immutable reversals, and records the AI-assisted rehearsal in an AI-session note. The two research citations support NFR-2/TQ-2 and FR-4 respectively.
+- PENDING-HUMAN: Dayal Gupta independently reviews the evidence PR. Link the results and reviewed note in #59. Ayush Patel records the final checked revision and release tag after team sign-off.

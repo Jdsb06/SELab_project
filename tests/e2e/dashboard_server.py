@@ -75,7 +75,12 @@ def main() -> None:
                 pass
             return {"status": "drained"}
 
-        uvicorn.run(app, host="127.0.0.1", port=8011, access_log=False)
+        uvicorn.run(
+            app,
+            host=os.environ.get("LEDGER_FIXTURE_BIND", "127.0.0.1"),
+            port=8011,
+            access_log=False,
+        )
 
 
 if __name__ == "__main__":
