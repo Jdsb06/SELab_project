@@ -94,3 +94,4 @@
 - [2026-12-02-01-docs-days-one-through-six-release-verification.md](2026-12-02-01-docs-days-one-through-six-release-verification.md)
 - [2026-12-03-01-docs-stage-4-walkthrough.md](2026-12-03-01-docs-stage-4-walkthrough.md)
 - [2026-12-04-01-fix-dashboard-accessibility.md](2026-12-04-01-fix-dashboard-accessibility.md)
+- [2026-12-04-02-docs-stage-4-follow-up.md](2026-12-04-02-docs-stage-4-follow-up.md)

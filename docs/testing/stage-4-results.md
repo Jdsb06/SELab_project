@@ -53,3 +53,21 @@ The [main CI run](https://github.com/Jdsb06/SELab_project/actions/runs/466621428
 - PENDING-HUMAN: Kanav Kumar leads the Stage 4 session, reruns the live checks and records attendees, revision, actual outcomes and changes requested in `brain/projects/stage-4-review.md` and the vault log.
 - PENDING-HUMAN: Kanav writes and indexes sourced notes on rollback fault injection and immutable reversals, and records the AI-assisted rehearsal in an AI-session note. The two research citations support NFR-2/TQ-2 and FR-4 respectively.
 - PENDING-HUMAN: Dayal Gupta independently reviews the evidence PR. Link the results and reviewed note in #59. Ayush Patel records the final checked revision and release tag after team sign-off.
+
+## Verification rerun on 4 December 2026
+
+AI-assisted verification used [`105cec465606f8142507d1efbf78a809b756c742`](https://github.com/Jdsb06/SELab_project/commit/105cec465606f8142507d1efbf78a809b756c742), the observed `main` head after the rehearsal report merged. The environment was macOS 27.2.1 arm64 with Python 3.12.5 and SQLite 3.45.3. The rerun used a fresh loopback SQLite ledger with extensions and the dashboard disabled.
+
+| Check | Observed result |
+| --- | --- |
+| FR-1 and FR-2 | Wallet reads showed 0 / 0. CLI seeding gave 1000 / 0 and repeat funding exited 1. Transfer of 200 paise resulted in 800 / 200. Exact replay returned the same HTTP 201 body. A changed amount with the same key returned 409 `idempotency_conflict`. |
+| FR-3 | Two 600-paise debits competed for the 800-paise wallet balance. One committed and the other returned 409 `insufficient_funds`. Both responses completed in 0.004 s with the configured 8 s HTTP, 5 s barrier, and 10 s future timeouts. Balances were 200 / 800. |
+| FR-4 and FR-5 | The reversal inverted the first transfer's postings and preserved its original entries. Exact reversal replay returned the same response and a second key returned 409 `already_reversed`. Final wallet balances were 400 / 600. The authenticated report counted four transactions, 2000 paise on each side, matching balances, and no discrepancies. Without the admin credential the endpoint returned 401. |
+| `simulate-transfer` | Exited 0. A separate ledger ended at 550 / 450 and reconciled four transactions at 1450 paise per side. |
+| `local-check` | Exited 0. The wheel built, 388 tests passed, the server started, and the authenticated empty-ledger reconciliation fetch passed. |
+| `brain-query` and `brain-ingest` | Querying `BEGIN IMMEDIATE` found the SQLite concurrency note. The rollback and reversal ingest preflights exited 0. Both strict validators passed. |
+| `LEDGER_EXTENSIONS='' EXT_DASHBOARD=false make check` | Exited 0. 388 backend tests passed at 95.72% combined coverage and 92.35% branch coverage. All 17 frontend tests, build, and contract type drift checks passed. |
+
+Pytest reported one Starlette TestClient deprecation warning. Hosted backend, Docker and frontend runs passed on the tested revision. [Backend CI](https://github.com/Jdsb06/SELab_project/actions/runs/47372959325) · [Docker smoke and image tests](https://github.com/Jdsb06/SELab_project/actions/runs/47372959325/job/145180635145) · [Frontend CI](https://github.com/Jdsb06/SELab_project/actions/runs/47372959227)
+
+The live session, review note and author-logged skill runs are pending under [#59](https://github.com/Jdsb06/SELab_project/issues/59). [#33](https://github.com/Jdsb06/SELab_project/issues/33) still needs the human Stage 1 review. The repository and the [open Stage 1 research draft](https://github.com/Jdsb06/SELab_project/pull/101) had no reviewed Stage 1 note to link.
