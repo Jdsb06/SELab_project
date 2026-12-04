@@ -72,13 +72,20 @@ scan exits 2 and prints an error to stderr.
 
 ## Verification
 
+Full verification includes the dashboard. Install Node.js 24, as used in CI,
+then install the locked frontend dependencies after `make setup`:
+
 ```sh
+make fe-setup
 make check
 make build
 ```
 
-`make test` runs pytest. `make cov` prints coverage and writes `coverage.xml`.
-Use `.env.example` as a configuration reference. Keep local credentials in your environment.
+For a backend-only check on a machine with Python 3.12 and Make, run
+`make lint type cov build` after `make setup`. `make test` runs pytest without
+coverage reporting. `make cov` prints coverage and writes `coverage.xml`.
+Use `.env.example` as a configuration reference. Keep local credentials in your
+environment.
 
 ## Skills and test funding
 
@@ -93,6 +100,8 @@ start with `make run`, then fetch `/admin/reconciliation` using `X-Admin-Key`.
 A local run defaults to `ledger.sqlite`. The Docker image uses
 `/var/lib/ledger/ledger.sqlite`, writable by the non-root container user. Mount
 a writable directory there when the database should outlive its container.
+Use the [backup and restore runbook](docs/sqlite-backup-restore.md) for a
+consistent snapshot and verified recovery.
 Migration infrastructure (disposable file):
 
 ```sh

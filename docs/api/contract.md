@@ -48,6 +48,8 @@ IDs/timestamps. Payload hash mismatch is 409. A concurrent same-key request wait
 for the writer up to 5 seconds then replays or receives 503 database_busy with
 Retry-After 1. Unexpected persistent claims return 409 in_flight. Keys are scoped
 by operation/version/principal/resource and retained for ledger lifetime.
+See [idempotency and retries](idempotency-and-retries.md) for client behavior
+after timeouts, duplicate requests, and rate limits.
 
 With `observability` enabled, extension requests share a per-client budget of
 `LEDGER_EXTENSION_REQUESTS_PER_MINUTE` (default 120, range 1–10000) in each API
@@ -83,9 +85,9 @@ per transaction and currency, reports overall totals by currency, and compares
 every account balance with its postings. `wallet_comparisons` lists user
 wallets. An `account_balance_mismatch` identifies a non-wallet account in the
 existing `wallet_id` discrepancy field. Discrepancies produce `status: mismatch`.
-A failed scan returns `500 reconciliation_failed`. Error responses use
-`application/problem+json` and request IDs. Retry transient failures and uncertain
-commits with the original key and payload.
+A failed scan returns `500 reconciliation_failed`. See the
+[error catalog](errors.md) for problem responses and request IDs.
+Retry transient failures and uncertain commits with the original key and payload.
 
 ## Demo seed CLI
 
